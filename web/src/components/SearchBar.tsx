@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 
-// 알약 모양 검색창. 오늘은 모양만 만들고, 탐색 화면으로 넘기는 일은 D2 에 붙입니다.
+// 알약 모양 검색창. 오늘은 모양만 만들고, 가게 찾기·접수 화면으로 넘기는 일은 서버가 생긴 뒤 붙입니다.
 export default function SearchBar() {
   return (
     <form

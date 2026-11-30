@@ -1,36 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { pickFallbackTone } from "./format";
-import { SAMPLE_SPOTS } from "./sample-spots";
+import { sourceBadge } from "./format";
+import { SAMPLE_MENUS } from "./sample-menus";
 
-describe("pickFallbackTone", () => {
-  it("바다가 있으면 바다 색을 먼저 고른다", () => {
-    expect(pickFallbackTone(["오름", "바다"])).toBe("sea");
+describe("sourceBadge", () => {
+  it("출처가 있으면 확인됨", () => {
+    expect(sourceBadge({ source: "제주어사전" })).toEqual({ label: "출처 확인됨", tone: "ok" });
   });
 
-  it("오름이나 숲은 초록 계열", () => {
-    expect(pickFallbackTone(["오름"])).toBe("green");
-    expect(pickFallbackTone(["숲길"])).toBe("green");
-  });
-
-  it("그 밖이나 태그가 없으면 모래 계열", () => {
-    expect(pickFallbackTone(["실내"])).toBe("sand");
-    expect(pickFallbackTone([])).toBe("sand");
+  it("출처가 없거나 빈칸이면 확인 전", () => {
+    expect(sourceBadge({ source: null }).tone).toBe("warn");
+    expect(sourceBadge({ source: "   " }).tone).toBe("warn");
   });
 });
 
-// 공개 라이선스 사진은 출처를 꼭 보여 줘야 하므로, 사진이 있는 곳은 출처도 있어야 합니다.
-describe("SAMPLE_SPOTS", () => {
-  it("사진이 있는 곳은 저작자·라이선스와 원본 주소가 있다", () => {
-    for (const spot of SAMPLE_SPOTS) {
-      if (spot.image_url) {
-        expect(spot.image_credit, spot.title).toBeTruthy();
-        expect(spot.image_source_url, spot.title).toMatch(/^https:\/\//);
-      }
-    }
+describe("SAMPLE_MENUS", () => {
+  it("id 가 겹치지 않는다", () => {
+    const ids = SAMPLE_MENUS.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("id 가 겹치지 않는다", () => {
-    const ids = SAMPLE_SPOTS.map((s) => s.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  it("영어 이름은 뜻 번역이 아니라 소리 + 괄호 설명이다", () => {
+    for (const m of SAMPLE_MENUS) {
+      expect(m.name_en).toMatch(/^[A-Z][A-Za-z-]+ \(.+\)$/);
+      expect(m.name_en).not.toMatch(/body soup/i);
+    }
   });
 });
