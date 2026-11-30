@@ -198,6 +198,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 |---|---|---|---|---|
 | 11-30 (D1) | 웹 첫 화면: 이름·인사·알약 검색창·테마 칩 6개, 색은 `globals.css` `@theme`, 문구는 `brand.ts`, 검색창·칩은 `components/` | ✅ lint 0 · 타입 0 · 테스트 2건 · 빌드 성공 | ✅ 넓은 화면, ✅ 휴대폰 폭(375)에서 칩 가로 스크롤·페이지 가로 넘침 없음 | ⏳ 커밋·푸시·Vercel 배포 전 |
 | 11-30 (D1+) | "지금 가기 좋은 곳" 카드 6장(임시 데이터, 위키미디어 공용 사진 + 저작자·라이선스 표시, 사진 실패 시 대체 그림) | ✅ lint 0 · 타입 0 · 테스트 7건 · 빌드 성공 | ✅ 사진 6장 모두 불러옴, 카드 줄 가로 스크롤, 휴대폰 폭 넘침 없음, 콘솔 오류 0 | ⏳ 위와 같음. 서버가 생기면(D2~D3) `/spots` 로 교체 |
+| 11-30 (D2-7 당겨서) | 서버 뼈대: `main.py` · `config.py` · `routers/system.py`(`GET /health`), `.env.example`, `requirements*.txt` | ✅ pytest 2건 통과 (health, CORS 3000 허용) | ✅ `localhost:8000/health` → `{"status":"ok"}`, `/docs` 열림, `git status` 에 `api/.env`·`api/.venv` 없음 | ⏳ Supabase 키 없음 → `/spots` 는 D2 에. 서버 배포는 D3 |
 
 ## 남은 작업
 
