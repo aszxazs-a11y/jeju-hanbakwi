@@ -19,6 +19,7 @@ export default function Home() {
       <section className="flex flex-col gap-3">
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">{BRAND.greeting}</h1>
         <p className="text-muted">{BRAND.intro}</p>
+        <p className="text-sm text-muted">만든 사람: {BRAND.author}</p>
       </section>
 
       <div className="max-w-3xl">
