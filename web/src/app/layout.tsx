@@ -1,32 +1,18 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
+import "./globals.css";
 
+// 탭 제목과 설명도 brand.ts 에서 가져와, 이름을 바꿀 때 한 곳만 고치게 합니다.
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
+  title: BRAND.name,
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#F26B1D" };
-
+// LayoutProps 는 빌드 뒤에야 만들어지는 타입이라, 처음 받은 PC 에서도 tsc 가 통과하도록 직접 적습니다.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
-      <head>
-        {/* Pretendard 글꼴. 불러오지 못하면 globals.css 의 시스템 글꼴로 대체됩니다. */}
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-        />
-      </head>
-      <body className="min-h-screen antialiased">
-        <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-            <span className="text-lg font-extrabold text-primary">{BRAND.name}</span>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
-      </body>
+    <html lang="ko" className="h-full antialiased">
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

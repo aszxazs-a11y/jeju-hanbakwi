@@ -1,15 +1,23 @@
-// 테마 칩 가로 줄. 모양만 있고, 눌러도 이동하지 않습니다.
-// 2일차에 탐색 화면을 만들면 여기서 그 화면으로 이동하게 됩니다.
-import { chip } from "./ui";
+import { THEMES } from "@/lib/brand";
 
-export function ThemeChips({ themes }: { themes: string[] }) {
+// 테마 칩 줄. 휴대폰 폭에서는 줄바꿈 대신 옆으로 밀어 보게 합니다(overflow-x-auto).
+export default function ThemeChips() {
   return (
-    <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="테마">
-      {themes.map((theme) => (
-        <button key={theme} type="button" className={chip(false)}>
-          {theme}
-        </button>
+    <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      {THEMES.map((theme, i) => (
+        <li key={theme} className="shrink-0">
+          <button
+            type="button"
+            className={
+              i === 0
+                ? "rounded-pill bg-primary px-4 py-2 text-sm font-medium text-white"
+                : "rounded-pill border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-primary"
+            }
+          >
+            {theme}
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

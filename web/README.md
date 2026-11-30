@@ -1,34 +1,36 @@
-# 제주 한 바퀴 — 웹 (Next.js)
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-1일차에 만든 첫 화면 한 장(`/`)입니다. 서비스 이름, 인사 문구, 검색창, 테마 칩이 있고, 검색창과 칩은 모양만 있어 눌러도 이동하지 않습니다.
+## Getting Started
 
-## 실행 방법
+First, run the development server:
 
 ```bash
-npm install
 npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-브라우저에서 http://localhost:3000 을 엽니다.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## 검사 명령
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-```bash
-npm run lint          # ESLint 검사
-npx tsc --noEmit      # 타입 검사
-npm test              # 단위 테스트 (vitest, 아직 테스트 파일이 없어도 통과)
-npm run build         # 배포용 빌드
-```
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## 폴더 안내 (`src/`)
+## Learn More
 
-- `app/`: 화면 경로입니다. `page.tsx`(첫 화면), `layout.tsx`(공통 틀), `globals.css`(색·글꼴 토큰).
-- `components/`: 화면 조각(검색바, 테마 칩)과 칩 모양(`ui.ts`)입니다.
-- `lib/`: `brand.ts`(서비스 이름·문구)
+To learn more about Next.js, take a look at the following resources:
 
-## 브랜드를 바꿀 때 고칠 파일
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-- `src/lib/brand.ts`: 서비스 이름, 한 줄 소개(tagline), 설명 문구
-- `src/app/globals.css`: 색상과 모서리 등 디자인 토큰 (`@theme` 안의 값)
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-전체 설명은 저장소 루트 README 참고.
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
