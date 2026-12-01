@@ -20,6 +20,8 @@ services:
       - ./00_supabase_stub.sql:/docker-entrypoint-initdb.d/00_supabase_stub.sql:ro
       - ../supabase/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
       - ../supabase/migrations/002_image_credit.sql:/docker-entrypoint-initdb.d/02_image_credit.sql:ro
+      # 내 주제(특수선 장면) 표. 데이터는 seed_vessels_scenes.sql 을 따로 넣습니다.
+      - ../supabase/migrations/003_vessels_scenes.sql:/docker-entrypoint-initdb.d/03_vessels_scenes.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

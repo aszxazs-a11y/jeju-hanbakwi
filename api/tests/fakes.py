@@ -38,9 +38,71 @@ SPOTS = [
 ]
 
 
+def make_vessel(vessel_id: int, slug: str, name: str) -> dict:
+    """필드는 schemas.Vessel 과 같습니다."""
+    return {
+        "id": vessel_id, "slug": slug, "name": name,
+        "role": f"{name} 하는 일", "why": f"{name} 이 필요한 까닭",
+        "assumed_length_m": 10, "assumed_beam_m": 4,
+        "image_url": f"/images/vessels/{slug}.svg", "image_credit": "직접 그린 개념 그림",
+        "source_url": "https://www.twinships.co.kr/", "model_url": None,
+    }
+
+
+def make_scene(scene_id: int, vessel_id: int, port: str, area: str) -> dict:
+    """필드는 schemas.Scene 과 같습니다."""
+    return {
+        "id": scene_id, "vessel_id": vessel_id,
+        "title": f"{port} 앞바다", "port_name": f"{port}항",
+        "address": f"제주특별자치도 {port}", "area": area,
+        "lat": 33.5, "lng": 126.8, "port_lat": 33.49, "port_lng": 126.8,
+        "one_liner": f"{port} 장면", "image_url": None, "image_credit": None,
+        "image_source_url": None, "data_source": "해양수산부_공동활용체계_어촌정주어항",
+    }
+
+
+VESSELS = [
+    make_vessel(1, "haenyeo_support", "해녀작업지원선"),
+    make_vessel(2, "floating_shelter", "해상 부유 쉼터"),
+    make_vessel(3, "debris_drone", "부유물 수거 무인선"),
+    make_vessel(4, "wind_ctv", "해상풍력 인력이송선"),
+]
+
+SCENES = [
+    make_scene(1, 1, "하도", "동부"),
+    make_scene(2, 1, "온평", "동부"),
+    make_scene(3, 2, "평대", "동부"),
+    make_scene(4, 3, "이호", "제주시"),
+    make_scene(5, 3, "협재", "서부"),
+    make_scene(6, 4, "두모", "서부"),
+]
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.vessels = [dict(v) for v in VESSELS]
+        self.scenes = [dict(s) for s in SCENES]
+
+    def list_vessels(self):
+        return self.vessels
+
+    def get_vessel(self, vessel_id):
+        return next((v for v in self.vessels if v["id"] == vessel_id), None)
+
+    def list_scenes(self, page=1, size=20, vessel_slug=None):
+        rows = self.scenes
+        if vessel_slug:
+            vessel = next((v for v in self.vessels if v["slug"] == vessel_slug), None)
+            rows = [s for s in rows if vessel and s["vessel_id"] == vessel["id"]]
+        start = (page - 1) * size
+        return rows[start : start + size], len(rows)
+
+    def get_scene(self, scene_id):
+        scene = next((s for s in self.scenes if s["id"] == scene_id), None)
+        if scene is None:
+            return None
+        return {**scene, "vessel": self.get_vessel(scene["vessel_id"])}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size

@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "slug": "haenyeo_support",
+    "name": "해녀작업지원선",
+    "role": "물때에 맞춰 이동하고, 쉼터와 승하선 설비를 갖춘 전기추진 작업지원선.",
+    "why": "제주 해녀는 2016년 4,011명에서 2025년 2,371명으로 줄었고, 2025년에는 70세 이상이 63%입니다. (제주특별자치도_해녀인구현황)",
+    "assumed_length_m": 12,
+    "assumed_beam_m": 4,
+    "image_url": "/images/vessels/haenyeo-support.svg",
+    "source_url": "https://www.twinships.co.kr/",
+    "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+    "model_url": null
+  },
+  {
+    "id": 2,
+    "slug": "floating_shelter",
+    "name": "해상 부유 쉼터",
+    "role": "작업 해역에 띄워 두는 대피·휴식 플랫폼. 조업 상황을 주변에 알린다.",
+    "why": "물질하는 해녀 대부분이 고령이라, 뭍까지 나오지 않고 바다 위에서 쉬고 피할 곳이 필요합니다. (제주특별자치도_해녀인구현황)",
+    "assumed_length_m": 8,
+    "assumed_beam_m": 6,
+    "image_url": "/images/vessels/floating-shelter.svg",
+    "source_url": "https://www.twinships.co.kr/",
+    "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+    "model_url": null
+  },
+  {
+    "id": 3,
+    "slug": "debris_drone",
+    "name": "부유물 수거 무인선",
+    "role": "수소연료전지 쌍동선. 선체 사이 컨베이어로 연안 부유 쓰레기를 걷어 올린다.",
+    "why": "포구와 연안에 몰린 부유 쓰레기는 사람이나 큰 배가 다가가기 어려운 곳에 쌓입니다.",
+    "assumed_length_m": 10,
+    "assumed_beam_m": 5,
+    "image_url": "/images/vessels/debris-drone.svg",
+    "source_url": "https://www.twinships.co.kr/",
+    "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+    "model_url": null
+  },
+  {
+    "id": 4,
+    "slug": "wind_ctv",
+    "name": "해상풍력 인력이송선",
+    "role": "수중익으로 선체를 띄워 파도 영향을 줄인 수소연료전지 인력이송선.",
+    "why": "제주 서쪽 바다에는 탐라 · 한림 해상풍력단지가 있어, 발전기까지 사람을 안전하게 실어 나를 배가 필요합니다.",
+    "assumed_length_m": 20,
+    "assumed_beam_m": 7,
+    "image_url": "/images/vessels/wind-ctv.svg",
+    "source_url": "https://www.twinships.co.kr/",
+    "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+    "model_url": null
+  }
+]

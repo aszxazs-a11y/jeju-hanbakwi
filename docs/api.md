@@ -180,3 +180,65 @@
 - `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
 - `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
 - `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
+
+
+---
+
+## 내 주제: 제주 특수선 장면 (이한길)
+
+트윈쉽스가 설계하는 제주 특수선 4종을, 공공데이터의 실제 제주 어항 앞바다 20곳에 놓은 **학습용 장면**입니다.
+배 그림 · 치수는 개념(가정)이며 트윈쉽스의 실제 설계가 아닙니다. 위 관광지(`spots`) 주소는 그대로 둡니다.
+
+### Vessel (특수선)
+
+```json
+{
+  "id": 1,
+  "slug": "haenyeo_support",
+  "name": "해녀작업지원선",
+  "role": "물때에 맞춰 이동하고, 쉼터와 승하선 설비를 갖춘 전기추진 작업지원선.",
+  "why": "제주 해녀는 2016년 4,011명에서 2025년 2,371명으로 ... (제주특별자치도_해녀인구현황)",
+  "assumed_length_m": 12,
+  "assumed_beam_m": 4,
+  "image_url": "/images/vessels/haenyeo-support.svg",
+  "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+  "source_url": "https://www.twinships.co.kr/",
+  "model_url": null
+}
+```
+
+- `slug`: `haenyeo_support` · `floating_shelter` · `debris_drone` · `wind_ctv`
+- `assumed_*` 는 개념 도면용 **가정 치수**입니다. 성능 수치(속도 · 정원)는 두지 않습니다.
+- `image_url` 은 웹(`web/public`)에 있는 그림 경로입니다. `model_url`(3D 모델)은 아직 `null`.
+
+### Scene (장면)
+
+```json
+{
+  "id": 1,
+  "vessel_id": 1,
+  "title": "하도 앞바다 · 해녀작업지원선",
+  "port_name": "하도항",
+  "address": "제주특별자치도 구좌읍 하도리 1767-3",
+  "area": "동부",
+  "lat": 33.53252,
+  "lng": 126.88495,
+  "port_lat": 33.52744,
+  "port_lng": 126.882803,
+  "one_liner": "해녀 마을 하도 앞바다, 물때에 맞춰 ...",
+  "image_url": "/images/vessels/haenyeo-support.svg",
+  "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+  "image_source_url": null,
+  "data_source": "해양수산부_공동활용체계_어촌정주어항 (2023-11-19, 공간정보일련번호 105)"
+}
+```
+
+- `lat`, `lng` 는 포구(`port_lat`, `port_lng`)에서 바다 쪽으로 약 600m 띄운 **가상 위치**입니다. 실제 어장 좌표가 아닙니다.
+- `area`: 제주시 · 서귀포시 · 동부 · 서부
+
+| 방법 | 주소 | 설명 |
+|---|---|---|
+| GET | `/vessels` | 특수선 4종 (`[ Vessel, ... ]`, id 순) |
+| GET | `/vessels/{id}` | 특수선 하나 (없으면 404) |
+| GET | `/scenes` | 장면 목록. 쿼리 `vessel`(slug, 선택) · `page`(1부터) · `size`(1~50, 기본 20) → `{ "items": [ Scene, ... ], "total": 20, "page": 1, "size": 20 }` |
+| GET | `/scenes/{id}` | 장면 하나 + 그 배: `Scene` 에 `"vessel": Vessel` 이 붙어 옵니다 (없으면 404) |
