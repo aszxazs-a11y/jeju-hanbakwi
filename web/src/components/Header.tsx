@@ -3,12 +3,12 @@
 // 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 2개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, type LucideIcon } from "lucide-react";
+import { Home, Ship, type LucideIcon } from "lucide-react";
 import { BRAND, NAV_ITEMS } from "@/lib/brand";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
   home: Home,
-  compass: Compass,
+  ship: Ship,
 };
 
 // 지금 주소가 메뉴의 href 에 해당하는지("/" 는 정확히 같을 때만)

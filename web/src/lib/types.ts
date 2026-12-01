@@ -16,3 +16,38 @@ export type Spot = {
   theme_tags: string[];
   indoor: boolean;
 };
+
+// ---------- 내 주제: 제주 특수선 장면 (docs/api.md 아래쪽) ----------
+
+export type Vessel = {
+  id: number;
+  slug: string; // haenyeo_support · floating_shelter · debris_drone · wind_ctv
+  name: string;
+  role: string; // 하는 일 (트윈쉽스 홈페이지 문구 요약)
+  why: string; // 왜 필요한가 (공공데이터 숫자 등)
+  assumed_length_m: number | null; // 개념 도면용 가정 치수 (실제 설계 아님)
+  assumed_beam_m: number | null;
+  image_url: string | null;
+  image_credit: string | null;
+  source_url: string | null;
+  model_url: string | null;
+};
+
+export type Scene = {
+  id: number;
+  vessel_id: number;
+  vessel_slug?: string; // 샘플 JSON 에만 있음 (서버 응답에는 없음)
+  title: string;
+  port_name: string;
+  address: string;
+  area: string;
+  lat: number; // 포구에서 바다 쪽으로 띄운 가상 위치
+  lng: number;
+  port_lat: number | null;
+  port_lng: number | null;
+  one_liner: string;
+  image_url: string | null;
+  image_credit: string | null;
+  image_source_url: string | null;
+  data_source: string;
+};
