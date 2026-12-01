@@ -1,28 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { sourceBadge } from "./format";
-import { SAMPLE_MENUS } from "./sample-menus";
+import { buildQuery, pickFallbackTone } from "./format";
 
-describe("sourceBadge", () => {
-  it("출처가 있으면 확인됨", () => {
-    expect(sourceBadge({ source: "제주어사전" })).toEqual({ label: "출처 확인됨", tone: "ok" });
+describe("buildQuery", () => {
+  it("값이 있는 항목만 쿼리로 만든다", () => {
+    expect(buildQuery({ q: "폭포", theme: "", area: undefined, page: 2 })).toBe("?q=%ED%8F%AD%ED%8F%AC&page=2");
   });
-
-  it("출처가 없거나 빈칸이면 확인 전", () => {
-    expect(sourceBadge({ source: null }).tone).toBe("warn");
-    expect(sourceBadge({ source: "   " }).tone).toBe("warn");
+  it("값이 하나도 없으면 빈 문자열", () => {
+    expect(buildQuery({ q: "", theme: undefined })).toBe("");
+  });
+  it("false 도 값으로 취급한다 (indoor=false)", () => {
+    expect(buildQuery({ indoor: false })).toBe("?indoor=false");
   });
 });
 
-describe("SAMPLE_MENUS", () => {
-  it("id 가 겹치지 않는다", () => {
-    const ids = SAMPLE_MENUS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("영어 이름은 뜻 번역이 아니라 소리 + 괄호 설명이다", () => {
-    for (const m of SAMPLE_MENUS) {
-      expect(m.name_en).toMatch(/^[A-Z][A-Za-z-]+ \(.+\)$/);
-      expect(m.name_en).not.toMatch(/body soup/i);
-    }
-  });
+describe("pickFallbackTone", () => {
+  it("바다·폭포는 sea", () => expect(pickFallbackTone(["사진", "바다"])).toBe("sea"));
+  it("오름·숲은 green", () => expect(pickFallbackTone(["오름"])).toBe("green"));
+  it("그 밖은 sand", () => expect(pickFallbackTone(["카페"])).toBe("sand"));
+  it("태그가 없어도 sand", () => expect(pickFallbackTone([])).toBe("sand"));
 });

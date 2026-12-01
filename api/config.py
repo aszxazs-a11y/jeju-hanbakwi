@@ -18,7 +18,7 @@ def _env(name: str, default: str = "") -> str:
 
 
 class Settings:
-    # Supabase (DB) — 값이 비어 있어도 서버는 켜집니다. DB 를 쓰는 주소(D2 의 /spots)부터 필요합니다.
+    # Supabase (DB)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
     supabase_service_role_key = _env("SUPABASE_SERVICE_ROLE_KEY")
 
