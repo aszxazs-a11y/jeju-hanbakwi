@@ -200,6 +200,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 11-30 (D1+) | "지금 가기 좋은 곳" 카드 6장(임시 데이터, 위키미디어 공용 사진 + 저작자·라이선스 표시, 사진 실패 시 대체 그림) | ✅ lint 0 · 타입 0 · 테스트 7건 · 빌드 성공 | ✅ 사진 6장 모두 불러옴, 카드 줄 가로 스크롤, 휴대폰 폭 넘침 없음, 콘솔 오류 0 | ⏳ 위와 같음. 서버가 생기면(D2~D3) `/spots` 로 교체 |
 | 11-30 (D2-7 당겨서) | 서버 뼈대: `main.py` · `config.py` · `routers/system.py`(`GET /health`), `.env.example`, `requirements*.txt` | ✅ pytest 2건 통과 (health, CORS 3000 허용) | ✅ `localhost:8000/health` → `{"status":"ok"}`, `/docs` 열림, `git status` 에 `api/.env`·`api/.venv` 없음 | ⏳ Supabase 키 없음 → `/spots` 는 D2 에. 서버 배포는 D3 |
 | 11-30 (주제) | 개인 주제 확정 → **제주 가게 등록 도우미**(함께공 구글맵 등록 대행 업무 도구), 기획 `docs/PLAN.md`. 첫 화면을 새 컨셉으로: 등록 5단계, 제주 메뉴 사전 카드 6장(출처 확인 전 표시), 학습용 표시. 관광지 카드·사진은 뺌 | ✅ lint 0 · 타입 0 · 테스트 6건 · 빌드 성공 | ✅ 단계 5개·메뉴 카드 6장, 휴대폰 폭(375) 넘침 없음, 콘솔 오류 0 | ✅ `my-jeju` 푸시 → Vercel Production Ready, https://jeju-hanbakwi-aszxazs.vercel.app 에서 새 화면 확인. ⏳ 메뉴 설명 출처·구글 대행 정책은 아직 확인 전 |
+| 12-01 (D2 합침) | 선생님 `step-2` 를 합침: 서버 `/meta`·`/spots`·`/spots/{id}`, DB 마이그레이션·`seed_step2.sql`, 로컬 DB(`dev/docker-compose.yml`), 웹 헤더·탐색·상세. 메뉴 사전 화면은 `idea/menu-dictionary` 에 보관돼 있어 뺌, 첫 화면 '만든 사람' 은 유지 | ✅ pytest 7건 · npm test 13건 · 타입 0 · lint 0(경고 1, step-2 원본 `<img>`) | ✅ 도커 로컬 DB 에 임시 관광지 12건 넣고 `localhost:8000/health` ok, `/spots`·`/meta` 200. ⏳ 웹 화면·`npm run build` 는 다른 세션의 개발 서버가 같은 폴더(3000)에서 돌고 있어 미확인 | ⏳ 커밋만, 푸시 전 |
 
 ## 남은 작업
 
