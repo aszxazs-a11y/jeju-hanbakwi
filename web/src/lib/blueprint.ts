@@ -42,6 +42,53 @@ export function formatMeters(m: number) {
   return `${Number.isInteger(r) ? r : r.toFixed(1)}m`;
 }
 
+/** 실제 도면처럼 mm 단위 치수(천 단위 쉼표): 12 → "12,000" */
+export function formatMm(m: number) {
+  return Math.round(m * 1000).toLocaleString("en-US");
+}
+
+export type Part = { name: string; x0: number; x1: number };
+export type Compartment = { name: string; x0: number; x1: number; kind: "peak" | "tank" | "space" | "void" };
+
+/**
+ * 수밀격벽(WT BHD)과 구획을 정합니다(개념). 실제 소형선처럼
+ *  - 선미 격벽: 선미에서 전장의 8%, 선수(충돌) 격벽: 선수에서 전장의 10%
+ *  - 그 사이는 갑판 아래 안쪽 부품(배터리 · 모터 · 탱크 …)이 겹치면 한 구획으로 묶고, 구획 사이 한가운데에 격벽
+ * 배터리 · 연료전지 · 탱크 · 수조는 '탱크류'(도면에서 빗금). 부품이 없으면 사이 전체가 빈 공간(VOID).
+ */
+export function compartments(parts: Part[], L: number, round = false) {
+  const xa = -L / 2;
+  const xb = L / 2;
+  // 원형 부유체는 앞뒤(선수 · 선미)가 없어 끝 격벽 · 끝 공간을 두지 않습니다
+  const ap = round ? xa : xa + L * 0.08;
+  const fp = round ? xb : xb - L * 0.1;
+  const inside = parts
+    .filter((p) => p.x1 > ap && p.x0 < fp)
+    .map((p) => ({ name: p.name, x0: Math.max(p.x0, ap), x1: Math.min(p.x1, fp) }))
+    .sort((a, b) => a.x0 - b.x0);
+  const groups: { x0: number; x1: number; names: string[] }[] = [];
+  for (const p of inside) {
+    const last = groups[groups.length - 1];
+    if (last && p.x0 <= last.x1 + 0.3) {
+      last.x1 = Math.max(last.x1, p.x1);
+      if (!last.names.includes(p.name)) last.names.push(p.name);
+    } else groups.push({ x0: p.x0, x1: p.x1, names: [p.name] });
+  }
+  const walls = [ap];
+  for (let i = 1; i < groups.length; i++) walls.push((groups[i - 1].x1 + groups[i].x0) / 2);
+  walls.push(fp);
+  const tankLike = /배터리|연료전지|탱크|수조/;
+  const rooms: Compartment[] = round ? [] : [{ name: "선미 공간 A.P.", x0: xa, x1: ap, kind: "peak" }];
+  if (groups.length === 0) rooms.push({ name: "빈 공간 VOID", x0: ap, x1: fp, kind: "void" });
+  groups.forEach((g, i) => {
+    const name = g.names.join(" · ");
+    rooms.push({ name, x0: walls[i], x1: walls[i + 1], kind: tankLike.test(name) ? "tank" : "space" });
+  });
+  if (!round) rooms.push({ name: "선수 공간 F.P.", x0: fp, x1: xb, kind: "peak" });
+  // 원형은 바깥 벽이 곧 몸통이라, 격벽은 구획 사이에만
+  return { bulkheads: round ? walls.slice(1, -1) : walls, rooms };
+}
+
 export type BlueprintColors = { line: number; inner: number; accent: number };
 
 /** 모형에서 도면 선을 뽑습니다. 돌려받은 그룹은 다 쓰면 disposeShip 으로 치워 주세요. */

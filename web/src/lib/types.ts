@@ -23,7 +23,7 @@ export type Vessel = {
   id: number;
   slug: string; // haenyeo_support · floating_shelter · debris_drone · wind_ctv
   name: string;
-  role: string; // 하는 일 (트윈쉽스 홈페이지 문구 요약)
+  role: string; // 하는 일 (우리 모형을 보고 우리 말로 쓴 설명 · 트윈쉽스 문장을 옮기지 않음)
   why: string; // 왜 필요한가 (공공데이터 숫자 등)
   assumed_length_m: number | null; // 개념 도면용 가정 치수 (실제 설계 아님)
   assumed_beam_m: number | null;

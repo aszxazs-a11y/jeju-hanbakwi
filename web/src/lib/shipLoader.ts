@@ -24,6 +24,7 @@ export function prepareModel(model: THREE.Object3D) {
     if (parent && o !== model) {
       if (parent.userData.shell) o.userData.shell = 1;
       if (parent.userData.interior) o.userData.interior = 1;
+      if (parent.userData.noDrawing) o.userData.noDrawing = 1; // 계류줄 · 부표처럼 도면에서 빼는 부품
     }
     const key = o.userData.hull as string | undefined;
     if (key && key in HULLS) o.userData.hullLines = hullLines(HULLS[key as keyof typeof HULLS] as HullParams);
@@ -44,15 +45,33 @@ export function prepareModel(model: THREE.Object3D) {
 const draco = new DRACOLoader();
 draco.setDecoderPath("/draco/");
 draco.setDecoderConfig({ type: "wasm" });
+// 해독기를 배 파일과 동시에 받기 시작(배 파일이 다 온 뒤에야 받으면 그만큼 늦게 뜸)
+if (typeof window !== "undefined") draco.preload();
 const loader = new GLTFLoader();
 loader.setDRACOLoader(draco);
 
+/**
+ * 배 탭에 마우스를 올리면 그 배 파일을 미리 받아 둡니다(브라우저가 보관 → 눌렀을 때 바로 열림).
+ * 처음부터 다섯 척을 다 받지 않는 까닭: 휴대폰 데이터를 아끼려고(한 척 2MB 안팎).
+ */
+const prefetched = new Set<string>();
+export function prefetchShip(slug: string) {
+  if (!BLENDER_MODELS.has(slug) || prefetched.has(slug)) return;
+  prefetched.add(slug);
+  fetch(shipModelUrl(slug)).catch(() => prefetched.delete(slug));
+}
+
 /** 쇼룸 · 도면에 띄울 배. 블렌더 모형을 못 불러오면 코드 모형으로 대신합니다. */
-export async function makeShip(vessel: Pick<Vessel, "slug" | "assumed_length_m" | "assumed_beam_m">): Promise<THREE.Group> {
+export async function makeShip(
+  vessel: Pick<Vessel, "slug" | "assumed_length_m" | "assumed_beam_m">,
+  onProgress?: (ratio: number) => void, // 0~1, 내려받은 정도(로딩 표시용)
+): Promise<THREE.Group> {
   const design = HULLS[vessel.slug as keyof typeof HULLS]?.length;
   if (BLENDER_MODELS.has(vessel.slug) && design) {
     try {
-      const gltf = await loader.loadAsync(shipModelUrl(vessel.slug));
+      const gltf = await loader.loadAsync(shipModelUrl(vessel.slug), (e) => {
+        if (onProgress && e.total) onProgress(e.loaded / e.total);
+      });
       const model = gltf.scene;
       prepareModel(model);
       const labels = addLabelAnchors(model);

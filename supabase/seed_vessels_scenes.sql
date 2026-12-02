@@ -6,11 +6,11 @@
 insert into public.vessels
   (id, slug, name, role, why, assumed_length_m, assumed_beam_m, image_url, image_credit, source_url, model_url)
 values
-  (1, 'haenyeo_support', '해녀작업지원선', '물때에 맞춰 이동하고, 쉼터와 승하선 설비를 갖춘 전기추진 작업지원선.', '제주 해녀는 2016년 4,011명에서 2025년 2,371명으로 줄었고, 2025년에는 70세 이상이 63%입니다. (제주특별자치도_해녀인구현황)', 12, 4, '/images/vessels/haenyeo-support.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
-  (2, 'floating_shelter', '해상 부유 쉼터', '작업 해역에 띄워 두는 대피·휴식 플랫폼. 조업 상황을 주변에 알린다.', '물질하는 해녀 대부분이 고령이라, 뭍까지 나오지 않고 바다 위에서 쉬고 피할 곳이 필요합니다. (제주특별자치도_해녀인구현황)', 8, 6, '/images/vessels/floating-shelter.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
-  (3, 'debris_drone', '부유물 수거 무인선', '수소연료전지 쌍동선. 선체 사이 컨베이어로 연안 부유 쓰레기를 걷어 올린다.', '포구와 연안에 몰린 부유 쓰레기는 사람이나 큰 배가 다가가기 어려운 곳에 쌓입니다.', 10, 5, '/images/vessels/debris-drone.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
-  (4, 'wind_ctv', '해상풍력 인력이송선', '수중익으로 선체를 띄워 파도 영향을 줄인 수소연료전지 인력이송선.', '제주 서쪽 바다에는 탐라 · 한림 해상풍력단지가 있어, 발전기까지 사람을 안전하게 실어 나를 배가 필요합니다.', 20, 7, '/images/vessels/wind-ctv.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
-  (5, 'electric_yacht', '전기추진 레저선', '배터리 전기 추진으로 소음과 매연 없이 제주 연안을 둘러보는 소형 레저선.', '트윈쉽스는 제주 전기선박 특구에 해양레저선박 부문 특구사업자로 참여하고, 사업 영역에 요트·레저 디자인을 두고 있습니다. 관광객이 많은 제주 연안에서 조용하고 깨끗하게 바다를 즐길 배가 필요합니다.', 14, 4.5, '/images/vessels/electric-yacht.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null)
+  (1, 'haenyeo_support', '해녀작업지원선', '해녀들을 태우고 작업 바다를 오가는 전기 배. 긴 지붕 그늘 아래에서 쉬고, 옆과 뒤 발판으로 바다에 드나든다.', '제주 해녀는 2016년 4,011명에서 2025년 2,371명으로 줄었고, 2025년에는 70세 이상이 63%입니다. (제주특별자치도_해녀인구현황)', 12, 4, '/images/vessels/haenyeo-support.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
+  (2, 'floating_shelter', '해상 부유 쉼터', '물질하는 바다 한가운데 띄워 두는 둥근 쉼터. 유리 선실에서 몸을 녹이고, 둘레 알림판으로 지나는 배에 조업 중임을 알린다.', '물질하는 해녀 대부분이 고령이라, 뭍까지 나오지 않고 바다 위에서 쉬고 피할 곳이 필요합니다. (제주특별자치도_해녀인구현황)', 6, 6, '/images/vessels/floating-shelter.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
+  (3, 'debris_drone', '부유물 수거 무인선', '사람 없이 스스로 다니며 연안 쓰레기를 치우는 쌍동선. 두 선체 사이 비탈 벨트로 건져 올려 유리 수거함에 모은다.', '포구와 연안에 몰린 부유 쓰레기는 사람이나 큰 배가 다가가기 어려운 곳에 쌓입니다.', 10, 5, '/images/vessels/debris-drone.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
+  (4, 'wind_ctv', '해상풍력 인력이송선', '해상풍력 발전기까지 작업자를 실어 나르는 쌍동선. 물속 날개로 선체를 들어 올려 흔들림을 줄이고, 수소로 만든 전기로 달린다.', '제주 서쪽 바다에는 탐라 · 한림 해상풍력단지가 있어, 발전기까지 사람을 안전하게 실어 나를 배가 필요합니다.', 20, 7, '/images/vessels/wind-ctv.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
+  (5, 'electric_yacht', '전기추진 레저선', '제주 연안을 조용히 둘러보는 지붕 달린 보트. 배터리로 모터를 돌려 엔진 소리와 배기가스가 없다.', '트윈쉽스는 제주 전기선박 특구에 해양레저선박 부문 특구사업자로 참여하고, 사업 영역에 요트·레저 디자인을 두고 있습니다. 관광객이 많은 제주 연안에서 조용하고 깨끗하게 바다를 즐길 배가 필요합니다.', 14, 4.5, '/images/vessels/electric-yacht.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null)
 on conflict (id) do update set
   slug = excluded.slug,
   name = excluded.name,

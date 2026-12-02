@@ -35,8 +35,19 @@
 
   /* Pretendard 가 PC 에 없으면 시스템 기본 글꼴로 보입니다 */
   --font-sans: "Pretendard", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
-  /* 작은 영문 라벨(예: JEJU VESSELS → 3D SHOWROOM)용 고정폭 글꼴. 내려받지 않고 기기 글꼴을 씀 */
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  /* 작은 영문 라벨(예: JEJU VESSELS → 3D SHOWROOM)용 고정폭 글꼴. 내려받지 않고 기기 글꼴을 씀.
+     고정폭 글꼴에는 한글이 없어 그대로 두면 굴림 같은 낡은 글꼴로 바뀌므로, 한글은 Pretendard 로 이어 받습니다 */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Pretendard", "Malgun Gothic", monospace;
+}
+
+/* 메뉴 · 카드로 섹션(#showroom, #now)에 갈 때 부드럽게 스크롤. 움직임 줄이기를 켠 사람은 바로 이동 */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {

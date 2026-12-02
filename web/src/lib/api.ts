@@ -1,6 +1,6 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다. (교안 step-3 과 같은 모양)
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { Scene, Vessel } from "./types";
+import type { Vessel } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
@@ -42,9 +42,6 @@ async function request<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-// ---------- 내 주제: 특수선 · 장면 ----------
-type SceneList = { items: Scene[]; total: number; page: number; size: number };
-
+// ---------- 내 주제: 특수선 ----------
+// (서버의 /scenes 주소는 남아 있지만, 12-02 부터 웹은 바다 장면 화면을 쓰지 않습니다)
 export const getVessels = () => request<Vessel[]>("/vessels");
-/** 장면은 20곳뿐이라 한 번에 다 받습니다(한 쪽 최대 50). 검색 · 거르기는 화면 쪽 순수 함수로 합니다. */
-export const getAllScenes = () => request<SceneList>("/scenes?size=50").then((body) => body.items);

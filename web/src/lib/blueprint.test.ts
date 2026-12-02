@@ -1,8 +1,51 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { blueprintCameras, blueprintLayout, blueprintLines, formatMeters, frameStations } from "./blueprint";
+import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations } from "./blueprint";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip } from "./shipModels";
+
+describe("수밀격벽 · 구획(개념)", () => {
+  it("선미 · 선수 공간이 양 끝에 있고, 구획이 빈틈없이 이어진다", () => {
+    const { rooms, bulkheads } = compartments(
+      [
+        { name: "배터리 팩", x0: -0.6, x1: 2.1 },
+        { name: "전기 추진 모터", x0: -4.1, x1: -3.1 },
+        { name: "어획물 수조", x0: -3.7, x1: -2.3 },
+      ],
+      12,
+    );
+    expect(rooms[0].name).toContain("A.P.");
+    expect(rooms[rooms.length - 1].name).toContain("F.P.");
+    for (let i = 1; i < rooms.length; i++) expect(rooms[i].x0).toBeCloseTo(rooms[i - 1].x1);
+    expect(rooms[0].x0).toBeCloseTo(-6);
+    expect(rooms[rooms.length - 1].x1).toBeCloseTo(6);
+    // 겹치는 모터 · 수조는 한 구획, 배터리는 따로 → 격벽 3개(선미 · 사이 · 선수)
+    expect(bulkheads).toHaveLength(3);
+    expect(rooms.find((r) => r.name.includes("배터리"))?.kind).toBe("tank");
+  });
+  it("안쪽 부품이 없으면 가운데는 빈 공간", () => {
+    const { rooms } = compartments([], 10);
+    expect(rooms.map((r) => r.kind)).toEqual(["peak", "void", "peak"]);
+  });
+  it("원형 부유체는 선수 · 선미 공간 없이 안쪽 구획만", () => {
+    const { rooms, bulkheads } = compartments(
+      [
+        { name: "태양광 배터리", x0: -1.6, x1: 0.4 },
+        { name: "식수 탱크", x0: 1.0, x1: 2.0 },
+      ],
+      6,
+      true,
+    );
+    expect(rooms.some((r) => r.kind === "peak")).toBe(false);
+    expect(rooms[0].x0).toBeCloseTo(-3);
+    expect(rooms[rooms.length - 1].x1).toBeCloseTo(3);
+    expect(bulkheads).toHaveLength(1);
+  });
+  it("치수는 mm, 천 단위 쉼표", () => {
+    expect(formatMm(12)).toBe("12,000");
+    expect(formatMm(4.5)).toBe("4,500");
+  });
+});
 
 describe("도면 배치", () => {
   const size = { L: 12, H: 4, B: 4 };

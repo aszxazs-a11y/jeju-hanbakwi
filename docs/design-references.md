@@ -12,6 +12,12 @@
 | [Pilot boat GA (San Francisco Bar Pilots)](https://bopc.ca.gov/wp-content/uploads/sites/41/2020/10/4-2-Pi21-San-Fran-GA-EM-13-08-20-R-1.pdf) | 외형 측면도(Outboard profile) · 갑판 평면도를 한 장에, 늑골(프레임) 번호를 위쪽에 |
 | [MCA 대형 요트 제출 도면 목록](https://assets.publishing.service.gov.uk/media/5f3fb22be90e072ec816c4c7/MSF1132-large-charter-yachts-drawing-list.pdf) | GA 가 기본 제출 도면임 |
 
+| [General Arrangement · Tank Plan Rev A (San Francisco Bar Pilots, 2025)](https://bopc.ca.gov/wp-content/uploads/sites/41/2026/03/22115.01-070-01_General-Arrangement-Tank-Plan_RevA_signed-1.pdf) | 외형 측면도 · 갑판 평면도 · **내부 측면도** · 탱크 배치를 한 세트로, 개정 칸 |
+| [NOAA 선박 문서(탱크 표기)](https://repository.library.noaa.gov/view/noaa/46689/noaa_46689_DS1.pdf) | 탱크 번호 · P(좌현) / S(우현) · VOID(빈 공간) 표기 |
+| [FAO 5.7m 어선 설계](https://www.fao.org/4/t0530e/t0530e13.htm) | 수밀격벽으로 구획을 나눔 |
+
+(12-02 v2) 위 자료를 보고 더한 것: 내부 측면도(선체 중심 단면) · 수밀격벽(WT BHD + 늑골 번호) · 탱크류 빗금 · 구획표, 테두리 칸 번호(1–8, A–D), 개정표 · 일반 주기 · 축척 막대, 치수 mm.
+
 우리 도면에 넣은 것: 표제란, 주요 요목표(전장 · 폭 · 깊이 · 흘수 · 선형 · 추진, 모두 가정), 늑골 번호(FR), 기준선 BL · 설계 수선 DWL · 중심선 CL, 전장 · 폭 치수선, 구획 이름(안쪽 부품), 단면선 · 수선(선도).
 
 ## 2. 배 모양 참고
@@ -43,3 +49,9 @@
 | 그늘막 · 쿠션 · 좌석 천 | [Rough Linen](https://polyhaven.com/a/rough_linen) | colormass, Rico Cilliers |
 
 틈새 그늘은 사진이 아니라 블렌더에서 직접 계산해 구운 것입니다(`bake_ao`). 녹물 · 때 같은 오염 표현은 "프라모델처럼 깨끗하고 정교하게"라는 피드백(12-02)에 따라 넣지 않습니다.
+
+## 5. 트윈쉽스 사업 동향 (홈 "트윈쉽스는 지금")
+
+- 출처: [트윈쉽스 홈페이지](https://www.twinships.co.kr/) 회사 소개 · 2025 → 2026 전략 섹션 (2026-12-02 확인). 뉴스 검색으로는 관련 기사를 찾지 못해 회사 홈페이지를 1차 자료로 씀
+- 원문을 옮기지 않고 짧게 요약해 `web/src/lib/twinships.ts` 에 둠. 회사 사정이 바뀌면 이 파일과 확인 날짜만 고침
+- 쇼룸 보기 방식(실물 · 면 · 선 · 점)은 트윈쉽스 홈페이지 첫 화면의 "실물 → 면 → 선 → 점" 흐름(스캔 → 디지털 트윈)을 우리 배로 체험하게 만든 것
