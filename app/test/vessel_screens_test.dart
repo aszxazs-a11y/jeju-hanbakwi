@@ -89,7 +89,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2025'), findsOneWidget);
     expect(find.text('특수목적 선박으로 확장'), findsOneWidget);
-    expect(find.text('웹 쇼룸에서 선으로 구조 보기'), findsOneWidget);
+    // 보기 방식으로 잇던 카드는 웹과 함께 뺌
+    expect(find.textContaining('웹 쇼룸'), findsNothing);
     await tester.tap(find.text('인력이송선 보기'));
     await tester.pumpAndSettle();
     expect(find.textContaining('해상풍력 인력이송선 CTV 이 필요한 까닭', findRichText: true), findsOneWidget);

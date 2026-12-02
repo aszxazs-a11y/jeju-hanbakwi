@@ -40,15 +40,16 @@ void main() {
     expect(v.assumedBeamM, isNull);
   });
 
-  test('트윈쉽스 지금: 해마다 카드 3장, 배 카드는 실제 배 이름표를 가리킨다', () {
+  test('트윈쉽스 지금: 해마다 카드 3장, 배로 이어지는 카드 3장은 실제 배 이름표를 가리킨다', () {
     const slugs = {'haenyeo_support', 'floating_shelter', 'debris_drone', 'wind_ctv', 'electric_yacht'};
     expect(TwinshipsNow.years.map((y) => y.year), ['2025', '2026']);
+    final actions = [for (final y in TwinshipsNow.years) ...y.items.map((i) => i.action).whereType<NowAction>()];
     for (final y in TwinshipsNow.years) {
       expect(y.items.length, 3);
-      for (final item in y.items) {
-        final slug = item.action?.vesselSlug;
-        if (slug != null) expect(slugs, contains(slug));
-      }
+    }
+    expect(actions.length, 3); // 웹과 같음 (보기 방식 카드는 12-02 에 뺌)
+    for (final a in actions) {
+      expect(slugs, contains(a.slug));
     }
   });
 }

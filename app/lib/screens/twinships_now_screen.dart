@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../config.dart';
 import '../controllers/vessel_data_controller.dart';
 import '../theme.dart';
 import '../twinships.dart';
@@ -10,19 +8,12 @@ import '../widgets/vessel_widgets.dart';
 import 'vessel_detail_screen.dart';
 
 /// 트윈쉽스 지금 탭: 2025 → 2026 사업 방향 카드. (웹 홈의 "02 · TWINSHIPS NOW" 섹션과 같은 내용)
-/// 배와 이어진 카드는 앱의 배 상세로, 보기 방식(선 · 점 · 면) 카드는 3D 가 있는 웹 쇼룸으로 갑니다.
+/// 배와 이어진 카드(3장)는 누르면 앱의 배 상세로 갑니다. 나머지는 글만.
 class TwinshipsNowScreen extends StatelessWidget {
   const TwinshipsNowScreen({super.key, required this.data});
   final VesselDataController data;
 
-  void _run(BuildContext context, NowAction a) {
-    final slug = a.vesselSlug;
-    if (slug != null) {
-      openVesselDetail(context, slug, data);
-    } else {
-      launchUrl(Uri.parse('${Config.webUrl}/#showroom'), mode: LaunchMode.externalApplication);
-    }
-  }
+  void _run(BuildContext context, NowAction a) => openVesselDetail(context, a.slug, data);
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +41,7 @@ class TwinshipsNowScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  '목표는 ${TwinshipsNow.mission}. 카드를 누르면 관련된 배나 웹 쇼룸의 보기 방식으로 이어서 볼 수 있어요.',
+                  '목표는 ${TwinshipsNow.mission}. 배 카드를 누르면 그 배를 이어서 볼 수 있어요.',
                   style: TextStyle(color: AppColors.muted, height: 1.5),
                 ),
                 for (final y in TwinshipsNow.years) ...[
@@ -118,11 +109,11 @@ class _NowCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Icon(action.isVessel ? Icons.directions_boat : Icons.open_in_new, size: 16, color: AppColors.secondary),
+                    const Icon(Icons.directions_boat, size: 16, color: AppColors.secondary),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        action.isVessel ? action.label : '웹 쇼룸에서 ${action.label}',
+                        action.label,
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.secondary),
                       ),
                     ),
