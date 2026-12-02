@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#F26B1D" };
+export const viewport: Viewport = { themeColor: "#07171D" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,8 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* 아래 pb-24 는 좁은 화면에서 하단 탭에 내용이 가리지 않게 하는 여백 */}
         <main className="mx-auto w-full max-w-6xl px-4 pb-6 pt-6">{children}</main>
         {/* 학습용 표시: 회사의 실제 설계 · 공식 안내로 오해하지 않도록 모든 화면에 둡니다 */}
-        <footer className="mx-auto w-full max-w-6xl px-4 pb-24 pt-2 text-xs leading-relaxed text-muted md:pb-10">
-          {BRAND.learningNote}
+        <footer className="mx-auto w-full max-w-6xl border-t border-line px-4 pb-24 pt-5 text-xs leading-relaxed text-muted md:pb-10">
+          <p className="font-mono text-[10px] tracking-[0.14em] text-secondary">{BRAND.subtitle} · LEARNING PROJECT</p>
+          <p className="mt-1">{BRAND.learningNote}</p>
         </footer>
       </body>
     </html>

@@ -16,7 +16,7 @@ export function SearchBar({ initial = "", onSearch, placeholder = "관광지 이
         event.preventDefault(); // 페이지가 새로고침되지 않게 막기
         onSearch(text.trim());
       }}
-      className="flex items-center gap-2 rounded-pill border border-line bg-surface py-1.5 pl-4 pr-1.5 shadow-sm"
+      className="flex items-center gap-2 rounded-pill border border-line bg-surface py-1.5 pl-4 pr-1.5 focus-within:border-secondary"
     >
       <Search size={18} className="text-muted" aria-hidden="true" />
       <input
@@ -29,7 +29,7 @@ export function SearchBar({ initial = "", onSearch, placeholder = "관광지 이
       />
       <button
         type="submit"
-        className="rounded-pill bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+        className="rounded-pill bg-primary px-4 py-2 text-sm font-semibold text-ink hover:bg-primary-dark"
       >
         검색
       </button>

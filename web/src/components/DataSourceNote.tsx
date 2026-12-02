@@ -6,6 +6,6 @@ export function DataSourceNote({ fromServer, error }: Props) {
   return fromServer ? (
     <p className="text-xs text-secondary">● 서버(DB)에서 받은 데이터</p>
   ) : (
-    <p className="text-xs text-primary">● 임시 데이터로 보여 주는 중{error ? ` (${error})` : ""}</p>
+    <p className="text-xs text-secondary">● 임시 데이터로 보여 주는 중{error ? ` (${error})` : ""}</p>
   );
 }

@@ -50,5 +50,18 @@
     "source_url": "https://www.twinships.co.kr/",
     "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
     "model_url": null
+  },
+  {
+    "id": 5,
+    "slug": "electric_yacht",
+    "name": "전기추진 레저선",
+    "role": "배터리 전기 추진으로 소음과 매연 없이 제주 연안을 둘러보는 소형 레저선.",
+    "why": "트윈쉽스는 제주 전기선박 특구에 해양레저선박 부문 특구사업자로 참여하고, 사업 영역에 요트·레저 디자인을 두고 있습니다. 관광객이 많은 제주 연안에서 조용하고 깨끗하게 바다를 즐길 배가 필요합니다.",
+    "assumed_length_m": 14,
+    "assumed_beam_m": 4.5,
+    "image_url": "/images/vessels/electric-yacht.svg",
+    "source_url": "https://www.twinships.co.kr/",
+    "image_credit": "직접 그린 개념 그림 (학습용, 저작권 걱정 없음)",
+    "model_url": null
   }
 ]

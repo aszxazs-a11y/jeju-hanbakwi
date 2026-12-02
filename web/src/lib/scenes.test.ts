@@ -13,8 +13,8 @@ import {
 } from "./scenes";
 
 describe("샘플 데이터", () => {
-  it("배 4종 · 장면 20곳, id 가 겹치지 않는다", () => {
-    expect(VESSELS).toHaveLength(4);
+  it("배 5종 · 장면 20곳, id 가 겹치지 않는다", () => {
+    expect(VESSELS).toHaveLength(5);
     expect(SCENES).toHaveLength(20);
     expect(new Set(SCENES.map((s) => s.id)).size).toBe(20);
   });

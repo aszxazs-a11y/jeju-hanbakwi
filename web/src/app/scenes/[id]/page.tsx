@@ -74,7 +74,7 @@ export default function SceneDetailPage() {
           </span>
         </p>
         <p>데이터: {scene.data_source}</p>
-        <Link href={`/scenes?vessel=${vessel.slug}`} className="inline-block font-semibold text-primary hover:underline">
+        <Link href={`/scenes?vessel=${vessel.slug}`} className="inline-block font-semibold text-secondary hover:underline">
           {vessel.name} 장면 모두 보기
         </Link>
         <DataSourceNote fromServer={data.fromServer} error={data.error} />

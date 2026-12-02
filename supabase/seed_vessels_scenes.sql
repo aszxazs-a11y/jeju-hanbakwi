@@ -1,4 +1,4 @@
--- seed_vessels_scenes.sql — 내 주제 샘플 데이터 (특수선 4종 + 장면 20곳)
+-- seed_vessels_scenes.sql — 내 주제 샘플 데이터 (배 5종 + 장면 20곳)
 -- 003_vessels_scenes.sql 다음에 실행합니다. 같은 번호는 덮어쓰므로 여러 번 실행해도 안전합니다.
 -- 원본: web/src/lib/sample-vessels.json, sample-scenes.json (공공데이터 출처는 data/public/README.md)
 -- 배 그림 · 치수는 학습용 개념이며 트윈쉽스의 실제 설계가 아닙니다.
@@ -9,7 +9,8 @@ values
   (1, 'haenyeo_support', '해녀작업지원선', '물때에 맞춰 이동하고, 쉼터와 승하선 설비를 갖춘 전기추진 작업지원선.', '제주 해녀는 2016년 4,011명에서 2025년 2,371명으로 줄었고, 2025년에는 70세 이상이 63%입니다. (제주특별자치도_해녀인구현황)', 12, 4, '/images/vessels/haenyeo-support.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
   (2, 'floating_shelter', '해상 부유 쉼터', '작업 해역에 띄워 두는 대피·휴식 플랫폼. 조업 상황을 주변에 알린다.', '물질하는 해녀 대부분이 고령이라, 뭍까지 나오지 않고 바다 위에서 쉬고 피할 곳이 필요합니다. (제주특별자치도_해녀인구현황)', 8, 6, '/images/vessels/floating-shelter.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
   (3, 'debris_drone', '부유물 수거 무인선', '수소연료전지 쌍동선. 선체 사이 컨베이어로 연안 부유 쓰레기를 걷어 올린다.', '포구와 연안에 몰린 부유 쓰레기는 사람이나 큰 배가 다가가기 어려운 곳에 쌓입니다.', 10, 5, '/images/vessels/debris-drone.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
-  (4, 'wind_ctv', '해상풍력 인력이송선', '수중익으로 선체를 띄워 파도 영향을 줄인 수소연료전지 인력이송선.', '제주 서쪽 바다에는 탐라 · 한림 해상풍력단지가 있어, 발전기까지 사람을 안전하게 실어 나를 배가 필요합니다.', 20, 7, '/images/vessels/wind-ctv.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null)
+  (4, 'wind_ctv', '해상풍력 인력이송선', '수중익으로 선체를 띄워 파도 영향을 줄인 수소연료전지 인력이송선.', '제주 서쪽 바다에는 탐라 · 한림 해상풍력단지가 있어, 발전기까지 사람을 안전하게 실어 나를 배가 필요합니다.', 20, 7, '/images/vessels/wind-ctv.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null),
+  (5, 'electric_yacht', '전기추진 레저선', '배터리 전기 추진으로 소음과 매연 없이 제주 연안을 둘러보는 소형 레저선.', '트윈쉽스는 제주 전기선박 특구에 해양레저선박 부문 특구사업자로 참여하고, 사업 영역에 요트·레저 디자인을 두고 있습니다. 관광객이 많은 제주 연안에서 조용하고 깨끗하게 바다를 즐길 배가 필요합니다.', 14, 4.5, '/images/vessels/electric-yacht.svg', '직접 그린 개념 그림 (학습용, 저작권 걱정 없음)', 'https://www.twinships.co.kr/', null)
 on conflict (id) do update set
   slug = excluded.slug,
   name = excluded.name,

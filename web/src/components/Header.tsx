@@ -1,6 +1,7 @@
 "use client";
 
 // 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 2개
+// 어두운 남청 바탕 + 서비스 이름 옆 작은 고정폭 부제, 메뉴는 토글 알약(선택된 칸만 청록)
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Ship, type LucideIcon } from "lucide-react";
@@ -21,13 +22,14 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-night/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="text-lg font-extrabold text-primary">
-            {BRAND.name}
+          <Link href="/" className="flex items-baseline gap-2">
+            <span className="text-base font-bold tracking-[-0.02em] text-mist">{BRAND.name}</span>
+            <span className="hidden font-mono text-[9px] tracking-[0.16em] text-primary sm:inline">{BRAND.subtitle}</span>
           </Link>
-          {/* 넓은 화면에서만 보이는 상단 메뉴 */}
-          <nav aria-label="주요 메뉴" className="hidden gap-1 md:flex">
+          {/* 넓은 화면에서만 보이는 상단 메뉴: 테두리 안에 칸이 붙어 있는 토글 */}
+          <nav aria-label="주요 메뉴" className="hidden rounded-pill border border-white/25 p-0.5 md:flex">
             {NAV_ITEMS.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -35,8 +37,8 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
-                    active ? "bg-primary text-white" : "text-ink hover:bg-sand"
+                  className={`rounded-pill px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    active ? "bg-primary text-night" : "text-mist/80 hover:text-primary"
                   }`}
                 >
                   {item.label}
@@ -50,7 +52,7 @@ export function Header() {
       {/* 좁은 화면에서만 보이는 하단 탭 */}
       <nav
         aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-line bg-surface md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-white/10 bg-night md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon];
@@ -61,7 +63,7 @@ export function Header() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-0.5 py-2 text-xs font-semibold ${
-                active ? "text-primary" : "text-muted"
+                active ? "text-primary" : "text-mist/60"
               }`}
             >
               <Icon size={22} aria-hidden="true" />
