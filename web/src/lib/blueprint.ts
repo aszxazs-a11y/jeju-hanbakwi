@@ -38,15 +38,20 @@ export function frameStations(x0: number, x1: number) {
 
 /**
  * 도면 세트의 시트 목록. 실제 도면은 한 장이 아니라 여러 장 세트이고 "SHEET 1 OF 2" 처럼 번호를 붙입니다.
- * code = 도면번호 가운데 종류 기호(GA 일반배치도, LP 선도)
+ * code = 도면번호 가운데 종류 기호(GA 일반배치도, LP 선도 …). 순서는 실제 세트처럼 배치 → 선형 → 계산 → 계통
  */
 export const DRAWING_SHEETS = [
   { id: "ga", ko: "일반배치도", en: "GENERAL ARRANGEMENT", code: "GA" },
+  { id: "decks", ko: "갑판별 평면도", en: "DECK PLANS", code: "DP" },
   { id: "lines", ko: "선도", en: "LINES PLAN", code: "LP" },
+  { id: "hydro", ko: "정수력 곡선", en: "HYDROSTATIC CURVES", code: "HC" },
+  { id: "tanks", ko: "탱크 · 구획 배치도", en: "TANK & COMPARTMENT PLAN", code: "TP" },
+  { id: "safety", ko: "안전 배치도", en: "SAFETY PLAN", code: "SP" },
+  { id: "sld", ko: "추진 · 전기 계통도", en: "SINGLE LINE DIAGRAM", code: "ED" },
 ] as const;
 export type SheetId = (typeof DRAWING_SHEETS)[number]["id"];
 
-/** 시트별 도면번호 · 시트 번호: ("JJ-01-GA-001", "lines") → { no: "JJ-01-LP-002", of: "SHEET 2 OF 2" } */
+/** 시트별 도면번호 · 시트 번호: ("JJ-01-GA-001", "lines") → { no: "JJ-01-LP-003", of: "SHEET 3 OF 7" } */
 export function sheetInfo(baseNo: string, id: SheetId) {
   const i = DRAWING_SHEETS.findIndex((s) => s.id === id);
   const sheet = DRAWING_SHEETS[i];
@@ -166,4 +171,43 @@ export function blueprintCameras(box: THREE.Box3) {
   front.position.set(c.x + far, c.y, c.z);
   front.lookAt(c);
   return { profile, plan, front, size: { L: s.x, H: s.y, B: s.z } as ShipSize };
+}
+
+/**
+ * 같은 크기 그림 n 개(L × B 미터)를 한 영역에 가장 크게 놓는 배치. 1열 ~ n열을 모두 따져 축척이 가장 큰 것을 고릅니다.
+ * (긴 배는 위아래로 쌓고, 원형 부유체처럼 짧은 배는 옆으로 나란히) titleH = 그림마다 위 제목 자리, gap = 그림 사이
+ */
+export function gridLayout(area: Rect, L: number, B: number, n: number, titleH = 34, gap = 28) {
+  let best = { s: 0, cols: 1, rows: n };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const s = Math.min((area.w - (cols - 1) * gap) / (cols * L), (area.h - rows * titleH - (rows - 1) * gap) / (rows * B));
+    if (s > best.s) best = { s, cols, rows };
+  }
+  const { s, cols, rows } = best;
+  const usedW = cols * L * s + (cols - 1) * gap;
+  const usedH = rows * (B * s + titleH) + (rows - 1) * gap;
+  const x0 = area.x + (area.w - usedW) / 2;
+  const y0 = area.y + (area.h - usedH) / 2;
+  const rects: Rect[] = Array.from({ length: n }, (_, i) => ({
+    x: x0 + (i % cols) * (L * s + gap),
+    y: y0 + Math.floor(i / cols) * (B * s + titleH + gap) + titleH,
+    w: L * s,
+    h: B * s,
+  }));
+  return { s, rects };
+}
+
+/**
+ * 번호 원(지름 약 15px)이 겹치지 않게 자리를 고릅니다. 겹치면 위아래로 번갈아 조금씩 비켜 놓습니다.
+ * pts = 원래 자리(화면 px). 돌려주는 값 = 같은 순서의 새 자리
+ */
+export function spreadMarks(pts: { x: number; y: number }[], gap = 17) {
+  const placed: { x: number; y: number }[] = [];
+  for (const p of pts) {
+    let y = p.y;
+    for (let k = 1; placed.some((q) => Math.hypot(q.x - p.x, q.y - y) < gap) && k < 12; k++) y = p.y + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * gap;
+    placed.push({ x: p.x, y });
+  }
+  return placed;
 }

@@ -30,7 +30,7 @@ export type Lines = {
 
 /** 선형을 k 배로(배 길이를 가정 값에 맞출 때). 선형 공식은 길이 · 폭 · 높이에 비례하므로 모양은 그대로입니다. */
 export function scaleHull(p: HullParams, k: number): HullParams {
-  return { ...p, length: p.length * k, beam: p.beam * k, freeboard: p.freeboard * k, draft: p.draft * k };
+  return { ...p, length: p.length * k, beam: p.beam * k, freeboard: p.freeboard * k, draft: p.draft * k, spacing: p.spacing && p.spacing * k };
 }
 
 /** 단면(중심선 → 바깥, 반폭이 계속 커짐)에서 반폭 z 일 때 높이. 단면이 거기까지 닿지 않으면 null */

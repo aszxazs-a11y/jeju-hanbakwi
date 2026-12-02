@@ -5,7 +5,7 @@
 // Esc · 닫기 버튼 · 시트 바깥 빈 곳을 누르면 닫힙니다.
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { BlueprintView, LinesPlanView } from "@/components/BlueprintView";
+import { SHEET_VIEWS } from "@/components/BlueprintView";
 import { DRAWING_SHEETS, type SheetId } from "@/lib/blueprint";
 import type { Vessel } from "@/lib/types";
 
@@ -87,12 +87,36 @@ export function BlueprintDialog({ vessel, onClose }: { vessel: Vessel; onClose: 
                 SHEET {i + 1} OF {DRAWING_SHEETS.length} · {s.ko} {s.en}
               </p>
               <div className="aspect-[16/10] min-h-[660px] overflow-hidden rounded-card border border-white/10 shadow-2xl">
-                {s.id === "ga" ? <BlueprintView vessel={vessel} className="h-full w-full" /> : <LinesPlanView vessel={vessel} className="h-full w-full" />}
+                <LazySheet>{(() => {
+                  const View = SHEET_VIEWS[s.id];
+                  return <View vessel={vessel} className="h-full w-full" />;
+                })()}</LazySheet>
               </div>
             </section>
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * 화면 가까이(한 화면 정도 앞) 오면 그때 시트를 그리고, 한 번 그린 뒤에는 그대로 둡니다.
+ * 시트가 7장이라 한꺼번에 그리면 처음 열 때 느려지기 때문입니다.
+ */
+function LazySheet({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || shown) return;
+    const watch = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setShown(true), { rootMargin: "100% 0px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [shown]);
+  return (
+    <div ref={box} className="h-full w-full">
+      {shown ? children : <div className="h-full w-full bg-blueprint" />}
     </div>
   );
 }

@@ -210,7 +210,7 @@ function floatingShelter() {
 function debrisDrone() {
   const g = new THREE.Group();
   const p = HULLS.debris_drone;
-  const off = 1.85;
+  const off = p.spacing ?? 1.85; // 선체 간격은 hulls.json 한 곳에서(도면 계산도 같은 값)
   for (const z of [-off, off]) {
     const h = hullMesh(p, hullPaint(0xd3d8db, 0x3a4249, 0x13a89a, 0.55, 0.66), "nonskid");
     h.position.z = z;
@@ -297,7 +297,8 @@ function windCtv() {
   const g = new THREE.Group();
   const p = HULLS.wind_ctv;
   const lift = 1.5; // 수중익이 선체를 물 위로 들어 올린 높이
-  for (const z of [-2.35, 2.35]) {
+  const off = p.spacing ?? 2.35;
+  for (const z of [-off, off]) {
     const h = hullMesh(p, hullPaint(0x3a4249, 0x171b20, 0x13a89a, 0.95, 1.12), "nonskid");
     h.position.set(0, lift, z);
     g.add(h);

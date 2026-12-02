@@ -15,6 +15,7 @@ export type HullParams = {
   flare?: number; // 갑판 쪽이 바깥으로 벌어지는 비율
   bow?: "pointed" | "round"; // 뾰족한 뱃머리 / 둥근 부력통
   plan?: "round"; // 위에서 본 모양이 원(해상 부유 쉼터). 길이 = 폭 = 지름
+  spacing?: number; // 쌍동선: 중심선(CL)에서 한쪽 선체 중심까지 거리. 없으면 단동선
 };
 
 const STATIONS = 48;

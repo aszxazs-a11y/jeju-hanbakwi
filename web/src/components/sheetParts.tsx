@@ -1,11 +1,17 @@
-// 도면 시트들이 함께 쓰는 틀: 테두리 · 칸 번호 · 표 · 표제란.
+"use client";
+
+// 도면 시트들이 함께 쓰는 틀: 테두리 · 칸 번호 · 표 · 표제란, 그리고 시트 하나를 감싸는 SheetFrame.
 // 실제 도면 세트는 시트마다 테두리 · 표제란 모양이 같아야 한 세트로 읽힙니다. (docs/drawing-research.md)
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { sheetInfo, type SheetId } from "@/lib/blueprint";
 import { BRAND } from "@/lib/brand";
+import { shipSpec } from "@/lib/shipModels";
 import type { Vessel } from "@/lib/types";
 
 export const LINE = "var(--color-blueprint-line)";
 export const ACCENT = "var(--color-blueprint-accent)";
+export const LIFE = "var(--color-blueprint-life)"; // 구명 설비
+export const FIRE = "var(--color-blueprint-fire)"; // 소방 설비 · 위험 구역
 
 /** 도면 테두리(이중선) + 칸 번호 띠. SVG 안에 넣습니다. */
 export function SheetBorder({ w, h }: { w: number; h: number }) {
@@ -109,6 +115,94 @@ export function TitleBlock(props: { title: string; vessel: Vessel; drawingNo: st
         </div>
       ))}
       <p className="col-span-4 border-t border-blueprint-line/40 px-2 py-1 text-blueprint-accent">학습용 개념 도면 · 트윈쉽스의 실제 설계가 아닙니다</p>
+    </div>
+  );
+}
+
+/** 오른쪽 칸 너비(px). 시트 배치 계산(lib)에서 그림 자리를 뺄 때 같은 값을 씁니다. */
+export const SIDE_W = 250;
+
+/**
+ * 시트 하나의 틀: 크기 재기 · 모눈 배경 · 테두리 · 오른쪽 칸(표들 + 표제란).
+ * render(w, h) 가 그림(svg 안), 그 위에 얹을 HTML(표 등), svg 아래에 깔 것(WebGL 캔버스 — 번호 · 글자가 선 위에 보이게)을 돌려줍니다.
+ * 좁은 화면에서는 시트를 줄이지 않고 옆으로 밀어 보게 합니다(표 글자가 읽히도록).
+ */
+export function SheetFrame(props: {
+  vessel: Vessel;
+  sheet: SheetId;
+  notes: string[];
+  revisions: Revision[];
+  side?: ReactNode;
+  ariaLabel: string;
+  className?: string;
+  render: (w: number, h: number) => { svg: ReactNode; html?: ReactNode; under?: ReactNode };
+}) {
+  const { vessel, sheet, notes, revisions, side, ariaLabel, className = "", render } = props;
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const info = sheetInfo(shipSpec(vessel.slug, vessel.assumed_length_m).drawingNo, sheet);
+  const drawn = size ? render(size.w, size.h) : null;
+  return (
+    <div className={`overflow-auto bg-blueprint ${className}`}>
+      <div
+        ref={box}
+        className="relative h-full min-h-[600px] w-full min-w-[1040px]"
+        style={{
+          backgroundImage:
+            "linear-gradient(var(--color-blueprint-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-blueprint-grid) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      >
+        {size && drawn && (
+          <>
+            {drawn.under}
+            <svg className="absolute inset-0" width={size.w} height={size.h} role="img" aria-label={ariaLabel}>
+              <SheetBorder w={size.w} h={size.h} />
+              {drawn.svg}
+            </svg>
+            {drawn.html}
+            <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-2.5 text-[11px] text-blueprint-line">
+              {side}
+              <div className="mt-auto">
+                <TitleBlock title={`${info.ko} · ${info.en}`} vessel={vessel} drawingNo={info.no} sheet={info.of} notes={notes} revisions={revisions} />
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 그림 제목(국문 + 영문) — 실제 도면처럼 그림 왼쪽 위에 */
+export function ViewTitle({ x, y, ko, en }: { x: number; y: number; ko: string; en: string }) {
+  return (
+    <text x={x} y={y - 12} fill={LINE} fontSize="11" fontWeight="700" letterSpacing="0.5">
+      {ko} <tspan opacity="0.6">{en}</tspan>
+    </text>
+  );
+}
+
+/** 작은 목록 칸(기호 설명 · 장비 목록 등): [기호/번호, 설명] */
+export function KeyList({ title, items, cols = 1 }: { title: string; items: [ReactNode, string][]; cols?: 1 | 2 }) {
+  return (
+    <div className="border border-blueprint-line/50">
+      <p className="border-b border-blueprint-line/50 px-2 py-1 font-bold">{title}</p>
+      <ul className={`grid gap-x-2 px-2 py-1 text-[10px] leading-snug ${cols === 2 ? "grid-cols-2" : ""}`}>
+        {items.map(([k, v], i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            <span className="flex w-7 shrink-0 justify-center font-bold text-blueprint-accent">{k}</span>
+            <span className="truncate">{v}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

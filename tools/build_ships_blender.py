@@ -1197,7 +1197,7 @@ def debris_drone():
     ]
     rnd = random.Random(7)  # 쓰레기 자리를 매번 같게(다시 만들어도 모형이 바뀌지 않게)
     MAT["usv_dark"], MAT["usv_light"], MAT["usv_teal"] = dark, light, teal
-    off = 1.85
+    off = HULLS["debris_drone"]["spacing"]  # 선체 간격(hulls.json, 웹 도면과 같은 값)
 
     def litter(name, n, area, y, parent, size=1.0, **props):
         """쓰레기 n 개: 병(원기둥)과 비닐 · 스티로폼(납작한 상자)을 섞어 흩뿌림. area(i) → (x, z)"""
@@ -1389,7 +1389,7 @@ def wind_ctv():
     clear = material("유리_투명", 0x9DB7C2, rough=0.04, coat=1.0, alpha=0.3)
     MAT["ctv_dark"], MAT["ctv_black"], MAT["ctv_teal"] = dark, black, teal
     lift = 1.5  # 수중익으로 선체를 물 위로 들어 올린 높이(항주 자세 — 날개 기둥이 드러나게)
-    off = 2.35
+    off = HULLS["wind_ctv"]["spacing"]  # 선체 간격(hulls.json, 웹 도면과 같은 값)
     for s in (1, -1):
         hull("wind_ctv", f"선체_{s}", (0.95, 1.12), "tread_plate", offset_z=s * off, lift=lift, parent=root, paints=("ctv_black", "ctv_teal", "ctv_dark"))
         t = hull_text(f"번호_{s}", "JEJU WIND 01", -3.0, lift + 0.55, off + side_z(q, -3.0, 0.55) + 0.012, s, size=0.36, parent=root)

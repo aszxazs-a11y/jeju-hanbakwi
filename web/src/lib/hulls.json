@@ -2,7 +2,7 @@
   "_설명": "배 5종 선형(선체 모양) 숫자. 웹(lib/shipModels.ts)과 블렌더(tools/build_ships_blender.py)가 함께 읽어 모형 · 도면이 항상 일치합니다. 단위 미터, 학습용 개념 선형.",
   "haenyeo_support": { "length": 12, "beam": 4, "freeboard": 1.1, "draft": 0.6, "sheer": 0.25, "deadrise": 0.35 },
   "floating_shelter": { "length": 6, "beam": 6, "freeboard": 0.55, "draft": 0.5, "sheer": 0, "deadrise": 0.05, "plan": "round" },
-  "debris_drone": { "length": 10, "beam": 1.3, "freeboard": 1.1, "draft": 0.5, "sheer": 0.12, "deadrise": 0.7, "entry": 0.5, "transom": 0.8 },
-  "wind_ctv": { "length": 20, "beam": 2.3, "freeboard": 1.6, "draft": 0.8, "sheer": 0.3, "deadrise": 0.6, "entry": 0.5, "transom": 0.85 },
+  "debris_drone": { "length": 10, "beam": 1.3, "freeboard": 1.1, "draft": 0.5, "sheer": 0.12, "deadrise": 0.7, "entry": 0.5, "transom": 0.8, "spacing": 1.85 },
+  "wind_ctv": { "length": 20, "beam": 2.3, "freeboard": 1.6, "draft": 0.8, "sheer": 0.3, "deadrise": 0.6, "entry": 0.5, "transom": 0.85, "spacing": 2.35 },
   "electric_yacht": { "length": 14, "beam": 4.5, "freeboard": 1.35, "draft": 0.7, "sheer": 0.14, "deadrise": 0.42, "entry": 0.48, "transom": 0.9, "flare": 0.07 }
 }

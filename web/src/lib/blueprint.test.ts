@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, sheetInfo } from "./blueprint";
+import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, spreadMarks } from "./blueprint";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip } from "./shipModels";
 
@@ -103,7 +103,39 @@ describe("도면 선", () => {
 
 describe("도면 세트(시트)", () => {
   it("시트마다 종류 기호와 번호가 붙은 도면번호 · 시트 번호를 만든다", () => {
-    expect(sheetInfo("JJ-01-GA-001", "ga")).toMatchObject({ no: "JJ-01-GA-001", of: "SHEET 1 OF 2" });
-    expect(sheetInfo("JJ-03-GA-001", "lines")).toMatchObject({ no: "JJ-03-LP-002", of: "SHEET 2 OF 2", code: "LP" });
+    const n = DRAWING_SHEETS.length;
+    expect(sheetInfo("JJ-01-GA-001", "ga")).toMatchObject({ no: "JJ-01-GA-001", of: `SHEET 1 OF ${n}` });
+    expect(sheetInfo("JJ-03-GA-001", "lines")).toMatchObject({ no: "JJ-03-LP-003", of: `SHEET 3 OF ${n}`, code: "LP" });
+    // 도면번호가 모두 다르다
+    expect(new Set(DRAWING_SHEETS.map((s) => sheetInfo("JJ-01-GA-001", s.id).no)).size).toBe(n);
+  });
+});
+
+describe("여러 그림 배치", () => {
+  const area = { x: 0, y: 0, w: 800, h: 600 };
+  it("긴 배는 위아래로 쌓고, 원형(길이 = 폭)은 옆으로도 놓는다", () => {
+    const long = gridLayout(area, 14, 4.5, 3);
+    expect(long.rects[1].x).toBeCloseTo(long.rects[0].x);
+    expect(long.rects[1].y).toBeGreaterThan(long.rects[0].y + long.rects[0].h);
+    const round = gridLayout(area, 6, 6, 3);
+    expect(round.rects[1].x).toBeGreaterThan(round.rects[0].x + round.rects[0].w);
+  });
+  it("모든 그림이 영역 안에 있다", () => {
+    for (const [L, B] of [[20, 7], [6, 6], [10, 5]]) {
+      const { rects } = gridLayout(area, L, B, 3);
+      for (const r of rects) {
+        expect(r.x).toBeGreaterThanOrEqual(0);
+        expect(r.x + r.w).toBeLessThanOrEqual(800 + 1e-6);
+        expect(r.y + r.h).toBeLessThanOrEqual(600 + 1e-6);
+      }
+    }
+  });
+});
+
+describe("번호 원 비켜 놓기", () => {
+  it("같은 자리 세 개는 위아래로 벌어지고, 떨어진 것은 그대로", () => {
+    const out = spreadMarks([{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 100, y: 0 }]);
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) expect(Math.hypot(out[i].x - out[j].x, out[i].y - out[j].y)).toBeGreaterThanOrEqual(17);
+    expect(out[3]).toEqual({ x: 100, y: 0 });
   });
 });
