@@ -40,7 +40,7 @@ class _SeaFallback extends StatelessWidget {
   }
 }
 
-/// 작은 알약 꼬리표. (배 이름, "장면 n곳")
+/// 작은 알약 꼬리표. (카드의 영문 분류 · 번호)
 class Tag extends StatelessWidget {
   const Tag(this.text, {super.key, required this.color, required this.background});
   final String text;
@@ -57,15 +57,16 @@ class Tag extends StatelessWidget {
   }
 }
 
-/// 특수선 카드. 누르면 그 배의 장면 목록으로 갑니다.
+/// 특수선 카드. 번호 · 이름 · 하는 일 · 개념 치수. 누르면 배 상세로 갑니다.
 class VesselCard extends StatelessWidget {
-  const VesselCard({super.key, required this.vessel, required this.sceneCount, required this.onTap});
+  const VesselCard({super.key, required this.vessel, required this.index, required this.onTap});
   final Vessel vessel;
-  final int sceneCount;
+  final int index; // 웹 쇼룸의 01 · 02 … 번호와 맞춥니다
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final size = formatAssumedSize(vessel);
     return Card(
       child: InkWell(
         onTap: onTap,
@@ -80,9 +81,10 @@ class VesselCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(vessel.name, style: const TextStyle(fontWeight: FontWeight.w700))),
+                      Tag(twoDigit(index), color: AppColors.secondary, background: AppColors.secondarySoft),
                       const SizedBox(width: 8),
-                      Tag('장면 $sceneCount곳', color: AppColors.secondary, background: AppColors.secondarySoft),
+                      Expanded(child: Text(vessel.name, style: const TextStyle(fontWeight: FontWeight.w700))),
+                      const Icon(Icons.chevron_right, color: AppColors.muted),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -92,58 +94,10 @@ class VesselCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 장면 카드. 홈 · 장면 목록에서 같이 씁니다.
-class SceneCard extends StatelessWidget {
-  const SceneCard({super.key, required this.scene, this.vessel, required this.onTap});
-  final Scene scene;
-  final Vessel? vessel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            VesselImage(imageUrl: scene.imageUrl),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${scene.portName} · ${scene.area}',
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                        ),
-                      ),
-                      if (vessel != null) Tag(vessel!.name, color: AppColors.primary, background: AppColors.primarySoft),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(scene.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(
-                    scene.oneLiner,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, color: AppColors.muted),
-                  ),
+                  if (size.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text('개념 치수 · $size', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ],
                 ],
               ),
             ),

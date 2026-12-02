@@ -1,38 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
-import '../controllers/scene_data_controller.dart';
-import '../models/vessel.dart';
+import '../controllers/vessel_data_controller.dart';
 import '../theme.dart';
-import '../vessels.dart';
 import '../widgets/state_views.dart';
 import '../widgets/vessel_widgets.dart';
-import 'scene_detail_screen.dart';
+import 'vessel_detail_screen.dart';
 
-/// 홈: 인사 + 마을 검색 → 해녀 숫자(공공데이터) → 특수선 카드 → 바다 장면 미리보기. (웹 app/page.tsx 와 같은 순서)
-class VesselHomeScreen extends StatefulWidget {
-  const VesselHomeScreen({super.key, required this.data, required this.onOpenScenes});
-  final SceneDataController data;
-
-  /// 장면 탭으로 넘어가기. 검색어(q)나 배 이름표(vessel)를 함께 넘깁니다.
-  final void Function({String? q, String? vessel}) onOpenScenes;
-
-  @override
-  State<VesselHomeScreen> createState() => _VesselHomeScreenState();
-}
-
-class _VesselHomeScreenState extends State<VesselHomeScreen> {
-  final _search = TextEditingController();
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
+/// 쇼룸 탭: 제목 → 배 다섯 척(누르면 상세) → 01 소개 → 해녀 숫자(공공데이터).
+/// 웹 홈(app/page.tsx)의 쇼룸 · 소개 · 해녀 숫자와 같은 순서입니다. 3D 쇼룸 대신 배 카드로 고릅니다.
+/// (12-02: 웹에서 마을 검색 · 바다 장면 미리보기를 빼서 앱도 뺐습니다)
+class VesselHomeScreen extends StatelessWidget {
+  const VesselHomeScreen({super.key, required this.data});
+  final VesselDataController data;
 
   @override
   Widget build(BuildContext context) {
-    final data = widget.data;
     return SafeArea(
       child: ListenableBuilder(
         listenable: data,
@@ -45,7 +28,7 @@ class _VesselHomeScreenState extends State<VesselHomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      VesselBrand.subtitle,
+                      VesselBrand.eyebrow,
                       style: TextStyle(fontSize: 12, letterSpacing: 2, color: AppColors.secondary, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 8),
@@ -58,23 +41,30 @@ class _VesselHomeScreenState extends State<VesselHomeScreen> {
                       ),
                       style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, height: 1.25),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
+                    const Text(VesselBrand.showroomHint, style: TextStyle(color: AppColors.muted, height: 1.5)),
+                    const SizedBox(height: 20),
+                    if (data.loading)
+                      const Padding(padding: EdgeInsets.all(32), child: LoadingView())
+                    else if (data.vessels.isEmpty)
+                      const EmptyView(message: '보여 줄 배가 없어요.')
+                    else
+                      _VesselGrid(data: data),
+                    const SizedBox(height: 28),
+                    const Text(
+                      '01 · ABOUT',
+                      style: TextStyle(fontSize: 12, letterSpacing: 2, color: AppColors.secondary, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('제주 바다에 필요한 배 다섯 척.', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
                     const Text(VesselBrand.intro, style: TextStyle(color: AppColors.muted, height: 1.5)),
                     const SizedBox(height: 6),
                     const Text('만든 사람: ${VesselBrand.author}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
-                    const SizedBox(height: 16),
-                    SearchPill(
-                      controller: _search,
-                      hint: VesselBrand.searchHint,
-                      onSubmitted: (q) => widget.onOpenScenes(q: q),
-                    ),
+                    const SizedBox(height: 6),
+                    if (!data.loading) DataSourceNote(fromServer: data.fromServer, error: data.error),
                     const SizedBox(height: 24),
                     const _HaenyeoNumbers(),
-                    const SizedBox(height: 28),
-                    if (data.loading)
-                      const Padding(padding: EdgeInsets.all(32), child: LoadingView())
-                    else
-                      ..._content(context, data),
                     const SizedBox(height: 24),
                     const LearningNote(),
                   ],
@@ -86,53 +76,43 @@ class _VesselHomeScreenState extends State<VesselHomeScreen> {
       ),
     );
   }
+}
 
-  List<Widget> _content(BuildContext context, SceneDataController data) {
-    final counts = countScenesByVessel(data.scenes);
-    final preview = previewScenes(data.scenes, data.vessels);
-    final wide = MediaQuery.sizeOf(context).width >= 768;
-    return [
-      const Text('트윈쉽스가 설계하는 제주 특수선', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 12),
-      // 폰은 한 줄에 한 장, 넓은 화면은 두 장씩
-      _Grid(
-        columns: wide ? 2 : 1,
-        children: [
-          for (final v in data.vessels)
-            VesselCard(vessel: v, sceneCount: counts[v.id] ?? 0, onTap: () => widget.onOpenScenes(vessel: v.slug)),
-        ],
-      ),
-      const SizedBox(height: 28),
-      Row(
-        children: [
-          const Expanded(child: Text('마을 앞바다 장면', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-          TextButton(onPressed: () => widget.onOpenScenes(q: '', vessel: ''), child: Text('전체 ${data.scenes.length}곳 보기')),
-        ],
-      ),
-      const SizedBox(height: 8),
-      // 옆으로 넘겨 보는 미리보기 (웹의 가로 스크롤 줄)
-      SizedBox(
-        height: 300,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: preview.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
-          itemBuilder: (context, i) {
-            final scene = preview[i];
-            return SizedBox(
-              width: 256,
-              child: SceneCard(
-                scene: scene,
-                vessel: findVessel(data.vessels, scene.vesselId),
-                onTap: () => openSceneDetail(context, scene, data),
-              ),
-            );
-          },
+/// 배 카드 격자. 폰은 한 줄에 한 장, 넓은 화면은 두 장씩.
+class _VesselGrid extends StatelessWidget {
+  const _VesselGrid({required this.data});
+  final VesselDataController data;
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = MediaQuery.sizeOf(context).width >= 768 ? 2 : 1;
+    final cards = [
+      for (var i = 0; i < data.vessels.length; i++)
+        VesselCard(
+          vessel: data.vessels[i],
+          index: i,
+          onTap: () => openVesselDetail(context, data.vessels[i].slug, data),
         ),
-      ),
-      const SizedBox(height: 8),
-      DataSourceNote(fromServer: data.fromServer, error: data.error),
     ];
+    final rows = <Widget>[];
+    for (var i = 0; i < cards.length; i += columns) {
+      final cells = [
+        for (var c = 0; c < columns; c++) Expanded(child: i + c < cards.length ? cards[i + c] : const SizedBox()),
+      ];
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          // 카드 높이가 제각각이어도 잘리지 않게 Row 로 묶습니다
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (var c = 0; c < cells.length; c++) ...[if (c > 0) const SizedBox(width: 12), cells[c]]],
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 }
 
@@ -152,7 +132,9 @@ class _HaenyeoNumbers extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('공공데이터로 본 제주 바다', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
+            const Text('줄어드는 해녀, 배가 도울 수 있는 일.', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 32,
               runSpacing: 12,
@@ -194,39 +176,4 @@ class _HaenyeoNumbers extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 카드를 [columns] 칸씩 늘어놓는 단순한 격자. (카드 높이가 제각각이어도 잘리지 않게 Row 로 묶습니다)
-class _Grid extends StatelessWidget {
-  const _Grid({required this.columns, required this.children});
-  final int columns;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < children.length; i += columns) {
-      final cells = [
-        for (var c = 0; c < columns; c++)
-          Expanded(child: i + c < children.length ? children[i + c] : const SizedBox()),
-      ];
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (var c = 0; c < cells.length; c++) ...[if (c > 0) const SizedBox(width: 12), cells[c]]],
-            ),
-          ),
-        ),
-      );
-    }
-    return Column(children: rows);
-  }
-}
-
-/// 장면 상세 화면을 엽니다. (홈 · 장면 목록에서 같이 씁니다)
-void openSceneDetail(BuildContext context, Scene scene, SceneDataController data) {
-  Navigator.of(context).push(MaterialPageRoute(builder: (_) => SceneDetailScreen(sceneId: scene.id, data: data)));
 }

@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
-import '../controllers/scene_data_controller.dart';
-import '../controllers/scene_filter_controller.dart';
+import '../controllers/vessel_data_controller.dart';
 import '../theme.dart';
-import 'scenes_screen.dart';
+import 'twinships_now_screen.dart';
 import 'vessel_home_screen.dart';
 
-/// 내 서비스의 탭 틀: 홈 · 바다 장면 (웹의 NAV_ITEMS 와 같은 두 칸).
+/// 내 서비스의 탭 틀: 쇼룸 · 트윈쉽스 지금 (웹의 NAV_ITEMS 와 같은 두 칸).
 /// 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴. (강사 샘플 HomeShell 과 같은 방식)
 class VesselShell extends StatefulWidget {
-  const VesselShell({super.key, required this.data, required this.filter});
-  final SceneDataController data;
-  final SceneFilterController filter;
+  const VesselShell({super.key, required this.data});
+  final VesselDataController data;
 
   @override
   State<VesselShell> createState() => _VesselShellState();
@@ -22,24 +20,18 @@ class _VesselShellState extends State<VesselShell> {
   int _tab = 0;
 
   static const _tabs = [
-    (icon: Icons.home_outlined, selected: Icons.home, label: '홈'),
-    (icon: Icons.directions_boat_outlined, selected: Icons.directions_boat, label: '바다 장면'),
+    (icon: Icons.directions_boat_outlined, selected: Icons.directions_boat, label: VesselBrand.tabShowroom),
+    (icon: Icons.article_outlined, selected: Icons.article, label: VesselBrand.tabNow),
   ];
-
-  /// 홈에서 검색하거나 배를 고르면 그 조건으로 장면 탭을 엽니다.
-  void _openScenes({String? q, String? vessel}) {
-    widget.filter.set(q: q ?? '', vessel: vessel ?? '');
-    setState(() => _tab = 1);
-  }
 
   @override
   Widget build(BuildContext context) {
-    // IndexedStack: 탭을 바꿔도 각 화면이 스크롤 위치 · 입력 중인 글을 유지합니다.
+    // IndexedStack: 탭을 바꿔도 각 화면의 스크롤 위치를 유지합니다.
     final body = IndexedStack(
       index: _tab,
       children: [
-        VesselHomeScreen(data: widget.data, onOpenScenes: _openScenes),
-        ScenesScreen(data: widget.data, filter: widget.filter),
+        VesselHomeScreen(data: widget.data),
+        TwinshipsNowScreen(data: widget.data),
       ],
     );
     void go(int i) => setState(() => _tab = i);

@@ -19,7 +19,12 @@ class VesselBrand {
   static const String intro =
       '해녀를 돕는 배, 바다 쓰레기를 걷는 배, 해상풍력 단지로 사람을 나르는 배, 조용히 바다를 즐기는 배. '
       '제주 바다에 필요한 배 다섯 척을 개념 모형으로 띄워 봤어요.';
-  static const String searchHint = '마을 이름으로 찾기 (예: 하도, 협재)';
+  static const String eyebrow = 'JEJU SEA → CONCEPT VESSEL';
+  // 앱에는 3D 쇼룸이 없어서 배 카드로 대신 고릅니다. (3D 는 웹 쇼룸)
+  static const String showroomHint = '배를 누르면 하는 일 · 필요한 까닭 · 개념 치수를 볼 수 있어요.';
+  // 하단 탭 이름. 웹 상단 메뉴(NAV_ITEMS)와 같은 두 칸 (바다 장면 화면은 12-02 에 뺌)
+  static const String tabShowroom = '쇼룸';
+  static const String tabNow = '트윈쉽스 지금';
   // 첫 화면에 보이는 만든 사람 이름 (개인 결과물임을 드러내려고 둡니다)
   static const String author = '이한길';
   // 실제 회사 설계 · 공식 안내로 오해하지 않도록 화면 아래에 보여 줍니다.

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
 import 'brand.dart';
-import 'controllers/scene_data_controller.dart';
-import 'controllers/scene_filter_controller.dart';
+import 'controllers/vessel_data_controller.dart';
 import 'screens/vessel_shell.dart';
 import 'theme.dart';
 
@@ -19,13 +18,11 @@ class VesselApp extends StatefulWidget {
 }
 
 class _VesselAppState extends State<VesselApp> {
-  late final _data = SceneDataController(api: widget.api, sampleLoader: widget.sampleLoader)..load();
-  final _filter = SceneFilterController();
+  late final _data = VesselDataController(api: widget.api, sampleLoader: widget.sampleLoader)..load();
 
   @override
   void dispose() {
     _data.dispose();
-    _filter.dispose();
     super.dispose();
   }
 
@@ -35,7 +32,7 @@ class _VesselAppState extends State<VesselApp> {
       title: VesselBrand.name,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: VesselShell(data: _data, filter: _filter),
+      home: VesselShell(data: _data),
     );
   }
 }

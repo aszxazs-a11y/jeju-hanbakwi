@@ -1,5 +1,6 @@
-// 내 주제(제주 특수선)의 자료 모양. docs/api.md 의 Vessel · Scene 을 그대로 옮겼습니다.
+// 내 주제(제주 특수선)의 자료 모양. docs/api.md 의 Vessel 을 그대로 옮겼습니다.
 // 웹의 web/src/lib/types.ts 와 같은 모양입니다.
+// (12-02: 웹에서 '바다 장면' 화면을 빼면서 앱도 장면(Scene)을 쓰지 않습니다)
 
 double? _toDouble(Object? v) => v == null ? null : (v as num).toDouble();
 
@@ -43,57 +44,10 @@ class Vessel {
   );
 }
 
-/// 마을 앞바다 장면 하나. 배 위치(lat, lng)는 포구에서 바다 쪽으로 띄운 가상 위치입니다.
-class Scene {
-  final int id;
-  final int vesselId;
-  final String title;
-  final String portName;
-  final String address;
-  final String area;
-  final double lat;
-  final double lng;
-  final String oneLiner;
-  final String? imageUrl;
-  final String? imageCredit;
-  final String dataSource;
-
-  const Scene({
-    required this.id,
-    required this.vesselId,
-    required this.title,
-    required this.portName,
-    required this.address,
-    required this.area,
-    required this.lat,
-    required this.lng,
-    required this.oneLiner,
-    this.imageUrl,
-    this.imageCredit,
-    this.dataSource = '',
-  });
-
-  factory Scene.fromJson(Map<String, dynamic> j) => Scene(
-    id: j['id'] as int,
-    vesselId: j['vessel_id'] as int,
-    title: j['title'] as String,
-    portName: (j['port_name'] ?? '') as String,
-    address: (j['address'] ?? '') as String,
-    area: (j['area'] ?? '') as String,
-    lat: (j['lat'] as num).toDouble(),
-    lng: (j['lng'] as num).toDouble(),
-    oneLiner: (j['one_liner'] ?? '') as String,
-    imageUrl: j['image_url'] as String?,
-    imageCredit: j['image_credit'] as String?,
-    dataSource: (j['data_source'] ?? '') as String,
-  );
-}
-
-/// 배 목록 + 장면 목록 한 묶음. 서버에서 왔는지(임시 데이터인지)도 함께 담습니다.
-class SceneData {
+/// 배 목록 한 묶음. 서버에서 왔는지(임시 데이터인지)도 함께 담습니다.
+class VesselData {
   final List<Vessel> vessels;
-  final List<Scene> scenes;
   final bool fromServer;
 
-  const SceneData({required this.vessels, required this.scenes, required this.fromServer});
+  const VesselData({required this.vessels, required this.fromServer});
 }

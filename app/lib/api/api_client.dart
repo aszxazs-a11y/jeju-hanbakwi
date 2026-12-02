@@ -108,17 +108,12 @@ class ApiClient {
     return (ok: json['ok'] == true, message: (json['message'] ?? '') as String);
   }
 
-  // ---- 내 주제: 제주 특수선 · 바다 장면 (로그인 없이) ----
+  // ---- 내 주제: 제주 특수선 (로그인 없이) ----
+  // 서버의 /scenes 주소는 그대로 있지만, 웹 · 앱 모두 '바다 장면' 화면을 빼서(12-02) 부르지 않습니다.
 
   Future<List<Vessel>> getVessels() async {
     final json = await _get('/vessels') as List;
     return json.map((e) => Vessel.fromJson(e as Map<String, dynamic>)).toList();
-  }
-
-  /// 장면은 20곳뿐이라 한 번에 다 받습니다(한 쪽 최대 50). 검색 · 거르기는 vessels.dart 의 순수 함수로 합니다.
-  Future<List<Scene>> getAllScenes() async {
-    final json = await _get('/scenes', query: {'size': '50'}) as Map<String, dynamic>;
-    return (json['items'] as List).map((e) => Scene.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   // ---- 기업 주제 (로그인 없이) ----
