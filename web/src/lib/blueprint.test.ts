@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations } from "./blueprint";
+import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, sheetInfo } from "./blueprint";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip } from "./shipModels";
 
@@ -98,5 +98,12 @@ describe("도면 선", () => {
     const { group } = blueprintLines(ship, { line: 1, inner: 2, accent: 3 });
     const dashed = group.children.filter((c) => c instanceof THREE.LineSegments && c.material instanceof THREE.LineDashedMaterial);
     expect(dashed.length).toBeGreaterThan(1);
+  });
+});
+
+describe("도면 세트(시트)", () => {
+  it("시트마다 종류 기호와 번호가 붙은 도면번호 · 시트 번호를 만든다", () => {
+    expect(sheetInfo("JJ-01-GA-001", "ga")).toMatchObject({ no: "JJ-01-GA-001", of: "SHEET 1 OF 2" });
+    expect(sheetInfo("JJ-03-GA-001", "lines")).toMatchObject({ no: "JJ-03-LP-002", of: "SHEET 2 OF 2", code: "LP" });
   });
 });

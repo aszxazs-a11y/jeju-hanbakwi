@@ -36,6 +36,24 @@ export function frameStations(x0: number, x1: number) {
   return { spacing, frames: out };
 }
 
+/**
+ * 도면 세트의 시트 목록. 실제 도면은 한 장이 아니라 여러 장 세트이고 "SHEET 1 OF 2" 처럼 번호를 붙입니다.
+ * code = 도면번호 가운데 종류 기호(GA 일반배치도, LP 선도)
+ */
+export const DRAWING_SHEETS = [
+  { id: "ga", ko: "일반배치도", en: "GENERAL ARRANGEMENT", code: "GA" },
+  { id: "lines", ko: "선도", en: "LINES PLAN", code: "LP" },
+] as const;
+export type SheetId = (typeof DRAWING_SHEETS)[number]["id"];
+
+/** 시트별 도면번호 · 시트 번호: ("JJ-01-GA-001", "lines") → { no: "JJ-01-LP-002", of: "SHEET 2 OF 2" } */
+export function sheetInfo(baseNo: string, id: SheetId) {
+  const i = DRAWING_SHEETS.findIndex((s) => s.id === id);
+  const sheet = DRAWING_SHEETS[i];
+  const no = baseNo.replace(/-GA-\d+$/, `-${sheet.code}-${String(i + 1).padStart(3, "0")}`);
+  return { no, of: `SHEET ${i + 1} OF ${DRAWING_SHEETS.length}`, ...sheet };
+}
+
 /** 사람이 읽는 치수 글자. 소수 첫째 자리까지(.0 은 뺌) */
 export function formatMeters(m: number) {
   const r = Math.round(m * 10) / 10;

@@ -17,12 +17,13 @@ import {
   formatMeters,
   formatMm,
   frameStations,
+  sheetInfo,
   type Compartment,
   type Part,
   type Rect,
 } from "@/lib/blueprint";
 import { deckY, keelY, type HullParams } from "@/lib/hullForm";
-import { BRAND } from "@/lib/brand";
+import { ACCENT, LINE, SheetBorder, Table, TitleBlock, type Revision } from "@/components/sheetParts";
 import { makeShip } from "@/lib/shipLoader";
 import { disposeShip, HULLS, shipSpec } from "@/lib/shipModels";
 import type { Vessel } from "@/lib/types";
@@ -226,9 +227,6 @@ function projector(sh: Sheet) {
   };
 }
 
-const LINE = "var(--color-blueprint-line)";
-const ACCENT = "var(--color-blueprint-accent)";
-
 function CompactMarks({ sheet }: { sheet: Sheet }) {
   const t = "absolute text-[11px] font-semibold tracking-wide text-blueprint-line/80";
   return (
@@ -283,9 +281,7 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
           </pattern>
         </defs>
         {/* 도면 테두리(이중선) + 칸 번호 띠: 실제 도면처럼 가로 1–8, 세로 A–D 로 위치를 말할 수 있게 */}
-        <rect x="4" y="4" width={sheet.w - 8} height={sheet.h - 8} fill="none" stroke={LINE} strokeOpacity="0.55" strokeWidth="1.5" />
-        <rect x="16" y="16" width={sheet.w - 32} height={sheet.h - 32} fill="none" stroke={LINE} strokeOpacity="0.45" />
-        <ZoneMarks w={sheet.w} h={sheet.h} />
+        <SheetBorder w={sheet.w} h={sheet.h} />
 
         {title(sheet.profile, "측면도", "OUTBOARD PROFILE")}
         {title(sheet.plan, "갑판 평면도", "DECK PLAN")}
@@ -364,106 +360,37 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
             </ol>
           </div>
           <div className="mt-auto">
-            <TitleBlock vessel={vessel} drawingNo={spec.drawingNo} />
+            <GaTitle vessel={vessel} drawingNo={spec.drawingNo} />
           </div>
         </div>
       ) : (
         <div className="absolute inset-x-5 bottom-5 text-[11px] text-blueprint-line">
-          <TitleBlock vessel={vessel} drawingNo={spec.drawingNo} />
+          <GaTitle vessel={vessel} drawingNo={spec.drawingNo} />
         </div>
       )}
     </>
   );
 }
 
-function Table({ title, rows }: { title: string; rows: [string, string][] }) {
-  return (
-    <div className="border border-blueprint-line/50">
-      <p className="border-b border-blueprint-line/50 px-2 py-1 font-bold">{title}</p>
-      <dl className="grid grid-cols-[64px_1fr]">
-        {rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="border-b border-r border-blueprint-line/20 px-2 py-0.5 opacity-75">{k}</dt>
-            <dd className="border-b border-blueprint-line/20 px-2 py-0.5">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-/** 개정표: [개정 기호, 날짜, 내용] */
-const REVISIONS: [string, string, string][] = [
+/** 개정표 */
+const REVISIONS: Revision[] = [
   ["A", "2026-12-01", "최초 작성(3면도 · 요목 · 표제란)"],
   ["B", "2026-12-02", "내부 측면도 · 수밀격벽 · 구획표 추가"],
 ];
 
-/** 표제란: 실제 도면 오른쪽 아래 칸 형식(도면명 · 선명 · 도면번호 · 축척 · 작성 · 날짜 · 개정) */
-function TitleBlock({ vessel, drawingNo }: { vessel: Vessel; drawingNo: string }) {
+/** 일반배치도 표제란(도면 세트의 1번 시트) */
+function GaTitle({ vessel, drawingNo }: { vessel: Vessel; drawingNo: string }) {
+  const info = sheetInfo(drawingNo, "ga");
   return (
-    <div className="grid grid-cols-4 border border-blueprint-line/60 text-[10px] leading-tight">
-      <div className="col-span-4 border-b border-blueprint-line/40 px-2 py-1">
-        <p className="text-[12px] font-extrabold tracking-wide">일반배치도 · GENERAL ARRANGEMENT</p>
-        <p className="opacity-80">{vessel.name} (개념 설계)</p>
-      </div>
-      {/* 일반 주기 · 개정표: 실제 도면처럼 무엇이 언제 바뀌었는지 남김 */}
-      <div className="col-span-4 border-b border-blueprint-line/40 px-2 py-1 opacity-85">
-        <p className="font-bold">주기 NOTES</p>
-        <p>1. 치수선 mm, 요목표 m · 모두 가정 값</p>
-        <p>2. 수밀격벽 · 구획은 안쪽 부품 위치로 정한 개념 배치</p>
-      </div>
-      <div className="col-span-4 border-b border-blueprint-line/40">
-        {REVISIONS.map(([rev, date, text]) => (
-          <p key={rev} className="flex gap-2 px-2 py-0.5">
-            <span className="w-3 font-bold text-blueprint-accent">{rev}</span>
-            <span className="opacity-70">{date}</span>
-            <span>{text}</span>
-          </p>
-        ))}
-      </div>
-      {[
-        ["도면번호", drawingNo],
-        ["축척", "NTS"],
-        ["작성", BRAND.author],
-        ["개정", REVISIONS[REVISIONS.length - 1][0]],
-      ].map(([k, v]) => (
-        <div key={k} className="border-r border-blueprint-line/30 px-1.5 py-1 last:border-r-0">
-          <p className="opacity-60">{k}</p>
-          <p className="font-semibold">{v}</p>
-        </div>
-      ))}
-      <p className="col-span-4 border-t border-blueprint-line/40 px-2 py-1 text-blueprint-accent">학습용 개념 도면 · 트윈쉽스의 실제 설계가 아닙니다</p>
-    </div>
+    <TitleBlock
+      title={`${info.ko} · ${info.en}`}
+      vessel={vessel}
+      drawingNo={info.no}
+      sheet={info.of}
+      notes={["치수선 mm, 요목표 m · 모두 가정 값", "수밀격벽 · 구획은 안쪽 부품 위치로 정한 개념 배치"]}
+      revisions={REVISIONS}
+    />
   );
-}
-
-/** 테두리 칸 번호: 가로 1–8(위 · 아래 띠), 세로 A–D(왼쪽 · 오른쪽 띠). 실제 도면에서 "C-5 칸" 처럼 위치를 말할 때 씁니다. */
-function ZoneMarks({ w, h }: { w: number; h: number }) {
-  const cols = 8;
-  const rows = 4;
-  const out: React.ReactNode[] = [];
-  for (let i = 0; i < cols; i++) {
-    const x = 16 + ((w - 32) * (i + 0.5)) / cols;
-    const xl = 16 + ((w - 32) * i) / cols;
-    if (i > 0) {
-      out.push(<line key={`ct${i}`} x1={xl} y1={4} x2={xl} y2={16} stroke={LINE} strokeOpacity="0.45" />);
-      out.push(<line key={`cb${i}`} x1={xl} y1={h - 16} x2={xl} y2={h - 4} stroke={LINE} strokeOpacity="0.45" />);
-    }
-    out.push(<text key={`tt${i}`} x={x} y={13} fill={LINE} fillOpacity="0.6" fontSize="8" textAnchor="middle">{i + 1}</text>);
-    out.push(<text key={`tb${i}`} x={x} y={h - 7} fill={LINE} fillOpacity="0.6" fontSize="8" textAnchor="middle">{i + 1}</text>);
-  }
-  for (let j = 0; j < rows; j++) {
-    const y = 16 + ((h - 32) * (j + 0.5)) / rows;
-    const yl = 16 + ((h - 32) * j) / rows;
-    const letter = String.fromCharCode(65 + j);
-    if (j > 0) {
-      out.push(<line key={`rl${j}`} x1={4} y1={yl} x2={16} y2={yl} stroke={LINE} strokeOpacity="0.45" />);
-      out.push(<line key={`rr${j}`} x1={w - 16} y1={yl} x2={w - 4} y2={yl} stroke={LINE} strokeOpacity="0.45" />);
-    }
-    out.push(<text key={`ll${j}`} x={10} y={y + 3} fill={LINE} fillOpacity="0.6" fontSize="8" textAnchor="middle">{letter}</text>);
-    out.push(<text key={`lr${j}`} x={w - 10} y={y + 3} fill={LINE} fillOpacity="0.6" fontSize="8" textAnchor="middle">{letter}</text>);
-  }
-  return <g>{out}</g>;
 }
 
 /**

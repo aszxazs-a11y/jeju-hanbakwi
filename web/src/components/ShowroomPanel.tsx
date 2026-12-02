@@ -1,6 +1,7 @@
 // 쇼룸에서 고른 배의 설명 패널: 이름 · 하는 일 → 바로 보이는 개념 도면(일반배치도) → 내부 구조 · 도면 크게 · 홈페이지
 import { Box, ExternalLink, Maximize2, ScanEye } from "lucide-react";
 import { BlueprintView } from "@/components/BlueprintView";
+import { DRAWING_SHEETS } from "@/lib/blueprint";
 import { btnGhostDark, btnPrimary, eyebrowDark } from "@/components/ui";
 import type { ShowroomMode } from "@/components/Showroom";
 import { formatAssumedSize } from "@/lib/scenes";
@@ -28,17 +29,17 @@ export function ShowroomPanel({ vessel, mode, onModeChange, onOpenBlueprint, cla
         <p className="mt-1 text-sm leading-relaxed text-mist/70">{vessel.role}</p>
       </div>
 
-      {/* 도면을 바로 보여 줍니다. 누르면 크게 */}
+      {/* 도면(1번 시트)을 바로 보여 줍니다. 누르면 도면 세트 전체가 펼쳐짐 */}
       <button
         type="button"
         onClick={onOpenBlueprint}
         className="group relative block w-full overflow-hidden rounded-card text-left"
-        aria-label={`${vessel.name} 도면 크게 보기`}
+        aria-label={`${vessel.name} 도면 ${DRAWING_SHEETS.length}장 펼쳐 보기`}
       >
         <BlueprintView vessel={vessel} compact className="h-44 w-full" />
         <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-pill border border-white/30 bg-night/60 px-2 py-1 font-mono text-[10px] tracking-[0.08em] text-mist opacity-80 group-hover:border-primary group-hover:text-primary group-hover:opacity-100">
           <Maximize2 size={12} aria-hidden="true" />
-          크게
+          도면 {DRAWING_SHEETS.length}장 펼치기
         </span>
       </button>
       {size && <p className="font-mono text-[11px] tracking-[0.06em] text-mist/60">개념 치수 · {size}</p>}
