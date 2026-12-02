@@ -17,13 +17,11 @@ import {
   framing,
   insideView,
   pickQuality,
-  pointStride,
   qualitySettings,
   rad,
   riseOffset,
   sideShift,
   waterNormalPixels,
-  type Look,
   type Quality,
 } from "@/lib/showroom";
 import type { Vessel } from "@/lib/types";
@@ -76,77 +74,12 @@ function applyQuality(s: Stage, q: Quality) {
   s.dirty = true;
 }
 
-/** 보기 방식(실물 · 면 · 선 · 점)에 쓰는 재질. 배마다 한 번 만들어 둡니다(겉껍데기는 잘라 보기 때문에 따로). */
-type LookMats = Record<"surface" | "dark" | "hide" | "line" | "point", { shell: THREE.Material; other: THREE.Material }>;
-function lookMats(ship: THREE.Object3D): LookMats {
-  if (ship.userData.lookMats) return ship.userData.lookMats as LookMats;
-  const teal = new THREE.Color(cssColor("--color-primary", "#22d3c5"));
-  const night = new THREE.Color(cssColor("--color-night", "#07171d"));
-  const pair = (make: () => THREE.Material) => ({ shell: make(), other: make() });
-  const mats: LookMats = {
-    // 면: 색을 빼고 형상만(3D 스캔 · 모델링 단계의 회색 모형처럼)
-    surface: pair(() => new THREE.MeshStandardMaterial({ color: 0xdfe7e8, roughness: 0.85, metalness: 0, side: THREE.DoubleSide })),
-    // 선: 뒤쪽 선이 비치지 않도록 남청 면으로 가리고 그 위에 청록 모서리 선
-    dark: pair(
-      () => new THREE.MeshBasicMaterial({ color: night, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
-    ),
-    hide: pair(() => new THREE.MeshBasicMaterial({ visible: false })),
-    line: pair(() => new THREE.LineBasicMaterial({ color: teal })),
-    point: pair(() => new THREE.PointsMaterial({ color: teal, size: 0.03, sizeAttenuation: true })),
-  };
-  ship.userData.lookMats = mats;
-  return mats;
-}
-
-/**
- * 보기 방식 바꾸기. 부품(Mesh)마다 원래 재질을 기억해 두고, 선 · 점은 처음 필요할 때 한 번만 만들어 부품 아래에 붙입니다.
- * 바꾼 뒤 applyMode 를 다시 불러 내부 보기의 '잘라 내기'가 새 재질에도 걸리게 합니다.
- */
-function applyLook(s: Stage, look: Look, mode: ShowroomMode) {
-  const ship = s.holder.children[0];
-  if (!ship) return;
-  const mats = lookMats(ship);
-  const meshes: THREE.Mesh[] = [];
-  ship.traverse((o) => o instanceof THREE.Mesh && meshes.push(o));
-  // 점 구름: 배 전체 꼭짓점 수에 맞춰 건너뛰는 간격(너무 많으면 무거움)
-  const total = meshes.reduce((n, m) => n + (m.geometry.getAttribute("position")?.count ?? 0), 0);
-  const stride = pointStride(total);
-  for (const m of meshes) {
-    const shell = Boolean(m.userData.shell);
-    const pick = (k: keyof LookMats) => (shell ? mats[k].shell : mats[k].other);
-    m.userData.realMat ??= m.material;
-    if (look === "line" && !m.userData.lineObj) {
-      const lines = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), pick("line"));
-      lines.userData = { shell }; // 안쪽 부품 여부는 부모(부품)가 보이기/숨기기로 정함
-      m.add(lines);
-      m.userData.lineObj = lines;
-    }
-    if (look === "point" && !m.userData.pointObj) {
-      const src = m.geometry.getAttribute("position");
-      const pts: number[] = [];
-      for (let i = 0; i < src.count; i += stride) pts.push(src.getX(i), src.getY(i), src.getZ(i));
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-      const cloud = new THREE.Points(g, pick("point"));
-      cloud.userData = { shell }; // 안쪽 부품 여부는 부모(부품)가 보이기/숨기기로 정함
-      m.add(cloud);
-      m.userData.pointObj = cloud;
-    }
-    m.material =
-      look === "real" ? (m.userData.realMat as THREE.Material) : look === "surface" ? pick("surface") : look === "line" ? pick("dark") : pick("hide");
-    if (m.userData.lineObj) (m.userData.lineObj as THREE.Object3D).visible = look === "line";
-    if (m.userData.pointObj) (m.userData.pointObj as THREE.Object3D).visible = look === "point";
-    m.castShadow = look === "real" || look === "surface";
-  }
-  applyMode(s, mode, false);
-}
-
 /** 외관 / 내부 구조에 맞게 배의 겉 · 안 · 이름표 · 카메라를 바꿉니다. */
 function applyMode(s: Stage, mode: ShowroomMode, moveCamera: boolean) {
   const inside = mode === "inside";
   s.holder.traverse((o) => {
-    // 겉껍데기(면 · 선 · 점 모두)는 내부 보기에서 반 잘라 냄
-    if ((o instanceof THREE.Mesh || o instanceof THREE.LineSegments || o instanceof THREE.Points) && o.userData.shell) {
+    // 겉껍데기는 내부 보기에서 반 잘라 냄
+    if (o instanceof THREE.Mesh && o.userData.shell) {
       const m = o.material as THREE.Material;
       m.clippingPlanes = inside ? [s.cut] : [];
       m.needsUpdate = true;
@@ -233,13 +166,12 @@ function showShip(s: Stage, ship: THREE.Group, vessel: Pick<Vessel, "assumed_len
   s.controls.update();
 }
 
-type Props = { vessel?: Vessel; mode: ShowroomMode; look?: Look; onShipClick?: () => void; className?: string };
+type Props = { vessel?: Vessel; mode: ShowroomMode; onShipClick?: () => void; className?: string };
 
-export default function Showroom({ vessel, mode, look = "real", onShipClick, className = "" }: Props) {
+export default function Showroom({ vessel, mode, onShipClick, className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const modeRef = useRef(mode);
-  const lookRef = useRef(look);
   const clickRef = useRef(onShipClick);
   const [failed, setFailed] = useState(false);
   // 배를 불러오는 중이면 0~1(내려받은 정도), 다 띄웠으면 null
@@ -515,7 +447,6 @@ export default function Showroom({ vessel, mode, look = "real", onShipClick, cla
           return;
         }
         showShip(s, ship, spec, modeRef.current);
-        if (lookRef.current !== "real") applyLook(s, lookRef.current, modeRef.current); // 배를 바꿔도 보기 방식 유지
         setProgress(null);
       });
     return () => {
@@ -529,13 +460,6 @@ export default function Showroom({ vessel, mode, look = "real", onShipClick, cla
     const s = stage.current;
     if (s) applyMode(s, mode, true);
   }, [mode]);
-
-  // 실물 · 면 · 선 · 점
-  useEffect(() => {
-    lookRef.current = look;
-    const s = stage.current;
-    if (s) applyLook(s, look, modeRef.current);
-  }, [look]);
 
   if (failed) {
     return (

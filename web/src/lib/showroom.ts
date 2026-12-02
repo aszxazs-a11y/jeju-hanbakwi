@@ -9,23 +9,6 @@ export function sideShift(width: number) {
 }
 
 /**
- * 보기 방식: 실물 → 면 → 선 → 점. 트윈쉽스가 실제 배를 스캔해 디지털 데이터(점 구름 · 선 · 면)로 바꾸는 흐름을 거꾸로 보여 줍니다.
- * real = 색 · 재질 그대로 / surface = 회색 면(형상만) / line = 모서리 선 / point = 점 구름
- */
-export const LOOKS = [
-  { id: "real", label: "REAL", hint: "실물" },
-  { id: "surface", label: "SURFACE", hint: "면" },
-  { id: "line", label: "LINE", hint: "선" },
-  { id: "point", label: "POINT", hint: "점" },
-] as const;
-export type Look = (typeof LOOKS)[number]["id"];
-
-/** 점 구름에 쓸 점 개수 줄이기: 꼭짓점이 많으면 일정 간격으로 건너뛰어 대략 max 개만 남깁니다(무거워지지 않게). */
-export function pointStride(vertexCount: number, max = 60000) {
-  return Math.max(1, Math.ceil(vertexCount / max));
-}
-
-/**
  * 화면 품질. full = 그림자 · 1.5배 해상도 · 자동 회전 · 흔들림 / lite = 그림자 끄고 해상도 낮추고, 움직일 때만 다시 그림.
  * 그래픽 가속이 꺼진 브라우저(CPU 로 3D 를 그림)나 실제로 느린 기기에서 렉을 줄이려고 둡니다.
  */
