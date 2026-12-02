@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-labelledby="t">
+  <title id="t">부유물 수거 무인선 개념 그림 (학습용, 직접 그림)</title>
+  <!-- 학습용으로 직접 그린 개념 그림입니다. 트윈쉽스의 실제 설계가 아닙니다. -->
+  <rect width="400" height="240" fill="#eaf4f3"/>
+  <rect y="160" width="400" height="80" fill="#0f766e" opacity="0.85"/>
+  <path d="M0 160 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+  <!-- 쌍동선: 뒤쪽 선체(옅게) + 앞쪽 선체 -->
+  <path d="M110 146 L300 146 L288 168 L120 168 Z" fill="#d1d5db" stroke="#1f2937" stroke-width="2"/>
+  <path d="M90 150 L290 150 L276 176 L102 176 Z" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <!-- 갑판 · 수거함 -->
+  <rect x="120" y="120" width="120" height="30" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <rect x="130" y="128" width="46" height="16" rx="2" fill="#0f766e"/>
+  <text x="153" y="140" text-anchor="middle" font-family="Pretendard" font-size="11" font-weight="700" fill="#ffffff">H₂</text>
+  <!-- 선수 컨베이어 (선체 사이로 걷어 올림) -->
+  <path d="M290 150 L345 182" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/>
+  <path d="M290 150 L345 182" stroke="#f26b1d" stroke-width="5" stroke-dasharray="6 5"/>
+  <!-- 무인: 안테나 · 센서 -->
+  <path d="M220 120 V86" stroke="#1f2937" stroke-width="3"/>
+  <circle cx="220" cy="82" r="6" fill="#f26b1d" stroke="#1f2937" stroke-width="2"/>
+  <path d="M206 72 a18 18 0 0 1 28 0" fill="none" stroke="#1f2937" stroke-width="2"/>
+  <!-- 떠다니는 쓰레기 -->
+  <rect x="352" y="176" width="14" height="8" rx="2" fill="#facc15" transform="rotate(-15 359 180)"/>
+  <circle cx="378" cy="186" r="5" fill="#e5e7eb" stroke="#1f2937" stroke-width="1.5"/>
+  <path d="M330 194 l10 -4 l6 6" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+  <text x="200" y="222" text-anchor="middle" font-family="Pretendard" font-size="14" fill="#ffffff">부유물 수거 무인선 · 개념 그림</text>
+</svg>

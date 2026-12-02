@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-labelledby="t">
+  <title id="t">전기추진 레저선 개념 그림 (학습용, 직접 그림)</title>
+  <!-- 학습용으로 직접 그린 개념 그림입니다. 트윈쉽스의 실제 설계가 아닙니다. -->
+  <rect width="400" height="240" fill="#eaf4f3"/>
+  <!-- 뒤쪽 섬 그림자 -->
+  <path d="M250 160 q40 -40 70 -36 q30 4 80 36 Z" fill="#b7d3cf"/>
+  <rect y="160" width="400" height="80" fill="#0f766e" opacity="0.85"/>
+  <path d="M0 160 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+  <!-- 날렵한 선체 -->
+  <path d="M50 132 L320 132 Q338 132 350 120 L330 158 L80 158 Q60 150 50 132 Z" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <path d="M72 148 L334 148" stroke="#1e3a5f" stroke-width="6"/>
+  <!-- 낮은 유선형 선실 · 검은 유리 -->
+  <path d="M120 132 L140 108 H250 L290 132 Z" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <path d="M150 113 H244 L270 128 H140 Z" fill="#1f2937" opacity="0.85"/>
+  <!-- 지붕 태양광 패널 -->
+  <rect x="146" y="100" width="96" height="7" rx="2" fill="#1e3a5f"/>
+  <!-- 전기 표시 -->
+  <path d="M96 126 l8 -12 h-6 l4 -10 l-10 14 h6 z" fill="#f26b1d"/>
+  <text x="200" y="222" text-anchor="middle" font-family="Pretendard" font-size="14" fill="#ffffff">전기추진 레저선 · 개념 그림</text>
+</svg>

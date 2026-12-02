@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-labelledby="t">
+  <title id="t">해상 부유 쉼터 개념 그림 (학습용, 직접 그림)</title>
+  <!-- 학습용으로 직접 그린 개념 그림입니다. 트윈쉽스의 실제 설계가 아닙니다. -->
+  <rect width="400" height="240" fill="#eaf4f3"/>
+  <rect y="160" width="400" height="80" fill="#0f766e" opacity="0.85"/>
+  <path d="M0 160 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+  <!-- 부유 플랫폼 -->
+  <rect x="80" y="146" width="240" height="18" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <rect x="92" y="164" width="40" height="10" rx="3" fill="#1f2937"/>
+  <rect x="180" y="164" width="40" height="10" rx="3" fill="#1f2937"/>
+  <rect x="268" y="164" width="40" height="10" rx="3" fill="#1f2937"/>
+  <!-- 지붕 쉼터 -->
+  <path d="M110 146 V104 M290 146 V104" stroke="#1f2937" stroke-width="4"/>
+  <path d="M96 106 L200 78 L304 106 Z" fill="#f26b1d" stroke="#1f2937" stroke-width="3"/>
+  <rect x="150" y="124" width="100" height="10" rx="3" fill="#bfe3df" stroke="#1f2937" stroke-width="2"/>
+  <!-- 조업 알림 신호 기둥 -->
+  <path d="M330 146 V70" stroke="#1f2937" stroke-width="3"/>
+  <circle cx="330" cy="64" r="9" fill="#facc15" stroke="#1f2937" stroke-width="2"/>
+  <path d="M316 52 a20 20 0 0 1 28 0 M308 44 a32 32 0 0 1 44 0" fill="none" stroke="#f26b1d" stroke-width="3"/>
+  <!-- 테왁 -->
+  <circle cx="40" cy="170" r="9" fill="#f26b1d" stroke="#1f2937" stroke-width="2"/>
+  <circle cx="365" cy="176" r="9" fill="#f26b1d" stroke="#1f2937" stroke-width="2"/>
+  <text x="200" y="222" text-anchor="middle" font-family="Pretendard" font-size="14" fill="#ffffff">해상 부유 쉼터 · 개념 그림</text>
+</svg>
