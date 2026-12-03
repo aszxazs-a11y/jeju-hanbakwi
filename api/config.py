@@ -25,5 +25,10 @@ class Settings:
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
+    # Gemini (챗봇). 키는 Google AI Studio 에서 발급. 모델은 바꾸고 싶을 때만 적습니다.
+    # (12-03: gemini-2.5-flash 는 새 키에서 404 "더는 열리지 않음" → Gemini 가 권한 3.5 flash-lite 로)
+    gemini_api_key = _env("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
 
 settings = Settings()

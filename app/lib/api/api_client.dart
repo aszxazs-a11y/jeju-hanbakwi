@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../chat.dart';
 import '../config.dart';
 import '../models/cursor_page.dart';
 import '../models/itinerary.dart';
@@ -114,6 +115,13 @@ class ApiClient {
   Future<List<Vessel>> getVessels() async {
     final json = await _get('/vessels') as List;
     return json.map((e) => Vessel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  // ---- 점검 LAB: 배 설계 상담 챗봇 (Gemini 는 서버만 부릅니다, docs/api.md 의 POST /chat) ----
+
+  Future<ChatReply> postChat(List<Map<String, String>> messages, {String? vesselSlug}) async {
+    final body = {'messages': messages, 'vessel_slug': vesselSlug};
+    return ChatReply.fromJson(await _send('POST', '/chat', body: body) as Map<String, dynamic>);
   }
 
   // ---- 기업 주제 (로그인 없이) ----

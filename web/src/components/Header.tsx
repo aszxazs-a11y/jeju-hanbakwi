@@ -1,15 +1,18 @@
 "use client";
 
-// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 2개. 메뉴는 홈 안의 섹션(#showroom, #now)으로 이동합니다.
+// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 3개. 앞의 둘은 홈 안의 섹션(#showroom, #now), 셋째는 점검 LAB(/lab).
 // 어두운 남청 바탕 + 서비스 이름 옆 작은 고정폭 부제, 메뉴는 토글 알약(선택된 칸만 청록)
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Newspaper, Ship, type LucideIcon } from "lucide-react";
+import { MessagesSquare, Newspaper, Ship, type LucideIcon } from "lucide-react";
 import { BRAND, NAV_ITEMS } from "@/lib/brand";
+import { isNavActive } from "@/lib/nav";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
   ship: Ship,
   news: Newspaper,
+  lab: MessagesSquare,
 };
 
 // 주소 끝의 #섹션 이름을 읽습니다(#now 로 가면 그 메뉴가 선택됨). 서버에서 그릴 때는 비어 있음.
@@ -19,14 +22,9 @@ const subscribeHash = (on: () => void) => {
 };
 const useHash = () => useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
 
-// 메뉴의 #섹션이 지금 주소와 같은지(# 이 없으면 첫 메뉴 = 쇼룸)
-function isActive(hash: string, href: string, first: boolean) {
-  const target = href.slice(href.indexOf("#"));
-  return hash ? hash === target : first;
-}
-
 export function Header() {
   const hash = useHash();
+  const pathname = usePathname();
 
   return (
     <>
@@ -39,7 +37,7 @@ export function Header() {
           {/* 넓은 화면에서만 보이는 상단 메뉴: 테두리 안에 칸이 붙어 있는 토글 */}
           <nav aria-label="주요 메뉴" className="hidden rounded-pill border border-white/25 p-0.5 md:flex">
             {NAV_ITEMS.map((item) => {
-              const active = isActive(hash, item.href, item === NAV_ITEMS[0]);
+              const active = isNavActive(pathname, hash, item.href, item === NAV_ITEMS[0]);
               return (
                 <a
                   key={item.href}
@@ -60,11 +58,11 @@ export function Header() {
       {/* 좁은 화면에서만 보이는 하단 탭 */}
       <nav
         aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-white/10 bg-night md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-night md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon];
-          const active = isActive(hash, item.href, item === NAV_ITEMS[0]);
+          const active = isNavActive(pathname, hash, item.href, item === NAV_ITEMS[0]);
           return (
             <a
               key={item.href}

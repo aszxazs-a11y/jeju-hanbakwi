@@ -15,9 +15,10 @@ from tests.fakes import FakeRepo  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def no_real_keys(monkeypatch):
-    """테스트는 진짜 Supabase 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
+    """테스트는 진짜 Supabase · Gemini 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
     monkeypatch.setattr(settings, "supabase_url", "")
     monkeypatch.setattr(settings, "supabase_service_role_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")  # 진짜 Gemini 도 부르지 않음(챗봇 테스트는 가짜 LLM)
 
 
 @pytest.fixture

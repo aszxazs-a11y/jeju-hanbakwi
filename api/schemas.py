@@ -1,6 +1,8 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class Spot(BaseModel):
@@ -76,3 +78,33 @@ class SceneList(BaseModel):
 
 class SceneDetail(Scene):
     vessel: Vessel
+
+
+# ---------- 배 설계 상담 챗봇 (POST /chat) ----------
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "model"]                    # user = 사람, model = 챗봇
+    text: str = Field(min_length=1, max_length=500)   # 한 번에 너무 긴 글은 받지 않음(비용 · 남용 막기)
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+    vessel_slug: str | None = Field(default=None, max_length=40)   # 화면에서 지금 보고 있는 배
+
+    @model_validator(mode="after")
+    def last_is_user(self):
+        if self.messages[-1].role != "user":
+            raise ValueError("마지막 메시지는 사람(user)의 질문이어야 합니다.")
+        return self
+
+
+class ToolUse(BaseModel):
+    name: str
+    args: dict = {}
+
+
+class ChatReply(BaseModel):
+    reply: str
+    tools: list[ToolUse] = []
+    model: str
+    elapsed_ms: int

@@ -1,4 +1,5 @@
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/chat.dart';
 import 'package:jeju_hanbakwi/models/vessel.dart';
 
 /// 테스트용 배 JSON (docs/api.md 의 Vessel 모양).
@@ -36,6 +37,21 @@ class VesselFakeApi extends ApiClient {
   Future<List<Vessel>> getVessels() async {
     if (fail) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
     return sampleVessels();
+  }
+
+  /// 점검 LAB: 받은 질문을 기록하고, 도구 하나를 부른 것처럼 답합니다.
+  final chatSent = <List<Map<String, String>>>[];
+
+  @override
+  Future<ChatReply> postChat(List<Map<String, String>> messages, {String? vesselSlug}) async {
+    chatSent.add(messages);
+    if (fail) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return const ChatReply(
+      reply: '**가정** 폭은 7m 예요.',
+      tools: [ToolUse('get_vessel', {'slug': 'wind_ctv'})],
+      model: 'fake',
+      elapsedMs: 5,
+    );
   }
 }
 

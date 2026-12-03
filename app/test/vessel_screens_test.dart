@@ -98,6 +98,24 @@ void main() {
     expect(find.byIcon(Icons.newspaper), findsOneWidget);
   });
 
+  testWidgets('점검 LAB 탭: 배를 고르고 추천 질문을 보내면 근거 이름표와 답이 쌓인다', (tester) async {
+    final api = VesselFakeApi();
+    await pumpVesselApp(tester, api);
+    await tester.tap(find.text('점검 LAB'));
+    await tester.pumpAndSettle();
+    expect(find.text('03 · DESIGN LAB'), findsOneWidget);
+    final ctv = find.widgetWithText(ChoiceChip, '해상풍력 인력이송선 CTV');
+    await tester.ensureVisible(ctv); // 칩 줄은 옆으로 넘김
+    await tester.pumpAndSettle();
+    await tester.tap(ctv);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('이 배는 어떤 일을 해?'));
+    await tester.pumpAndSettle();
+    expect(api.chatSent.single.single['text'], '이 배는 어떤 일을 해?');
+    expect(find.text('배 자료 확인 · 해상풍력 인력이송선 CTV'), findsOneWidget);
+    expect(find.text('가정 폭은 7m 예요.'), findsOneWidget); // 마크다운 ** 는 걷어 냄
+  });
+
   testWidgets('서버가 꺼져 있으면 임시 데이터와 그 사실을 보여 준다', (tester) async {
     await pumpVesselApp(tester, VesselFakeApi(fail: true));
     expect(find.textContaining('● 임시 데이터로 보여 주는 중'), findsOneWidget);
