@@ -40,16 +40,26 @@ void main() {
     expect(v.assumedBeamM, isNull);
   });
 
-  test('트윈쉽스 지금: 해마다 카드 3장, 배로 이어지는 카드 3장은 실제 배 이름표를 가리킨다', () {
-    const slugs = {'haenyeo_support', 'floating_shelter', 'debris_drone', 'wind_ctv', 'electric_yacht'};
+  test('트윈쉽스 지금: 해마다 카드 3장, 카드마다 https 자료 링크(공식은 홈페이지 제목 위치), 기사 1건 이상', () {
     expect(TwinshipsNow.years.map((y) => y.year), ['2025', '2026']);
-    final actions = [for (final y in TwinshipsNow.years) ...y.items.map((i) => i.action).whereType<NowAction>()];
+    final items = [for (final y in TwinshipsNow.years) ...y.items];
     for (final y in TwinshipsNow.years) {
       expect(y.items.length, 3);
     }
-    expect(actions.length, 3); // 웹과 같음 (보기 방식 카드는 12-02 에 뺌)
-    for (final a in actions) {
-      expect(slugs, contains(a.slug));
+    for (final i in items) {
+      expect(i.link.href, startsWith('https://'));
+      expect(i.link.label, isNotEmpty);
+      if (i.link.kind == NowLinkKind.official) {
+        expect(i.link.href, matches(RegExp(r'^https://www\.twinships\.co\.kr/#[a-z]+-title$')));
+      }
     }
+    expect(items.where((i) => i.link.kind == NowLinkKind.news), isNotEmpty);
+  });
+
+  test('vesselShowroomUrl: 웹의 /embed/ship 에 배 이름표를 붙인다', () {
+    expect(vesselShowroomUrl('http://10.0.2.2:3000', 'wind_ctv'), 'http://10.0.2.2:3000/embed/ship?slug=wind_ctv');
+    final uri = Uri.parse(vesselShowroomUrl('https://example.vercel.app', 'a b&c'));
+    expect(uri.path, '/embed/ship');
+    expect(uri.queryParameters, {'slug': 'a b&c'});
   });
 }

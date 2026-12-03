@@ -9,6 +9,20 @@ export function sideShift(width: number) {
 }
 
 /**
+ * 앱 웹뷰 주소(/embed/ship?slug=…)의 이름표로 배를 찾습니다. 없거나 틀리면 첫 번째 배로(앱 화면이 비지 않게).
+ * 이름표는 대소문자 · 앞뒤 빈칸을 무시합니다(앱에서 손으로 적은 주소도 받도록).
+ */
+export function findVessel<T extends { slug: string }>(list: T[], slug: string | null | undefined): T | undefined {
+  const key = slug?.trim().toLowerCase();
+  return (key ? list.find((v) => v.slug.toLowerCase() === key) : undefined) ?? list[0];
+}
+
+/** 넓은 화면은 왼쪽 위에 큰 제목이 있으므로, 배를 화면 높이의 이만큼(px) 아래로 내려 그립니다(키 큰 배의 지붕 · 마스트가 제목에 겹치지 않게). */
+export function heroDrop(width: number, height: number) {
+  return width >= 768 ? Math.round(height * 0.09) : 0;
+}
+
+/**
  * 화면 품질. full = 그림자 · 1.5배 해상도 · 자동 회전 · 흔들림 / lite = 그림자 끄고 해상도 낮추고, 움직일 때만 다시 그림.
  * 그래픽 가속이 꺼진 브라우저(CPU 로 3D 를 그림)나 실제로 느린 기기에서 렉을 줄이려고 둡니다.
  */

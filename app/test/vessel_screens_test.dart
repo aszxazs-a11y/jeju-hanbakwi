@@ -80,20 +80,22 @@ void main() {
     expect(find.text('해상풍력 인력이송선 CTV 이 하는 일'), findsOneWidget);
     expect(find.textContaining('해상풍력 인력이송선 CTV 이 필요한 까닭', findRichText: true), findsOneWidget);
     expect(find.text('개념 치수 · 길이 20m · 폭 7m (가정)'), findsOneWidget);
-    expect(find.text('도면 보기 (준비 중)'), findsOneWidget);
+    // 3D · 도면은 웹뷰 화면으로(테스트에는 웹뷰가 없어 누르지는 않음). 주소는 vessels_test 에서 확인
+    expect(find.widgetWithText(FilledButton, '3D · 도면 보기'), findsOneWidget);
+    expect(find.text('도면 보기 (준비 중)'), findsNothing);
   });
 
-  testWidgets('트윈쉽스 지금 탭: 해마다 카드, 배 카드를 누르면 그 배 상세로', (tester) async {
+  testWidgets('트윈쉽스 지금 탭: 해마다 카드, 카드마다 기사 · 공식 자료 링크 이름표 (배로 잇던 것은 뺌)', (tester) async {
     await pumpVesselApp(tester, VesselFakeApi());
     await tester.tap(find.text('트윈쉽스 지금'));
     await tester.pumpAndSettle();
     expect(find.text('2025'), findsOneWidget);
     expect(find.text('특수목적 선박으로 확장'), findsOneWidget);
-    // 보기 방식으로 잇던 카드는 웹과 함께 뺌
-    expect(find.textContaining('웹 쇼룸'), findsNothing);
-    await tester.tap(find.text('인력이송선 보기'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('해상풍력 인력이송선 CTV 이 필요한 까닭', findRichText: true), findsOneWidget);
+    expect(find.text('공식 홈페이지 · 제주의 특수목적 선박'), findsOneWidget);
+    // 12-03: 배 상세로 잇던 카드 → 자료 링크(바깥 브라우저는 테스트에서 열지 않음)
+    expect(find.text('인력이송선 보기'), findsNothing);
+    await tester.scrollUntilVisible(find.text('에너지데일리 · 해녀선 전기선박 인터뷰 (2024-05-03)'), 300);
+    expect(find.byIcon(Icons.newspaper), findsOneWidget);
   });
 
   testWidgets('서버가 꺼져 있으면 임시 데이터와 그 사실을 보여 준다', (tester) async {

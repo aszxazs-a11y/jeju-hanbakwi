@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../controllers/vessel_data_controller.dart';
 import '../theme.dart';
 import '../twinships.dart';
 import '../widgets/state_views.dart';
 import '../widgets/vessel_widgets.dart';
-import 'vessel_detail_screen.dart';
 
 /// 트윈쉽스 지금 탭: 2025 → 2026 사업 방향 카드. (웹 홈의 "02 · TWINSHIPS NOW" 섹션과 같은 내용)
-/// 배와 이어진 카드(3장)는 누르면 앱의 배 상세로 갑니다. 나머지는 글만.
+/// 카드를 누르면 관련 기사나 트윈쉽스 공식 자료를 바깥 브라우저로 엽니다(웹과 같음).
 class TwinshipsNowScreen extends StatelessWidget {
-  const TwinshipsNowScreen({super.key, required this.data});
-  final VesselDataController data;
-
-  void _run(BuildContext context, NowAction a) => openVesselDetail(context, a.slug, data);
+  const TwinshipsNowScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +37,7 @@ class TwinshipsNowScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  '목표는 ${TwinshipsNow.mission}. 배 카드를 누르면 그 배를 이어서 볼 수 있어요.',
+                  '목표는 ${TwinshipsNow.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가 브라우저로 열려요.',
                   style: TextStyle(color: AppColors.muted, height: 1.5),
                 ),
                 for (final y in TwinshipsNow.years) ...[
@@ -62,7 +58,7 @@ class TwinshipsNowScreen extends StatelessWidget {
                   for (final item in y.items)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _NowCard(item: item, onAction: (a) => _run(context, a)),
+                      child: _NowCard(item: item),
                     ),
                 ],
                 const SizedBox(height: 8),
@@ -81,18 +77,18 @@ class TwinshipsNowScreen extends StatelessWidget {
   }
 }
 
-/// 사업 동향 카드. 이어 볼 곳이 있으면 카드 전체가 버튼(누를 곳을 크게).
+/// 사업 동향 카드. 카드 전체가 링크(누를 곳을 크게) — 기사 · 공식 자료를 바깥 브라우저로.
 class _NowCard extends StatelessWidget {
-  const _NowCard({required this.item, required this.onAction});
+  const _NowCard({required this.item});
   final NowItem item;
-  final void Function(NowAction) onAction;
 
   @override
   Widget build(BuildContext context) {
-    final action = item.action;
+    final link = item.link;
+    final news = link.kind == NowLinkKind.news;
     return Card(
       child: InkWell(
-        onTap: action == null ? null : () => onAction(action),
+        onTap: () => launchUrl(Uri.parse(link.href), mode: LaunchMode.externalApplication),
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -103,24 +99,23 @@ class _NowCard extends StatelessWidget {
               Text(item.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               Text(item.body, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted)),
-              if (action != null) ...[
-                const SizedBox(height: 12),
-                const Divider(height: 1, color: AppColors.line),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Icon(Icons.directions_boat, size: 16, color: AppColors.secondary),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        action.label,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.secondary),
-                      ),
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: AppColors.line),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  // 기사(신문)인지 공식 자료(문서)인지 아이콘으로 구분
+                  Icon(news ? Icons.newspaper : Icons.description_outlined, size: 16, color: AppColors.secondary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      link.label,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.secondary),
                     ),
-                    const Icon(Icons.arrow_forward, size: 16, color: AppColors.secondary),
-                  ],
-                ),
-              ],
+                  ),
+                  const Icon(Icons.open_in_new, size: 16, color: AppColors.secondary),
+                ],
+              ),
             ],
           ),
         ),

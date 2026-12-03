@@ -3,6 +3,7 @@
 // 같은 배를 여러 시트가 동시에 그려도 모형은 한 번만 받습니다(가장 최근 배 한 척만 보관).
 import * as THREE from "three";
 import { blueprintLines, type BlueprintColors } from "./blueprint";
+import { isSymKind, type GaSymbol } from "./gaSymbols";
 import { makeShip } from "./shipLoader";
 import { disposeShip } from "./shipModels";
 import type { Vessel } from "./types";
@@ -19,7 +20,26 @@ export type ShipScene = {
   box: THREE.Box3; // 배 전체를 감싼 상자
   parts: LabeledPart[];
   deckY: number; // 선체 꼭대기(갑판) 높이 — 이 아래가 '갑판 아래'
+  symbols: GaSymbol[]; // GA 기호 자리(문 · 사다리 · 해치 · 계선주 · 구명환 · 구명뗏목)
 };
+
+/** 모형에 심어 둔 GA 기호 자리(userData.sym 빈 점). 묶음째 돌려 놓은 부품(원형 쉼터)도 바깥 방향이 맞게 월드 회전으로 계산 */
+export function shipSymbols(ship: THREE.Object3D): GaSymbol[] {
+  ship.updateMatrixWorld(true);
+  const out: GaSymbol[] = [];
+  const p = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  ship.traverse((o) => {
+    const kind = o.userData.sym;
+    if (!isSymKind(kind)) return;
+    o.getWorldPosition(p);
+    o.getWorldQuaternion(q);
+    const f = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+    const len = Math.hypot(f.x, f.z) || 1;
+    out.push({ kind, x: p.x, y: p.y, z: p.z, w: Number(o.userData.symW) || 0, l: Number(o.userData.symL) || 0, fx: f.x / len, fz: f.z / len });
+  });
+  return out;
+}
 
 /** 모형에서 이름표 달린 부품의 상자 목록 */
 export function labeledParts(ship: THREE.Object3D): LabeledPart[] {
@@ -51,7 +71,7 @@ export function loadShipScene(vessel: Vessel, colors: BlueprintColors): Promise<
   const old = cached;
   const scene = makeShip(vessel).then((ship) => {
     const { group, box } = blueprintLines(ship, colors);
-    const result = { lines: group, box, parts: labeledParts(ship), deckY: hullTop(ship, box.min.y + (box.max.y - box.min.y) * 0.3) };
+    const result = { lines: group, box, parts: labeledParts(ship), symbols: shipSymbols(ship), deckY: hullTop(ship, box.min.y + (box.max.y - box.min.y) * 0.3) };
     disposeShip(ship);
     return result;
   });

@@ -1,8 +1,8 @@
 "use client";
 
-// 홈: 3D 바다 쇼룸(배 고르기 · 돌려 보기 · 설명) → 소개 → 해녀 숫자(공공데이터) → 트윈쉽스는 지금(사업 동향 → 쇼룸의 그 배로 연결)
+// 홈: 3D 바다 쇼룸(배 고르기 · 돌려 보기 · 설명) → 소개 → 해녀 숫자(공공데이터) → 트윈쉽스는 지금(사업 동향 → 관련 기사 · 공식 자료 링크)
 // 톤: 어두운 남청 섹션과 밝은 회청 섹션을 번갈아, 큰 제목 + 고정폭 작은 라벨 + 번호 탭(트윈쉽스 홈페이지 톤 참고)
-import { ArrowUpRight, Ship } from "lucide-react";
+import { ArrowUpRight, FileText, Newspaper } from "lucide-react";
 import { useCallback, useState } from "react";
 import { BlueprintDialog } from "@/components/BlueprintDialog";
 import { DataSourceNote } from "@/components/DataSourceNote";
@@ -13,7 +13,7 @@ import { btnGhostDark, eyebrow, eyebrowDark, headline } from "@/components/ui";
 import { useVessels } from "@/hooks/useVessels";
 import { BRAND } from "@/lib/brand";
 import { prefetchShip } from "@/lib/shipLoader";
-import { TWINSHIPS_NOW, type NowAction, type NowItem } from "@/lib/twinships";
+import { TWINSHIPS_NOW, type NowItem } from "@/lib/twinships";
 
 /** 01, 02 … 두 자리 번호 */
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -30,15 +30,6 @@ export default function HomePage() {
   const openInside = useCallback(() => setMode("inside"), []);
   const closeBlueprint = useCallback(() => setBlueprintOpen(false), []);
   const [lineA, lineB] = BRAND.headline;
-  // '트윈쉽스는 지금' 카드 → 쇼룸에서 그 배로 이어 보기
-  const runAction = (a: NowAction) => {
-    setPickedSlug(a.slug);
-    setMode("outside");
-    document.getElementById("showroom")?.scrollIntoView({ behavior: "smooth" });
-    // 주소의 # 도 바꾸고 알려서 위쪽 메뉴 표시가 '쇼룸'으로 따라오게(Header 가 hashchange 를 들음)
-    history.replaceState(null, "", "#showroom");
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  };
 
   return (
     <div>
@@ -157,7 +148,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 02 트윈쉽스는 지금(밝은 섹션): 사업 동향 카드 → 배 카드는 누르면 쇼룸의 그 배로 ── */}
+      {/* ── 02 트윈쉽스는 지금(밝은 섹션): 사업 동향 카드 → 누르면 관련 기사 · 공식 자료가 새 창으로 ── */}
       <section id="now" aria-label="트윈쉽스는 지금" className="scroll-mt-14 py-14 md:py-20">
         <p className={eyebrow}>02 · TWINSHIPS NOW</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>
@@ -166,7 +157,7 @@ export default function HomePage() {
           <span className="text-secondary">트윈쉽스가 가는 길.</span>
         </h2>
         <p className="mt-5 max-w-2xl leading-relaxed text-muted">
-          목표는 {TWINSHIPS_NOW.mission}. 배 카드를 누르면 위 쇼룸에서 그 배를 이어서 볼 수 있어요.
+          목표는 {TWINSHIPS_NOW.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가 새 창으로 열려요.
         </p>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
           {TWINSHIPS_NOW.years.map((y) => (
@@ -178,7 +169,7 @@ export default function HomePage() {
               <ul className="mt-4 grid gap-3">
                 {y.items.map((item) => (
                   <li key={item.title}>
-                    <NowCard item={item} onAction={runAction} />
+                    <NowCard item={item} />
                   </li>
                 ))}
               </ul>
@@ -197,34 +188,36 @@ export default function HomePage() {
   );
 }
 
-/** 사업 동향 카드. 쇼룸과 이어지는 카드는 카드 전체가 버튼(누를 곳을 크게) */
-function NowCard({ item, onAction }: { item: NowItem; onAction: (a: NowAction) => void }) {
-  const action = item.action;
-  const body = (
-    <>
+/** 사업 동향 카드. 카드 전체가 링크(누를 곳을 크게) — 기사 · 공식 자료를 새 창으로 */
+function NowCard({ item }: { item: NowItem }) {
+  const { link } = item;
+  const news = link.kind === "news";
+  const Icon = news ? Newspaper : FileText;
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      className="group block w-full rounded-card border border-line bg-surface p-5 text-left transition-colors hover:border-secondary hover:bg-white md:p-6"
+    >
       <span className="inline-flex rounded-pill bg-secondary/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-secondary">
         {item.tag}
       </span>
       <h3 className="mt-3 text-xl font-bold tracking-[-0.03em] text-ink">{item.title}</h3>
       <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{item.body}</p>
-      {action && (
-        <span className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm font-semibold text-secondary">
-          <span className="flex items-center gap-2">
-            <Ship size={16} aria-hidden="true" />
-            쇼룸에서 {action.label}
-          </span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-pill border border-line transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-ink">
-            <ArrowUpRight size={16} aria-hidden="true" />
+      <span className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm font-semibold text-secondary">
+        <span className="flex items-center gap-2">
+          <Icon size={16} aria-hidden="true" />
+          <span>
+            <span className="sr-only">{news ? "관련 기사: " : "공식 자료: "}</span>
+            {link.label}
           </span>
         </span>
-      )}
-    </>
-  );
-  const box = "block w-full rounded-card border border-line bg-surface p-5 text-left md:p-6";
-  if (!action) return <div className={box}>{body}</div>;
-  return (
-    <button type="button" onClick={() => onAction(action)} className={`group ${box} transition-colors hover:border-secondary hover:bg-white`}>
-      {body}
-    </button>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill border border-line transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-ink">
+          <ArrowUpRight size={16} aria-hidden="true" />
+          <span className="sr-only">(새 창)</span>
+        </span>
+      </span>
+    </a>
   );
 }

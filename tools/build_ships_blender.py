@@ -4,6 +4,7 @@
     python tools/fetch_textures.py      # 처음 한 번: 실사 재질 사진 받기(없으면 단색으로 만듦)
     blender --background --python tools/build_ships_blender.py -- haenyeo_support
     blender --background --python tools/build_ships_blender.py -- haenyeo_support --no-ao   # 그늘 굽기 생략(빠름)
+    blender --background --python tools/build_ships_blender.py -- --check   # 배 5척 겹친 면(z-fighting) 전수 검사, 내보내지 않음
     blender --background --python tools/build_ships_blender.py -- haenyeo_support --preview <사진 저장 폴더>
 결과: web/public/models/ships/<배 이름>.glb  (쇼룸이 있으면 이 파일을, 없으면 코드 모형을 씁니다)
 
@@ -298,6 +299,16 @@ def mesh_from_bm(name, bm, mat, parent=None, smooth_shade=False, **props):
     return link(bpy.data.objects.new(name, me), parent, **props)
 
 
+def sym(kind, x, h, z, parent=None, w=0.0, l=0.0, facing=0.0):
+    """일반배치도(GA) 기호 자리 표시 — 모양 없는 빈 점(웹에서 userData.sym 으로 읽어 도면 기호를 그림).
+    kind = door 문 · ladder 사다리 · hatch 해치 · bollard 계선주 · lifebuoy 구명환 · liferaft 구명뗏목
+    w = 폭(m, 배 폭 방향), l = 길이(m, 해치), facing = 바깥쪽 방향(도, 0 = 선수 쪽). 묶음(arm)이 돌아가 있으면 같이 돎"""
+    ob = link(bpy.data.objects.new(f"기호_{kind}", None), parent, sym=kind, symW=w, symL=l)
+    ob.location = V(x, h, z)
+    ob.rotation_euler = (0, 0, math.radians(facing))
+    return ob
+
+
 def group(name, parent=None, **props):
     """이름표 · 표시를 붙일 빈 묶음(웹에서 Group 이 됨)"""
     return link(bpy.data.objects.new(name, None), parent, **props)
@@ -469,8 +480,10 @@ def hull(key, name, paint_band, deck_kind="nonskid", offset_z=0.0, lift=0.0, par
     uv = dbm.loops.layers.uv.new("UVMap")
     across = 8
     grid = []
+    inset = 0.03 / q["length"]  # 갑판 판 앞뒤 끝을 3cm 안으로: 끝면이 선미판과 같은 자리에 오면 화면에서 지글거리고(z-fighting),
+    # 선체 벽 속에 묻힌 판 옆면은 그늘 굽기에서 점박이가 되므로, 판 끝면은 늘 선체 벽 안쪽에 숨깁니다
     for i in range(n + 1):
-        s = i / n
+        s = min(1 - inset, max(inset, i / n))
         x = (s - 0.5) * q["length"]
         gz, gy = section_points(q, s)[-1]
         gz *= 0.985
@@ -521,6 +534,25 @@ def hull(key, name, paint_band, deck_kind="nonskid", offset_z=0.0, lift=0.0, par
                 paint = paints[0] if ymid < lo else (paints[1] if ymid < hi else paints[2])
                 tube(f"{name}_스트레이크{idx}_{side}", pts, r, MAT[paint], parent, shell=1)
     return ob, q
+
+
+def wake_strip(name, x, z, length, side, mat, parent):
+    """기둥 뒤로 벌어지며 가늘어지는 물결 한 줄(물 위 2cm 의 얇은 띠). side = +1 우현 쪽 / -1 좌현 쪽으로 벌어짐"""
+    bm = bmesh.new()
+    n = 10
+    rows = []
+    for i in range(n + 1):
+        t = i / n
+        cx, cz = x - t * length, z + side * (0.12 + t * length * 0.32)
+        w = 0.22 * (1 - t) + 0.03
+        rows.append((bm.verts.new(V(cx, 0.02 + i * 0.001, cz - w / 2)), bm.verts.new(V(cx, 0.02 + i * 0.001, cz + w / 2))))
+    for (a, b), (c, d) in zip(rows, rows[1:]):
+        bm.faces.new((a, b, d, c))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    return mesh_from_bm(name, bm, mat, parent)
 
 
 def prism_x(name, tri, x0, x1, mat, parent=None, **props):
@@ -581,6 +613,7 @@ def cleat(name, x, h, z, parent=None):
     g = group(name, parent)
     box(name + "_몸", (0.34, 0.05, 0.08), (x, h + 0.1, z), MAT["steel"], g, bevel=0.015)
     box(name + "_다리", (0.1, 0.1, 0.07), (x, h + 0.05, z), MAT["steel"], g, bevel=0.015)
+    sym("bollard", x, h, z, g)
     return g
 
 
@@ -612,6 +645,8 @@ def railing(name, path, h_at, height=0.85, parent=None):
     """기둥 + 위 · 가운데 손잡이 관"""
     g = group(name, parent)
     for i, (x, z) in enumerate(path):
+        if i > 0 and (x, z) == tuple(path[0]):
+            continue  # 닫힌 경로(끝 = 시작)는 기둥을 한 번만(겹친 기둥은 화면에서 지글거림)
         h = h_at(x)
         cylinder(f"{name}_기둥{i}", 0.022, height, (x, h + height / 2, z), MAT["steel"], "h", g, verts=12)
     tube(name + "_위", [(x, h_at(x) + height, z) for x, z in path], 0.026, MAT["steel"], g)
@@ -817,6 +852,8 @@ def haenyeo_support():
     box("쉼터문틀", (0.03, 1.66, 0.82), (cx1 + 0.0, cb + 0.84, 0.55), MAT["frame"], cab, shell=1)
     cylinder("쉼터문손잡이", 0.018, 0.2, (cx1 + 0.05, cb + 0.9, 0.3), MAT["steel"], "h", cab, shell=1)
     torus("구명환", 0.27, 0.065, (cx1 + 0.06, cb + 1.25, -0.6), MAT["orange"], "x", cab, shell=1)
+    sym("door", cx1, cb, 0.55, root, w=0.75)
+    sym("lifebuoy", cx1 + 0.06, cb + 1.25, -0.6, root)
     cylinder("소화기", 0.075, 0.42, (cx1 + 0.12, cb + 0.22, -0.95), MAT["extinguisher"], "h", root)
     for s in (1, -1):
         vent(f"쉼터환기구{s}", (cx0 + cx1) / 2 - 0.45, cb + 0.5, s * cw / 2, s, cab, w=0.3, hgt=0.2)
@@ -859,6 +896,7 @@ def haenyeo_support():
         tube(f"사다리칸{i}", [(lx, 0.65 + i * 0.27, -0.3), (lx, 0.65 + i * 0.27, 0.3)], 0.018, MAT["steel"], plat)
     for i in range(4):
         tube(f"물속칸{i}", [(lx + 0.1, 0.05 - i * 0.3, -0.3), (lx + 0.1, 0.05 - i * 0.3, 0.3)], 0.018, MAT["steel"], plat)
+    sym("ladder", lx + 0.05, 0.4, 0, root, w=0.6, facing=180)
     for s in (1, -1):
         tube(f"선미손잡이{s}", [(stern - 0.85, 0.4, s * 1.45), (stern - 0.85, 1.3, s * 1.45), (stern - 0.6, 1.45, s * 1.45), (stern + 0.15, deck(stern + 0.15) + 0.75, s * 1.45)], 0.024, MAT["steel"], plat)
 
@@ -910,6 +948,7 @@ def hatch(name, x, h, z, w, l, parent):
         cylinder(f"{name}_경첩{dz:+.2f}", 0.018, 0.09, (x - l / 2 - 0.01, h + 0.075, z + dz), MAT["steel"], "z", g, verts=10)
     hx = x + l * 0.32
     tube(name + "_손잡이", [(hx, h + 0.1, z - 0.08), (hx, h + 0.14, z - 0.05), (hx, h + 0.14, z + 0.05), (hx, h + 0.1, z + 0.08)], 0.008, MAT["steel"], g)
+    sym("hatch", x, h, z, g, w=w, l=l)
     return g
 
 
@@ -1080,6 +1119,7 @@ def floating_shelter():
     box("문_세로틀", (0.06, g1 - g0, 0.04), (Rc + 0.03, (g0 + g1) / 2, 0.0), MAT["frame"], door, bevel=0.008, shell=1)
     cylinder("문손잡이", 0.018, 0.55, (Rc + 0.09, top + 1.1, -0.12), MAT["steel"], "h", door, shell=1)
     box("문턱", (0.3, 0.05, 1.0), (Rc + 0.1, top + 0.025, 0), MAT["steel"], door, bevel=0.01)
+    sym("door", Rc, top, 0, door, w=0.9)
 
     # 지붕: 선실보다 넓게 튀어나온 원판(그늘) · 주황 테두리 · 위에 태양광 두 줄
     roof_y = g1 + 0.14
@@ -1117,12 +1157,14 @@ def floating_shelter():
     for i, y in enumerate((-0.85, -0.55, -0.25, 0.05, 0.35)):
         tube(f"사다리칸{i}", [(sx, y, -0.25), (sx, y, 0.25)], 0.02, MAT["steel"], lad)
     box("사다리발판", (0.3, 0.035, 0.62), (sx, -1.0, 0), MAT["tread_plate"], lad, bevel=0.008)
+    sym("ladder", R - 0.1, top, 0, lad, w=0.5)
 
     # 구명환 2개(난간에 걸이), 계류 기둥 3개 + 계류줄 · 부표, 공기실 숨구멍, 점검 해치
     for i, d in enumerate((70, 290)):
         lr = arm(f"구명환{i}", d, root)
         torus(f"구명환_몸{i}", 0.27, 0.065, (rail_r + 0.04, top + 0.6, 0), MAT["orange"], "x", lr)
         box(f"구명환걸이{i}", (0.06, 0.06, 0.12), (rail_r + 0.02, top + 0.88, 0), MAT["steel"], lr, bevel=0.01)
+        sym("lifebuoy", rail_r + 0.04, top + 0.6, 0, lr)
     for i, d in enumerate((60, 180, 300)):
         b = arm(f"계류기둥{i}", d, root)
         box(f"계류받침{i}", (0.42, 0.03, 0.24), (R - 0.4, top + 0.015, 0), MAT["steel"], b, bevel=0.008)
@@ -1273,6 +1315,7 @@ def debris_drone():
         vent(f"환기구{s}", hx0 + 0.45, Y + 0.75, s * hw / 2, s, house, w=0.36, hgt=0.24)
         sphere(f"현등{s}", 0.06, (hx1 - 0.2, Y + 1.25, s * (hw / 2 + 0.04)), MAT["green_light"] if s > 0 else MAT["red_light"], root)
     box("뒷문", (0.04, 1.7, 0.75), (hx0 - 0.01, Y + 0.87, -0.85), dark, house, bevel=0.01, shell=1)
+    sym("door", hx0, Y, -0.85, root, w=0.75, facing=180)
     box("뒷문손잡이", (0.05, 0.04, 0.14), (hx0 - 0.04, Y + 0.9, -0.6), MAT["steel"], house, shell=1)
     box("지붕판", (hx1 - hx0 + 0.5, 0.1, hw + 0.4), ((hx0 + hx1) / 2 + 0.1, Y + hh + 0.07, 0), light, house, bevel=0.03, shell=1)
     box("지붕테", (hx1 - hx0 + 0.52, 0.06, hw + 0.42), ((hx0 + hx1) / 2 + 0.1, Y + hh, 0), dark, house, bevel=0.01, shell=1)
@@ -1425,6 +1468,7 @@ def wind_ctv():
         box(f"아래띠{s}", (cx1 - cx0, 0.3, 0.02), ((cx0 + cx1) / 2, Y + 0.15, s * (cw / 2 + 0.008)), dark, house, shell=1)
         vent(f"환기구{s}", cx0 + 0.35, Y + 0.6, s * cw / 2, s, house, w=0.36, hgt=0.24)
     box("뒷문", (0.04, 1.95, 0.95), (cx0 - 0.01, Y + 1.0, 0.9), dark, house, bevel=0.01, shell=1)
+    sym("door", cx0, Y, 0.9, root, w=0.95, facing=180)
     box("뒷문창", (0.02, 0.5, 0.6), (cx0 - 0.03, Y + 1.5, 0.9), MAT["glass"], house, shell=1)
 
     # 조타실: 객실 위 앞쪽 높은 곳. 둘러싼 검은 창 띠 + 앞으로 튀어나온 차양 지붕
@@ -1467,6 +1511,7 @@ def wind_ctv():
         tube(f"지붕사다리{z}", [(cx0 - 0.08, Y, z), (cx0 - 0.08, wy + 0.9, z)], 0.022, MAT["steel"], root)
     for i in range(1, 7):
         tube(f"지붕사다리칸{i}", [(cx0 - 0.08, Y + i * 0.38, -2.2), (cx0 - 0.08, Y + i * 0.38, -1.75)], 0.016, MAT["steel"], root)
+    sym("ladder", cx0 - 0.08, Y, -1.975, root, w=0.45, facing=180)
 
     # 선수 방현재: 풍력 발전기 기둥에 배를 밀어 붙이는 크고 네모난 고무 덩어리(바둑판 블록) — 배에서 가장 앞
     bumper = group("선수 방현재", root, label="선수 방현재")
@@ -1496,6 +1541,7 @@ def wind_ctv():
     for s in (1, -1):
         box(f"뗏목받침{s}", (1.2, 0.2, 0.7), (-8.6, Y + 0.12, s * 2.6), dark, deckg, bevel=0.02)
         tank_x(f"구명뗏목{s}", 1.1, 0.3, (-8.6, Y + 0.48, s * 2.6), MAT["liferaft"], "x", deckg)
+        sym("liferaft", -8.6, Y + 0.48, s * 2.6, root, w=0.6, l=1.1)
         cleat(f"뒤계선주{s}", -9.1, Y + 0.04, s * 3.0, deckg)
     box("짐상자", (1.0, 0.7, 0.8), (-6.8, Y + 0.39, 1.9), MAT["orange"], deckg, bevel=0.04)
     rubber_mat("매트", (3.0, 3.2), (-7.0, Y + 0.05, 0), deckg)
@@ -1512,6 +1558,18 @@ def wind_ctv():
     for s in (1, -1):
         tank_x(f"추진포드{s}", 1.4, 0.2, (-6.95, -0.95, s * off), MAT["grey"], "x", root)
         propeller(f"프로펠러{s}", (-7.8, -0.95, s * off), 0.32, root)
+
+    # 물보라: 선체를 들어 올린 항주 자세는 물과 닿는 곳이 날개 기둥뿐이라, 그대로 두면 배가 공중에 뜬 것처럼 보임.
+    # 기둥이 물을 가르는 자리에 납작한 거품 고리 + 뒤로 벌어지는 V 자 물결을 둠. 내부 보기(배를 들어 올림)에서는 숨기고 도면에서는 뺌
+    spray = group("물보라", root, outsideOnly=1, noDrawing=1)
+    foam = material("물보라", 0xF2F7F7, rough=0.9, alpha=0.6)
+    for x in (5.6, -6.8):
+        for s in (1, -1):
+            r = torus(f"물보라고리{x}{s}", 0.3, 0.07, (x - 0.15, 0.03, s * off), foam, "x", spray)
+            r.rotation_euler = (0, 0, 0)
+            r.scale = (1.7, 1.0, 0.35)  # 배 길이 방향으로 길쭉하고 납작하게
+            for side in (1, -1):
+                wake_strip(f"물결{x}{s}{side}", x - 0.4, s * off, 4.5 if x > 0 else 6.0, side, foam, spray)
 
     # 수소 탱크(창 너머로 보임, 안쪽 표시 없음): 저장실 양쪽 벽에 누운 탱크 2단
     tanks = group("수소 탱크", root, label="수소 탱크 (저장실)")
@@ -1582,6 +1640,7 @@ def electric_yacht():
             box(f"옆창틀{x}{s}", (0.06, gy1 - gy0, 0.03), (x, yb + (gy0 + gy1) / 2, s * (gw / 2 + 0.01)), MAT["frame"], house, shell=1)
         box(f"뒷문틀{s}", (0.03, gy1 - gy0, 0.05), (gx0 - 0.01, yb + (gy0 + gy1) / 2, s * 0.55), MAT["frame"], house, shell=1)
         vent(f"환기구_{s}", 1.2, yb + 0.22, s * 1.7, s, house, w=0.5, hgt=0.14)
+    sym("door", gx0, yb + gy0, 0, root, w=1.1, facing=180)
     ht = yb + gy1 - 0.01
     profile_solid("하드톱", [(-4.0, 0), (0.95, 0), (0.62, 0.17), (-4.0, 0.17)], 3.6, ht, MAT["white"], house, bevel=0.04, shell=1)
     box("선루프틀", (1.95, 0.025, 1.65), (-0.55, ht + 0.18, 0), MAT["frame"], house, shell=1)
@@ -1635,6 +1694,7 @@ def electric_yacht():
         tube(f"수영사다리_{z}", [(-8.0, 0.4, z), (-8.05, -0.9, z)], 0.02, MAT["steel"], root)
     for i in range(1, 4):
         tube(f"수영사다리칸{i}", [(-8.02, 0.4 - i * 0.35, -0.25), (-8.02, 0.4 - i * 0.35, 0.25)], 0.015, MAT["steel"], root)
+    sym("ladder", -8.0, 0.4, 0, root, w=0.5, facing=180)
     for s in (1, -1):
         tube(f"선미손잡이_{s}", [(-7.0, deck(-7), s * 1.9), (-7.0, deck(-7) + 0.6, s * 1.9), (-6.4, deck(-6.4) + 0.6, s * 2.0)], 0.022, MAT["steel"], root)
     zc = side_z(q, -5.9, 1.1) + 0.02
@@ -1705,6 +1765,114 @@ def bake_all():
         bpy.data.objects.remove(ob)
 
 
+def check_overlaps(min_area=0.004, tol=0.004, quiet=False):
+    """같은 평면에 겹친 면(z-fighting) 찾기 — 전수 검사용(--check).
+    서로 다른 부품의 면이 같은 방향 · 같은 높이(tol m 이내)로 겹치면, 화면에서 두 면이 번갈아 그려져
+    지글거리는 얼룩(QR 무늬처럼)이 생기고, 그늘 굽기에서도 빛이 새어 점박이가 됩니다.
+    겹친 넓이가 min_area(m²)보다 큰 부품 쌍을 웹 좌표(x 길이, h 위, z 폭)와 함께 출력합니다."""
+    def clip(poly, edge_a, edge_b):
+        """볼록 다각형 poly 를 선분 a→b 왼쪽만 남게 자름(Sutherland–Hodgman)"""
+        out = []
+        side = lambda p: (edge_b[0] - edge_a[0]) * (p[1] - edge_a[1]) - (edge_b[1] - edge_a[1]) * (p[0] - edge_a[0])
+        for i, p in enumerate(poly):
+            q = poly[i - 1]
+            sp, sq = side(p), side(q)
+            if sp >= 0:
+                if sq < 0:
+                    t = sq / (sq - sp)
+                    out.append((q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t))
+                out.append(p)
+            elif sq >= 0:
+                t = sq / (sq - sp)
+                out.append((q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t))
+        return out
+
+    def area2(poly):
+        return sum(poly[i - 1][0] * p[1] - p[0] * poly[i - 1][1] for i, p in enumerate(poly)) / 2
+
+    def overlap(p1, p2):
+        res = p1
+        for i, b in enumerate(p2):
+            if len(res) < 3:
+                return 0.0
+            res = clip(res, p2[i - 1], b)
+        return abs(area2(res)) if len(res) >= 3 else 0.0
+
+    faces = {}
+    for ob in bpy.context.scene.objects:
+        if ob.type != "MESH" or not ob.data.polygons:
+            continue
+        M = ob.matrix_world
+        R = M.to_3x3().inverted().transposed()
+        for poly in ob.data.polygons:
+            n = (R @ poly.normal).normalized()
+            vs = [M @ ob.data.vertices[i].co for i in poly.vertices]
+            if len(vs) < 3:
+                continue
+            key = (round(n.x, 2), round(n.y, 2), round(n.z, 2))
+            kn = Vector(key).normalized()
+            # 같은 방향 묶음은 같은 두 축으로 펼침(면마다 축이 다르면 겹침을 잘못 잼)
+            a = kn.orthogonal().normalized()
+            b = kn.cross(a)
+            pts = [(a.dot(v), b.dot(v)) for v in vs]
+            if area2(pts) < 0:
+                pts.reverse()  # 반시계 방향으로 맞춤(자르기 계산의 '왼쪽'이 안쪽이 되게)
+            if area2(pts) < 1e-6:
+                continue
+            c = sum(vs, Vector()) / len(vs)
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            faces.setdefault(key, []).append((kn.dot(c), min(xs), max(xs), min(ys), max(ys), ob.name, c, pts))
+    pairs = {}
+    for key, fs in faces.items():
+        fs.sort(key=lambda f: f[0])
+        for i, f in enumerate(fs):
+            for g in fs[i + 1 :]:
+                if g[0] - f[0] > tol:
+                    break
+                if f[5] == g[5] or min(f[2], g[2]) <= max(f[1], g[1]) or min(f[4], g[4]) <= max(f[3], g[3]):
+                    continue
+                o = overlap(f[7], g[7])
+                if o <= 1e-5:
+                    continue
+                k = tuple(sorted((f[5], g[5])))
+                area, at, _ = pairs.get(k, (0.0, f[6], None))
+                pairs[k] = (area + o, at, Vector(key).normalized())
+    found = sorted(((a, k, at, n) for k, (a, at, n) in pairs.items() if a >= min_area), key=lambda t: -t[0])
+    if not quiet:
+        for a, (n1, n2), at, _ in found:
+            print(f"  겹친 면 {a:6.3f}m²  {n1} ↔ {n2}  (x {at.x:.2f}, h {at.z:.2f}, z {-at.y:.2f})")
+        print(f"겹친 면 검사: {len(found)}쌍")
+    return found
+
+
+def separate_overlaps(gap=0.005, rounds=8):
+    """겹친 면을 자동으로 떼어 냅니다: 두 부품 중 겉넓이가 작은 쪽을 면이 바라보는 방향으로 gap(5mm) 옮김.
+    5mm 는 배 크기에서 눈에 보이지 않지만, 화면의 깊이 계산(카메라 1~120m)에서는 충분히 떨어진 거리입니다.
+    옮긴 쪽 면이 앞에 오므로 작은 부품(문 · 띠 · 바닥판 · 의자)이 큰 부품(벽 · 갑판 · 선체) 위에 깨끗하게 보입니다.
+    부품을 손으로 하나씩 고치면 새 부품을 더할 때마다 다시 생기므로, 내보내기 전에 늘 이 단계를 거칩니다."""
+    surf = {}
+    for ob in bpy.context.scene.objects:
+        if ob.type == "MESH":
+            sc = ob.matrix_world.to_scale()
+            surf[ob.name] = sum(p.area for p in ob.data.polygons) * abs(sc.x * sc.y * sc.z) ** (2 / 3)
+    moved_total = 0
+    for _ in range(rounds):
+        found = check_overlaps(quiet=True)
+        if not found:
+            break
+        moved = set()
+        for _, (n1, n2), _, n in found:
+            if n1 in moved or n2 in moved:
+                continue  # 한 번에 한 부품은 한 번만(같이 옮기면 다시 겹침)
+            name = n1 if surf.get(n1, 0) <= surf.get(n2, 0) else n2
+            ob = bpy.data.objects[name]
+            ob.matrix_world.translation += n * gap
+            moved.add(name)
+        bpy.context.view_layer.update()
+        moved_total += len(moved)
+    print(f"겹친 면 떼어 내기: 부품 {moved_total}번 옮김")
+
+
 def merge_parts():
     """같은 묶음 · 같은 표시(겉 · 안 · 도면 제외 등)인 부품을 하나로 합칩니다.
     웹은 부품 하나마다 그리기 명령을 따로 내므로, 작은 부품이 많을수록 느려집니다. 합치면 디테일은 그대로, 명령 수는 줄어듭니다.
@@ -1769,6 +1937,14 @@ def gltf_output_group():
     return ng
 
 
+def inside_flag(ob, key):
+    while ob is not None:
+        if ob.get(key):
+            return True
+        ob = ob.parent
+    return False
+
+
 def inside_interior(ob):
     while ob is not None:
         if ob.get("interior"):
@@ -1784,13 +1960,13 @@ def bake_ao(max_objects=40):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 48
+    scene.cycles.samples = 96  # 48 은 좁은 틈에서 점박이가 남음
     world = bpy.data.worlds.new("그늘굽기")
     world.light_settings.distance = 0.9  # 이 거리(m) 안에 다른 물체가 있으면 그늘
     scene.world = world
     cands = []
     for ob in scene.objects:
-        if ob.type != "MESH" or inside_interior(ob) or not ob.data.polygons:
+        if ob.type != "MESH" or inside_interior(ob) or inside_flag(ob, "outsideOnly") or not ob.data.polygons:
             continue
         s = ob.matrix_world.to_scale()
         area = sum(p.area for p in ob.data.polygons) * abs(s.x * s.y * s.z) ** (2 / 3)
@@ -1816,7 +1992,7 @@ def bake_ao(max_objects=40):
         ob.select_set(False)
         # 굽기는 '선택된 좌표 층'(AO)에 그리므로 굽기가 끝날 때까지 AO 를 선택해 둡니다
         me.uv_layers[0].active_render = True  # 사진 재질은 원래 좌표(첫 번째)를 씀
-        size = 2 ** round(math.log2(min(1024, max(64, math.sqrt(area) * 48))))
+        size = 2 ** round(math.log2(min(1024, max(64, math.sqrt(area) * 64))))  # 1m 당 약 64 점
         img = bpy.data.images.new(f"그늘_{ob.name}", size, size)
         img.generated_color = (1, 1, 1, 1)
         for slot in ob.material_slots:
@@ -1837,7 +2013,7 @@ def bake_ao(max_objects=40):
     for _, ob in cands:  # 고르기는 마지막에: 위에서 미리 고르면 다음 부품 편집 때 같이 펼쳐져 무늬 좌표가 망가짐
         ob.select_set(True)
     bpy.context.view_layer.objects.active = cands[0][1]
-    bpy.ops.object.bake(type="AO", margin=4, use_clear=True)  # 고른 부품을 한 번에 각자의 그림으로
+    bpy.ops.object.bake(type="AO", margin=8, use_clear=True)  # 여백을 넉넉히: 멀리서 작은 그림(밉맵)으로 볼 때 조각 경계의 검은 빈칸이 번지지 않게  # 고른 부품을 한 번에 각자의 그림으로
     for img in {tn.image for _, tn in plugs}:
         img.pack()
     for _, ob in cands:
@@ -1919,7 +2095,8 @@ def main():
         folder = argv[k + 1]
         argv = argv[:k] + argv[k + 2 :]
     no_ao = "--no-ao" in argv  # 빨리 모양만 볼 때
-    argv = [a for a in argv if a != "--no-ao"]
+    check = "--check" in argv  # 겹친 면만 검사하고 내보내지 않음
+    argv = [a for a in argv if a not in ("--no-ao", "--check")]
     slugs = argv or list(BUILDERS)
     for slug in slugs:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1929,6 +2106,14 @@ def main():
         mats()
         BUILDERS[slug]()
         bake_all()
+        if check:
+            print(f"── {slug} (떼어 내기 전)")
+            check_overlaps(quiet=True) and print(f"겹친 면 {len(check_overlaps(quiet=True))}쌍")
+        separate_overlaps()
+        if check:
+            print(f"── {slug} (떼어 낸 뒤 — 남은 것)")
+            check_overlaps()
+            continue
         merge_parts()
         project_uvs()
         if not no_ao:

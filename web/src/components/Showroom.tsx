@@ -20,6 +20,7 @@ import {
   qualitySettings,
   rad,
   riseOffset,
+  heroDrop,
   sideShift,
   waterNormalPixels,
   type Quality,
@@ -303,7 +304,8 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
       camera.aspect = w / h;
       // 설명 패널이 겹치는 넓은 화면에서는 그림 전체를 왼쪽으로 밀어 배가 패널에 가리지 않게 합니다.
       const shift = sideShift(w);
-      if (shift > 0) camera.setViewOffset(w, h, shift, 0, w, h);
+      const drop = heroDrop(w, h); // 제목 아래로 배를 내림
+      if (shift > 0 || drop > 0) camera.setViewOffset(w, h, shift, -drop, w, h);
       else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       if (stage.current) stage.current.dirty = true;

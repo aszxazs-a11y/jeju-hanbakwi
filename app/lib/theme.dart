@@ -10,6 +10,7 @@ class AppColors {
   static const line = Color(0xFFE7E2DA); // 테두리
   static const sand = Color(0xFFFAF7F2); // 페이지 바탕
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
+  static const night = Color(0xFF07171D); // 웹 쇼룸 바탕(남청) — 웹뷰가 불러오는 동안 흰 화면이 번쩍이지 않게
   // 꼬리표 바탕 (웹의 bg-orange-50 · bg-teal-50 과 같은 색)
   static const primarySoft = Color(0xFFFFF7ED);
   static const secondarySoft = Color(0xFFF0FDFA);

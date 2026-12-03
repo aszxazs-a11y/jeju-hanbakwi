@@ -31,7 +31,7 @@ class _VesselShellState extends State<VesselShell> {
       index: _tab,
       children: [
         VesselHomeScreen(data: widget.data),
-        TwinshipsNowScreen(data: widget.data),
+        const TwinshipsNowScreen(),
       ],
     );
     void go(int i) => setState(() => _tab = i);

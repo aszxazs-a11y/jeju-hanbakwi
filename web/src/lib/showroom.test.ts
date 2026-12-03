@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip, hasShipModel } from "./shipModels";
-import { bob, framing, insideView, isSoftwareRenderer, pickQuality, qualitySettings, riseOffset, waterNormalPixels } from "./showroom";
+import { bob, findVessel, framing, heroDrop, insideView, isSoftwareRenderer, pickQuality, qualitySettings, riseOffset, waterNormalPixels } from "./showroom";
 
 describe("화면 품질(가벼운 모드)", () => {
   it("그래픽카드 없이 CPU 로 그리는 브라우저를 알아본다", () => {
@@ -24,6 +24,10 @@ describe("화면 품질(가벼운 모드)", () => {
 });
 
 describe("카메라 자리", () => {
+  it("넓은 화면은 배를 제목 아래로 내리고, 휴대폰 폭은 그대로", () => {
+    expect(heroDrop(1280, 800)).toBeGreaterThan(50);
+    expect(heroDrop(375, 812)).toBe(0);
+  });
   it("큰 배일수록 멀리서 본다", () => {
     const small = framing(8);
     const big = framing(20);
@@ -109,5 +113,15 @@ describe("배 모형", () => {
     const size = new THREE.Box3().setFromObject(ship).getSize(new THREE.Vector3());
     expect(size.x).toBeGreaterThan(8);
     expect(size.x).toBeLessThan(10);
+  });
+});
+
+describe("앱 웹뷰 주소로 배 찾기", () => {
+  it("이름표가 맞으면 그 배, 없거나 틀리면 첫 번째 배", () => {
+    expect(findVessel(VESSELS, "wind_ctv")?.slug).toBe("wind_ctv");
+    expect(findVessel(VESSELS, " Wind_CTV ")?.slug).toBe("wind_ctv");
+    expect(findVessel(VESSELS, null)?.slug).toBe(VESSELS[0].slug);
+    expect(findVessel(VESSELS, "nope")?.slug).toBe(VESSELS[0].slug);
+    expect(findVessel([], "wind_ctv")).toBeUndefined();
   });
 });

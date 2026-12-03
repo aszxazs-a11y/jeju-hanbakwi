@@ -29,15 +29,15 @@ export function ShowroomPanel({ vessel, mode, onModeChange, onOpenBlueprint, cla
         <p className="mt-1 text-sm leading-relaxed text-mist/70">{vessel.role}</p>
       </div>
 
-      {/* 도면(1번 시트)을 바로 보여 줍니다. 누르면 도면 세트 전체가 펼쳐짐 */}
+      {/* 도면(1번 시트)을 바로 보여 줍니다. 누르면 도면 세트 전체가 펼쳐짐. 안내는 그림 아래 띠에(그림 위에 얹으면 측면도 · 평면도를 가림) */}
       <button
         type="button"
         onClick={onOpenBlueprint}
-        className="group relative block w-full overflow-hidden rounded-card text-left"
+        className="group block w-full overflow-hidden rounded-card border border-white/10 text-left hover:border-primary"
         aria-label={`${vessel.name} 도면 ${DRAWING_SHEETS.length}장 펼쳐 보기`}
       >
         <BlueprintView vessel={vessel} compact className="h-44 w-full" />
-        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-pill border border-white/30 bg-night/60 px-2 py-1 font-mono text-[10px] tracking-[0.08em] text-mist opacity-80 group-hover:border-primary group-hover:text-primary group-hover:opacity-100">
+        <span className="flex items-center justify-end gap-1 bg-night/70 px-2 py-1 font-mono text-[10px] tracking-[0.08em] text-mist/80 group-hover:text-primary">
           <Maximize2 size={12} aria-hidden="true" />
           도면 {DRAWING_SHEETS.length}장 펼치기
         </span>

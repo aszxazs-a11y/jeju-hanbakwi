@@ -20,6 +20,11 @@ String formatAssumedSize(Vessel v) {
 /// 12.0 → "12", 4.5 → "4.5" (웹의 숫자 표시와 맞춥니다)
 String _trim(double n) => n == n.roundToDouble() ? n.toInt().toString() : n.toString();
 
+/// 앱이 웹뷰로 띄울 배 한 척 쇼룸 주소(웹 `web/src/app/embed/ship`). 3D · 내부 구조 · 도면 7장은 웹에서 한 번만 만들고 앱은 그대로 띄웁니다.
+/// [webUrl] 은 `Config.webUrl`(끝의 / 는 이미 떼어 둔 값). 이름표는 주소에 안전하게 넣습니다.
+String vesselShowroomUrl(String webUrl, String slug) =>
+    Uri.parse('$webUrl/embed/ship').replace(queryParameters: {'slug': slug}).toString();
+
 /// 01, 02 … 두 자리 번호 (웹 쇼룸의 배 번호 탭과 같은 표기)
 String twoDigit(int index) => (index + 1).toString().padLeft(2, '0');
 

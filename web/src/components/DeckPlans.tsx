@@ -3,9 +3,11 @@
 // 갑판별 평면도 시트(DECK PLANS): 지붕 · 주갑판(갑판 위 1.2m 단면) · 갑판 아래, 세 층을 같은 축척으로.
 // 실제 GA 세트가 층마다 평면을 따로 그리는 방식을 따랐습니다. 선은 3D 모형을 높이별로 잘라 위에서 본 것. 계산은 lib/deckPlans.ts.
 import { ACCENT, KeyList, LINE, SheetFrame, SIDE_W, Table, ViewTitle } from "@/components/sheetParts";
+import { GaSym } from "@/components/GaSymbol";
 import { PlanCanvas, useShipScene } from "@/components/PlanCanvas";
 import { formatMm, frameStations, gridLayout, spreadMarks } from "@/lib/blueprint";
 import { DECK_CUT, deckLevels, numberParts } from "@/lib/deckPlans";
+import { countSymbols, SYMBOL_KINDS, symbolLevel } from "@/lib/gaSymbols";
 import type { Vessel } from "@/lib/types";
 
 export default function DeckPlans({ vessel, className = "" }: { vessel: Vessel; className?: string }) {
@@ -25,6 +27,7 @@ export default function DeckPlans({ vessel, className = "" }: { vessel: Vessel; 
   const { frames, spacing } = frameStations(-hullL / 2, hullL / 2);
   const every = frames.length > 30 ? 5 : 2;
   const levelKo = { roof: "지붕", main: "주갑판", below: "갑판 아래" } as const;
+  const symCounts = countSymbols(scene.symbols);
 
   return (
     <SheetFrame
@@ -33,7 +36,10 @@ export default function DeckPlans({ vessel, className = "" }: { vessel: Vessel; 
       className={className}
       ariaLabel={`${vessel.name} 개념 갑판별 평면도: 지붕 · 주갑판 · 갑판 아래`}
       notes={["주갑판 평면은 갑판 위 1.2m 에서 자른 단면", "번호는 오른쪽 목록 · 위층부터 선수 쪽 순", "치수 · 배치는 모두 가정"]}
-      revisions={[["A", "2026-12-02", "최초 작성(층별 평면 3)"]]}
+      revisions={[
+        ["A", "2026-12-02", "최초 작성(층별 평면 3)"],
+        ["B", "2026-12-03", "GA 기호(문 · 사다리 · 해치 · 계선주 · 구명) 추가"],
+      ]}
       side={
         <>
           <Table
@@ -47,6 +53,13 @@ export default function DeckPlans({ vessel, className = "" }: { vessel: Vessel; 
             ]}
           />
           <KeyList title="장비 · 구역 EQUIPMENT" items={parts.map((p) => [p.n, `${p.name} · ${levelKo[p.level]}`])} />
+          {symCounts.size > 0 && (
+            <KeyList
+              title="기호 SYMBOLS"
+              cols={2}
+              items={[...symCounts.entries()].map(([k, n]) => [SYMBOL_KINDS[k].abbr, `${SYMBOL_KINDS[k].ko.replace(/\(.*\)/, "")} × ${n}`])}
+            />
+          )}
         </>
       }
       render={(w, h) => {
@@ -76,6 +89,11 @@ export default function DeckPlans({ vessel, className = "" }: { vessel: Vessel; 
                         )}
                       </g>
                     ))}
+                    {/* GA 기호(문 · 사다리 · 해치 · 계선주 · 구명환 · 구명뗏목) — 장비 번호보다 아래에 깔림 */}
+                    {lv.id !== "below" &&
+                      scene.symbols
+                        .filter((sy) => symbolLevel(sy, scene.deckY) === lv.id)
+                        .map((sy, j) => <GaSym key={j} sym={sy} px={px} pz={pz} s={s} />)}
                     {/* 이 층 장비 번호 */}
                     {(() => {
                       const here = parts.filter((p) => p.level === lv.id);
