@@ -1,4 +1,4 @@
-// 점검 LAB 챗봇의 순수 계산: 서버(POST /chat)에 보낼 대화 만들기 · 오류 문구 · 도구 이름표 · 추천 질문.
+// 챗봇(배 설계 도우미)의 순수 계산: 서버(POST /chat)에 보낼 대화 만들기 · 오류 문구 · 도구 이름표 · 추천 질문.
 // 화면 없이 테스트합니다(chat.test.ts). 주소 · 모양은 docs/api.md 의 POST /chat.
 
 export type ChatRole = "user" | "model";

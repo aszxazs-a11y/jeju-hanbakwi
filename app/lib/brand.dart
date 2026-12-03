@@ -22,16 +22,14 @@ class VesselBrand {
   static const String eyebrow = 'JEJU SEA → CONCEPT VESSEL';
   // 앱에는 3D 쇼룸이 없어서 배 카드로 대신 고릅니다. (3D 는 웹 쇼룸)
   static const String showroomHint = '배를 누르면 하는 일 · 필요한 까닭 · 개념 치수를 볼 수 있어요.';
-  // 하단 탭 이름. 웹 상단 메뉴(NAV_ITEMS)와 같은 세 칸 (바다 장면 화면은 12-02 에 뺌)
+  // 하단 탭 이름. 웹 상단 메뉴(NAV_ITEMS)와 같은 두 칸 (바다 장면 화면은 12-02 에 뺌)
   static const String tabShowroom = '쇼룸';
   static const String tabNow = '트윈쉽스 지금';
-  static const String tabLab = '점검 LAB';
-  // 점검 LAB(배 설계 상담 챗봇) 문구 — 웹 LAB 과 같음
-  static const String labEyebrow = '03 · DESIGN LAB';
-  static const List<String> labHeadline = ['배에게 묻고,', '도면으로 확인하기.'];
-  static const String labIntro =
-      '쇼룸의 배 다섯 척과 개념 도면에 대해 물어보세요. AI 가 서버의 배 자료와 도면 용어집을 직접 찾아보고, 그 내용만으로 답해요.';
-  static const String labCaution = '학습용 · 개념 모형 자료 기준이며 실제 설계 · 법규 · 안전 판정이 아니에요. AI 답은 틀릴 수 있어요.';
+  // 오른쪽 아래 동그라미 챗봇 문구 — 웹 CHAT 과 같음 (12-03: 탭 칸 대신 동그라미 버튼으로)
+  static const String chatTitle = '배 설계 도우미';
+  static const String chatButton = '배에 대해 물어보기';
+  static const String chatGreeting = '쇼룸의 배 다섯 척과 개념 도면에 대해 물어보세요. 서버의 배 자료와 도면 용어집을 찾아보고 답해요.';
+  static const String chatCaution = '학습용 · 개념 모형 기준, 실제 설계 · 법규 판정 아님. AI 답은 틀릴 수 있어요.';
   // 첫 화면에 보이는 만든 사람 이름 (개인 결과물임을 드러내려고 둡니다)
   static const String author = '이한길';
   // 실제 회사 설계 · 공식 안내로 오해하지 않도록 화면 아래에 보여 줍니다.

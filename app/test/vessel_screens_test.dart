@@ -98,22 +98,29 @@ void main() {
     expect(find.byIcon(Icons.newspaper), findsOneWidget);
   });
 
-  testWidgets('점검 LAB 탭: 배를 고르고 추천 질문을 보내면 근거 이름표와 답이 쌓인다', (tester) async {
+  testWidgets('동그라미 챗봇: 쇼룸에서 열면 배 5척 기준, 추천 질문을 보내면 근거 이름표와 답', (tester) async {
     final api = VesselFakeApi();
     await pumpVesselApp(tester, api);
-    await tester.tap(find.text('점검 LAB'));
+    expect(find.text('점검 LAB'), findsNothing); // 12-03: 탭 칸 대신 동그라미 버튼
+    await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    expect(find.text('03 · DESIGN LAB'), findsOneWidget);
-    final ctv = find.widgetWithText(ChoiceChip, '해상풍력 인력이송선 CTV');
-    await tester.ensureVisible(ctv); // 칩 줄은 옆으로 넘김
+    expect(find.text('배 설계 도우미'), findsOneWidget);
+    expect(find.text('배 5척 · 개념 도면'), findsOneWidget);
+    await tester.tap(find.text('해녀작업지원선은 어떤 일을 해?'));
     await tester.pumpAndSettle();
-    await tester.tap(ctv);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('이 배는 어떤 일을 해?'));
-    await tester.pumpAndSettle();
-    expect(api.chatSent.single.single['text'], '이 배는 어떤 일을 해?');
+    expect(api.chatSent.single.single['text'], '해녀작업지원선은 어떤 일을 해?');
     expect(find.text('배 자료 확인 · 해상풍력 인력이송선 CTV'), findsOneWidget);
     expect(find.text('가정 폭은 7m 예요.'), findsOneWidget); // 마크다운 ** 는 걷어 냄
+  });
+
+  testWidgets('배 상세에서 연 챗봇은 그 배를 "이 배" 로', (tester) async {
+    await pumpVesselApp(tester, VesselFakeApi());
+    await tester.tap(find.text('해상풍력 인력이송선 CTV'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('지금 보는 배 · 해상풍력 인력이송선 CTV'), findsOneWidget);
+    expect(find.text('이 배는 어떤 일을 해?'), findsOneWidget);
   });
 
   testWidgets('서버가 꺼져 있으면 임시 데이터와 그 사실을 보여 준다', (tester) async {

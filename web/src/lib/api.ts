@@ -47,7 +47,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 // (서버의 /scenes 주소는 남아 있지만, 12-02 부터 웹은 바다 장면 화면을 쓰지 않습니다)
 export const getVessels = () => request<Vessel[]>("/vessels");
 
-// ---------- 점검 LAB: 배 설계 상담 챗봇 (Gemini 는 서버만 부릅니다) ----------
+// ---------- 챗봇(배 설계 도우미) (Gemini 는 서버만 부릅니다) ----------
 export const postChat = (messages: { role: ChatRole; text: string }[], vesselSlug: string | null) =>
   request<ChatReply>("/chat", {
     method: "POST",

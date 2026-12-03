@@ -12,7 +12,7 @@ import {
 } from "./chat";
 import { isNavActive } from "./nav";
 
-describe("점검 LAB 챗봇", () => {
+describe("챗봇(배 설계 도우미)", () => {
   it("새 질문을 붙이고, 부른 도구 같은 화면용 정보는 빼서 보낸다", () => {
     const history: ChatLine[] = [
       { role: "user", text: "안녕" },
@@ -64,7 +64,7 @@ describe("점검 LAB 챗봇", () => {
 });
 
 describe("메뉴 선택 표시", () => {
-  it("홈은 # 으로, 점검 LAB 은 주소 경로로 고른다", () => {
+  it("홈은 # 으로 고르고, 다른 주소에서는 홈 메뉴를 고르지 않는다", () => {
     expect(isNavActive("/", "", "/#showroom", true)).toBe(true);
     expect(isNavActive("/", "#now", "/#now", false)).toBe(true);
     expect(isNavActive("/", "#now", "/#showroom", true)).toBe(false);

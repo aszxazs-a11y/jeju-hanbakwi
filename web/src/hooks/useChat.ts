@@ -1,6 +1,6 @@
 "use client";
 
-// 이 파일이 하는 일: 점검 LAB 챗봇의 대화 상태(쌓인 대화 · 보내는 중 · 오류)를 다룹니다.
+// 이 파일이 하는 일: 오른쪽 아래 챗봇(배 설계 도우미)의 대화 상태(쌓인 대화 · 보내는 중 · 오류)를 다룹니다.
 // 서버는 lib/api.ts 의 postChat 으로만 부르고, 대화 자르기 · 오류 문구는 lib/chat.ts 의 순수 함수를 씁니다.
 import { useCallback, useRef, useState } from "react";
 import { ApiError, postChat } from "@/lib/api";

@@ -5,6 +5,7 @@ import '../config.dart';
 import '../controllers/vessel_data_controller.dart';
 import '../theme.dart';
 import '../vessels.dart';
+import '../widgets/chat_sheet.dart';
 import '../widgets/state_views.dart';
 import '../widgets/vessel_widgets.dart';
 import 'vessel_showroom_screen.dart';
@@ -20,6 +21,8 @@ class VesselDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
+      // 여기서 연 챗봇은 이 배를 "이 배" 로 알아듣습니다
+      floatingActionButton: ChatFab(vesselSlug: slug),
       body: ListenableBuilder(
         listenable: data,
         builder: (context, _) {
