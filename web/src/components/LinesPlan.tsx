@@ -6,7 +6,7 @@
 // 3D 모형 없이 선형 숫자(hulls.json)만으로 그리므로 WebGL 이 필요 없습니다. 계산은 lib/linesPlan.ts.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCENT, LINE, SheetBorder, Table, TitleBlock } from "@/components/sheetParts";
-import { formatMeters, formatMm, sheetInfo } from "@/lib/blueprint";
+import { formatMeters, formatMm, sheetInfo, sheetSize } from "@/lib/blueprint";
 import type { HullParams } from "@/lib/hullForm";
 import { linesLayout, linesPlan, offsetText, scaleHull, type Lines, type Pt } from "@/lib/linesPlan";
 import { HULLS, shipSpec } from "@/lib/shipModels";
@@ -36,7 +36,11 @@ export default function LinesPlan({ vessel, className = "" }: { vessel: Vessel; 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const watch = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    // 크기는 내림(sheetSize) — 반올림하면 그림이 틀보다 커져 스크롤 막대가 생겼다 사라지며 시트가 떨림
+    const watch = new ResizeObserver(([e]) => {
+      const next = sheetSize(e.contentRect.width, e.contentRect.height);
+      setSize((s) => (s && s.w === next.w && s.h === next.h ? s : next));
+    });
     watch.observe(el);
     return () => watch.disconnect();
   }, []);

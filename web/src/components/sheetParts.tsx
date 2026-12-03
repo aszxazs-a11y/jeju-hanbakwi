@@ -3,7 +3,7 @@
 // 도면 시트들이 함께 쓰는 틀: 테두리 · 칸 번호 · 표 · 표제란, 그리고 시트 하나를 감싸는 SheetFrame.
 // 실제 도면 세트는 시트마다 테두리 · 표제란 모양이 같아야 한 세트로 읽힙니다. (docs/drawing-research.md)
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { sheetInfo, type SheetId } from "@/lib/blueprint";
+import { sheetInfo, sheetSize, type SheetId } from "@/lib/blueprint";
 import { BRAND } from "@/lib/brand";
 import { shipSpec } from "@/lib/shipModels";
 import type { Vessel } from "@/lib/types";
@@ -143,7 +143,11 @@ export function SheetFrame(props: {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const watch = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    // 크기는 내림(sheetSize) — 반올림하면 그림이 틀보다 커져 스크롤 막대가 생겼다 사라지며 시트가 떨림
+    const watch = new ResizeObserver(([e]) => {
+      const next = sheetSize(e.contentRect.width, e.contentRect.height);
+      setSize((s) => (s && s.w === next.w && s.h === next.h ? s : next));
+    });
     watch.observe(el);
     return () => watch.disconnect();
   }, []);

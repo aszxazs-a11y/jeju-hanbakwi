@@ -1,8 +1,17 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, spreadMarks } from "./blueprint";
+import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, sheetSize, spreadMarks } from "./blueprint";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip } from "./shipModels";
+
+describe("시트 크기(떨림 막기)", () => {
+  it("소수 크기는 내림해서 그림이 틀보다 커지지 않는다", () => {
+    // 화면 배율 80% 에서 틀이 1101.6px 이면 반올림(1102)은 틀을 넘어 스크롤 막대가 생김
+    expect(sheetSize(1101.6, 687.6)).toEqual({ w: 1101, h: 687 });
+    expect(sheetSize(1102, 688)).toEqual({ w: 1102, h: 688 });
+    expect(sheetSize(-1, 0)).toEqual({ w: 0, h: 0 });
+  });
+});
 
 describe("수밀격벽 · 구획(개념)", () => {
   it("선미 · 선수 공간이 양 끝에 있고, 구획이 빈틈없이 이어진다", () => {

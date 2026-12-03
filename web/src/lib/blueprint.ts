@@ -26,6 +26,15 @@ export function blueprintLayout(width: number, height: number, size: ShipSize, p
 }
 
 /**
+ * 시트 틀의 실제 크기(소수 px)를 그림 크기로: 내림합니다.
+ * clientWidth 처럼 반올림하면 화면 배율(예: 80%)에 따라 그림이 틀보다 1px 미만 커지고,
+ * 그러면 스크롤 막대가 생겼다 → 틀이 줄어 그림을 줄이면 사라졌다 → 다시 커지기를 되풀이해 시트가 떨립니다.
+ */
+export function sheetSize(width: number, height: number) {
+  return { w: Math.max(0, Math.floor(width)), h: Math.max(0, Math.floor(height)) };
+}
+
+/**
  * 늑골(프레임) 번호 위치: 선미 끝(x0)에서 spacing 간격. 큰 배는 1m, 작은 배는 0.5m 간격.
  * 돌려주는 값: [{ n, x }] — n 은 늑골 번호(선미 0번)
  */
