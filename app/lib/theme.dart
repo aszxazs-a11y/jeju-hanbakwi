@@ -63,10 +63,17 @@ ThemeData buildTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
         shape: const WidgetStatePropertyAll(pill),
+        // 누를 수 없을 때(disabled)는 회색으로: 주황 그대로면 눌러도 되는 버튼처럼 보임(예: 동의 체크 전 '동의하고 시작')
         backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.pressed) ? AppColors.primaryDark : AppColors.primary,
+          (s) => s.contains(WidgetState.disabled)
+              ? AppColors.line
+              : s.contains(WidgetState.pressed)
+              ? AppColors.primaryDark
+              : AppColors.primary,
         ),
-        foregroundColor: const WidgetStatePropertyAll(Colors.white),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? AppColors.muted : Colors.white,
+        ),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
       ),
     ),

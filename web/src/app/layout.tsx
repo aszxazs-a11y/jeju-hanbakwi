@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { ChatWidget } from "@/components/ChatWidget";
 import { Header } from "@/components/Header";
@@ -29,6 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mx-auto w-full max-w-6xl border-t border-line px-4 pb-24 pt-5 text-xs leading-relaxed text-muted md:pb-10">
           <p className="font-mono text-[10px] tracking-[0.14em] text-secondary">{BRAND.subtitle} · LEARNING PROJECT</p>
           <p className="mt-1">{BRAND.learningNote}</p>
+          <p className="mt-2">
+            <Link href="/privacy" className="font-semibold text-ink underline underline-offset-2">
+              개인정보 처리방침
+            </Link>
+          </p>
         </footer>
         {/* 오른쪽 아래 동그라미 챗봇(배 설계 도우미) — 모든 화면에 */}
         <ChatWidget />

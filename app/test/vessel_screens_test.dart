@@ -6,17 +6,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/controllers/vessel_data_controller.dart';
+import 'package:jeju_hanbakwi/privacy.dart';
 import 'package:jeju_hanbakwi/vessel_app.dart';
 
 import 'vessel_support.dart';
 
-/// 폰 크기(하단 탭)로 내 서비스 앱을 띄웁니다.
-Future<void> pumpVesselApp(WidgetTester tester, VesselFakeApi api, {Size size = const Size(400, 2400)}) async {
+/// 폰 크기(하단 탭)로 내 서비스 앱을 띄웁니다. [consented] 면 챗봇 개인정보 동의를 이미 한 상태로.
+Future<void> pumpVesselApp(
+  WidgetTester tester,
+  VesselFakeApi api, {
+  Size size = const Size(400, 2400),
+  bool consented = true,
+  MemoryKeyVault? vault,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(VesselApp(api: api, sampleLoader: fakeSample));
+  final v = vault ?? MemoryKeyVault();
+  if (consented) await v.write(makeConsent(DateTime(2026, 12, 4)));
+  await tester.pumpWidget(VesselApp(api: api, sampleLoader: fakeSample, consentVault: v));
   await tester.pumpAndSettle();
 }
 
@@ -111,6 +121,56 @@ void main() {
     expect(api.chatSent.single.single['text'], '해녀작업지원선은 어떤 일을 해?');
     expect(find.text('배 자료 확인 · 해상풍력 인력이송선 CTV'), findsOneWidget);
     expect(find.text('가정 폭은 7m 예요.'), findsOneWidget); // 마크다운 ** 는 걷어 냄
+  });
+
+  testWidgets('처음 연 챗봇은 개인정보 동의 창부터: 체크해야 시작, 동의 전에는 아무것도 보내지 않음', (tester) async {
+    final api = VesselFakeApi();
+    final vault = MemoryKeyVault();
+    await pumpVesselApp(tester, api, consented: false, vault: vault);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('개인정보 수집 · 이용 동의'), findsOneWidget);
+    expect(find.text('국외 이전'), findsOneWidget);
+    expect(find.text('해녀작업지원선은 어떤 일을 해?'), findsNothing); // 추천 질문 · 입력칸 없음
+    expect(find.byType(TextField), findsNothing);
+
+    // 체크 전에는 '동의하고 시작'이 눌리지 않음
+    final start = find.widgetWithText(FilledButton, '동의하고 시작');
+    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+
+    expect(find.text('해녀작업지원선은 어떤 일을 해?'), findsOneWidget);
+    expect(parseConsent(await vault.read()), isNotNull); // 기기에 남음
+    expect(api.chatSent, isEmpty);
+  });
+
+  testWidgets('동의하지 않으면 챗봇만 닫히고, ⓘ 의 동의 철회로 다시 동의 창', (tester) async {
+    final vault = MemoryKeyVault();
+    await pumpVesselApp(tester, VesselFakeApi(), consented: false, vault: vault);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('동의하지 않음'));
+    await tester.pumpAndSettle();
+    expect(find.text('개인정보 수집 · 이용 동의'), findsNothing);
+    expect(find.text('해녀작업지원선'), findsOneWidget); // 쇼룸은 그대로
+    expect(await vault.read(), isNull);
+
+    // 다시 열어 동의한 뒤, ⓘ → 동의 철회
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, '동의하고 시작'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('개인정보 · 동의 철회'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('동의 철회'));
+    await tester.pumpAndSettle();
+    expect(find.text('개인정보 수집 · 이용 동의'), findsOneWidget);
+    expect(await vault.read(), isNull);
   });
 
   testWidgets('배 상세에서 연 챗봇은 그 배를 "이 배" 로', (tester) async {

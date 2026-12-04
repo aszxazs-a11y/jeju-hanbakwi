@@ -21,3 +21,6 @@ Thumbs.db
 
 # 블렌더 재질 사진 내려받은 곳(tools/fetch_textures.py 로 다시 받을 수 있음)
 tools/.cache/
+
+# scripts/start 가 남기는 기록(로그)
+.run/

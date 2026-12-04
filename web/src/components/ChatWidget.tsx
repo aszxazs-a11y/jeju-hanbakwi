@@ -6,7 +6,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, RotateCcw, Search, X } from "lucide-react";
+import { ConsentGate } from "@/components/ConsentGate";
 import { useChat } from "@/hooks/useChat";
+import { useConsent } from "@/hooks/useConsent";
 import { useVessels } from "@/hooks/useVessels";
 import { CHAT } from "@/lib/brand";
 import { CHAT_MAX_LEN, plainText, suggestions, toolLabel } from "@/lib/chat";
@@ -56,13 +58,15 @@ type PanelProps = {
 /** 열린 대화창. 열려 있을 때만 그리므로 배 이름 목록(근거 이름표용)도 이때만 불러옵니다. */
 function ChatPanel({ chat, vessel, onClose }: PanelProps) {
   const { lines, sending, error, send, reset } = chat;
+  // 처음 쓰는 사람은 개인정보 동의부터(동의 전에는 질문 칸 · 추천 질문을 그리지 않아 아무것도 보내지 않음)
+  const consent = useConsent();
   const { vessels } = useVessels();
   const [input, setInput] = useState("");
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const nameOf = (s: string) => vessels.find((v) => v.slug === s)?.name;
 
-  useEffect(() => field.current?.focus(), []);
+  useEffect(() => field.current?.focus(), [consent.agreed]);
   // 새 말이 오면 대화 칸만 맨 아래로
   useEffect(() => {
     const el = box.current;
@@ -100,92 +104,104 @@ function ChatPanel({ chat, vessel, onClose }: PanelProps) {
         </div>
       </header>
 
-      <div ref={box} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-sand p-4">
-        {/* 첫인사 + 추천 질문 */}
-        <p className="rounded-card border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink">{CHAT.greeting}</p>
-        {lines.length === 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {suggestions(vessel?.name).map((q) => (
-              <button
-                key={q}
-                type="button"
-                disabled={sending}
-                onClick={() => submit(q)}
-                className="rounded-pill border border-secondary/40 bg-surface px-3 py-1.5 text-xs font-medium text-secondary hover:border-secondary"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {lines.map((line, i) =>
-          line.role === "user" ? (
-            <div key={i} className="flex justify-end">
-              <p className="max-w-[85%] whitespace-pre-wrap rounded-card bg-night px-3.5 py-2 text-sm text-mist">{line.text}</p>
+      {!consent.agreed ? (
+        <ConsentGate
+          onAgree={() => {
+            reset(); // 동의를 거뒀다가 다시 하면 예전 대화는 지우고 새로 시작
+            consent.agree();
+          }}
+          onDecline={onClose}
+        />
+      ) : (
+        <>
+        <div ref={box} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-sand p-4">
+          {/* 첫인사 + 추천 질문 */}
+          <p className="rounded-card border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink">{CHAT.greeting}</p>
+          {lines.length === 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {suggestions(vessel?.name).map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => submit(q)}
+                  className="rounded-pill border border-secondary/40 bg-surface px-3 py-1.5 text-xs font-medium text-secondary hover:border-secondary"
+                >
+                  {q}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div key={i} className="max-w-[92%]">
-              {/* AI 가 무엇을 찾아보고 답했는지(근거) */}
-              {line.tools && line.tools.length > 0 && (
-                <ul className="mb-1 flex flex-wrap gap-1">
-                  {line.tools.map((t, j) => (
-                    <li key={j} className="inline-flex items-center gap-1 rounded-pill bg-secondary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-secondary">
-                      <Search size={10} aria-hidden="true" />
-                      {toolLabel(t, nameOf)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="whitespace-pre-wrap rounded-card border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink">
-                {plainText(line.text)}
-              </p>
-            </div>
-          ),
-        )}
+          )}
 
-        {sending && (
-          <p role="status" className="animate-pulse text-xs text-muted">
-            배 자료를 찾아보고 답을 만드는 중이에요...
+          {lines.map((line, i) =>
+            line.role === "user" ? (
+              <div key={i} className="flex justify-end">
+                <p className="max-w-[85%] whitespace-pre-wrap rounded-card bg-night px-3.5 py-2 text-sm text-mist">{line.text}</p>
+              </div>
+            ) : (
+              <div key={i} className="max-w-[92%]">
+                {/* AI 가 무엇을 찾아보고 답했는지(근거) */}
+                {line.tools && line.tools.length > 0 && (
+                  <ul className="mb-1 flex flex-wrap gap-1">
+                    {line.tools.map((t, j) => (
+                      <li key={j} className="inline-flex items-center gap-1 rounded-pill bg-secondary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-secondary">
+                        <Search size={10} aria-hidden="true" />
+                        {toolLabel(t, nameOf)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="whitespace-pre-wrap rounded-card border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink">
+                  {plainText(line.text)}
+                </p>
+              </div>
+            ),
+          )}
+
+          {sending && (
+            <p role="status" className="animate-pulse text-xs text-muted">
+              배 자료를 찾아보고 답을 만드는 중이에요...
+            </p>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="border-t border-line px-4 py-2 text-xs font-semibold text-primary-dark">
+            {error}
           </p>
         )}
-      </div>
 
-      {error && (
-        <p role="alert" className="border-t border-line px-4 py-2 text-xs font-semibold text-primary-dark">
-          {error}
-        </p>
-      )}
-
-      <form
-        className="flex items-center gap-2 border-t border-line p-2.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit(input);
-        }}
-      >
-        <label htmlFor="chat-q" className="sr-only">
-          질문
-        </label>
-        <input
-          id="chat-q"
-          ref={field}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          maxLength={CHAT_MAX_LEN}
-          placeholder={vessel ? "이 배에 대해 물어보세요" : "예: GA 도면이 뭐야?"}
-          className="min-w-0 flex-1 rounded-pill border border-line bg-sand px-3.5 py-2 text-sm placeholder:text-muted"
-        />
-        <button
-          type="submit"
-          disabled={sending || input.trim().length === 0}
-          aria-label="보내기"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-primary text-ink transition-colors hover:bg-primary-dark disabled:opacity-40"
+        <form
+          className="flex items-center gap-2 border-t border-line p-2.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(input);
+          }}
         >
-          <ArrowUp size={16} aria-hidden="true" />
-        </button>
-      </form>
-      <p className="px-3 pb-2 text-[10px] leading-snug text-muted">{CHAT.caution}</p>
+          <label htmlFor="chat-q" className="sr-only">
+            질문
+          </label>
+          <input
+            id="chat-q"
+            ref={field}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            maxLength={CHAT_MAX_LEN}
+            placeholder={vessel ? "이 배에 대해 물어보세요" : "예: GA 도면이 뭐야?"}
+            className="min-w-0 flex-1 rounded-pill border border-line bg-sand px-3.5 py-2 text-sm placeholder:text-muted"
+          />
+          <button
+            type="submit"
+            disabled={sending || input.trim().length === 0}
+            aria-label="보내기"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-primary text-ink transition-colors hover:bg-primary-dark disabled:opacity-40"
+          >
+            <ArrowUp size={16} aria-hidden="true" />
+          </button>
+        </form>
+        <p className="px-3 pb-2 text-[10px] leading-snug text-muted">{CHAT.caution}</p>
+        </>
+      )}
     </section>
   );
 }

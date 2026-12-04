@@ -1,108 +1,97 @@
-# 제주 한 바퀴
+# 트윈쉽스가 그리는 제주의 배
 
-> **이 브랜치는 2일차 수업이 끝난 상태입니다.** 오늘까지 만든 것: 웹(홈·탐색·상세 — 임시 데이터 `web/src/lib/sample-spots.json` 12건으로 동작), DB 테이블(`supabase/migrations`)과 임시 데이터 `supabase/seed_step2.sql`, 서버의 첫 API(`/health`·`/meta`·`/spots`·`/spots/{id}`) / 다음 날 만드는 것: 외부 데이터 가공·적재(`transform.py`, `tools/sync_spots.py`), 날씨와 지도, 웹과 서버 연결 — [API 명세](docs/api.md)에는 있어도 이 브랜치의 서버에는 아직 없는 주소(`/weather`, `/photos`, `/status`, 검색·필터 인자 등)가 있습니다 / 완성본은 main 브랜치.
+제주 바다에 필요한 **특수선 다섯 척을 3D 로 둘러보고, 누르면 도면 7장을 펼쳐 보는** 학습용 쇼룸입니다.
+트윈쉽스 기업 과제(2026 제주대 콘텐츠AI 부트캠프)를 바탕으로 만든 **개념 모형**이며, 트윈쉽스의 실제 설계 · 공식 서비스가 아닙니다.
 
-취향에 맞는 제주 관광지를 찾아보는 여행 서비스.
-화면이 **서버를 거쳐 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들어 보는 수업용 샘플입니다.
+| 배 | 하는 일 |
+|---|---|
+| 해녀작업지원선 | 해녀를 태우고 작업 바다를 오가는 전기 배 |
+| 해상 부유 쉼터 | 바다 위에서 쉬어 가는 떠 있는 쉼터 |
+| 부유물 수거 무인선 | 바다에 뜬 쓰레기를 거두는 무인선 |
+| 해상풍력 인력이송선 | 풍력 발전기까지 작업자를 실어 나르는 쌍동선 |
+| 전기추진 레저선 | 제주 연안을 조용히 둘러보는 전기 보트 |
 
 ```
-[web  Next.js] ─(3일차에 연결)→ [api  FastAPI] ───→ Supabase (PostgreSQL)
-     └ 지금은 임시 데이터(sample-spots.json)로 동작
+[web  Next.js · three.js] ─┐                     ┌─ Supabase (PostgreSQL — 배 5척 자료)
+                           ├─→ [api  FastAPI] ───┤
+[app  Flutter (안드로이드)] ─┘                     └─ Google Gemini (챗봇 '배 설계 도우미')
+   └ 3D · 도면은 웹 화면(/embed/ship)을 앱 안에 띄움
 ```
+
+## 제출물 — 배포 주소 · QR · 포트폴리오 · 영상
+
+| 번호 | 무엇 | 어디 |
+|---|---|---|
+| 1 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-aszxazs.vercel.app> · 서버 <https://jeju-hanbakwi-api-mocha.vercel.app/docs> |
+| 2 | 배포 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) (아래 그림) |
+| 3 | 포트폴리오 PPT | ⏳ 최종 발표 전에 [portfolio/](portfolio/README.md) 에 넣음 (중간 발표는 배포 주소만 제출) |
+| 4 | 기능 소개 영상 | ⏳ 최종 발표 전에 [portfolio/](portfolio/README.md) 에 넣음 |
+
+<img src="portfolio/qr_web.png" alt="배포 웹으로 가는 QR 코드" width="180">
+
+## 무엇을 할 수 있나
+
+| 기능 | 웹 | 앱 |
+|---|---|---|
+| 3D 쇼룸: 바다 위 배 5척을 돌려 보고 고르기 | ✅ | ✅ (웹 화면을 앱 안에) |
+| 도면 7장: 일반배치도(GA) · 선도 · 갑판별 평면도 · 정수력 곡선 · 탱크 구획 · 안전 배치도 · 계통도 | ✅ | ✅ (웹 화면을 앱 안에) |
+| 배 카드 · 배 상세(하는 일 · 필요한 까닭 · 개념 치수) | ✅ | ✅ |
+| 트윈쉽스 지금: 2025 → 2026 사업 방향 카드와 기사 · 공식 홈페이지 링크 | ✅ | ✅ |
+| 챗봇 '배 설계 도우미': 배 자료 · 도면 용어를 찾아 답함 (처음 쓸 때 개인정보 동의) | ✅ | ✅ |
+| 서버가 꺼져도 임시 데이터로 화면 유지 | ✅ | ✅ |
 
 | 폴더 | 내용 |
 |---|---|
-| `web/` | 웹 화면 (Next.js, Tailwind) |
+| `web/` | 웹 화면 (Next.js, Tailwind, three.js) |
+| `app/` | 앱 화면 (Flutter — 안드로이드) |
 | `api/` | 서버 (FastAPI) · 테스트 |
-| `supabase/` | DB 테이블 정의 (SQL) |
-| `docs/` | 문서 (아래 "문서" 표) |
-| `dev/` | (강사용) Docker 로 띄우는 로컬 DB |
+| `supabase/` | DB 표 정의 · 배 5척 시드 (SQL) |
+| `tools/` | 배 3D 모형을 만드는 블렌더 스크립트 |
+| `scripts/` | 설치 · 켜기 · 끄기 · 앱 실행 명령 |
+| `portfolio/` | 제출물 (QR · PPT · 영상) |
+| `docs/` | 문서 (아래 표) |
+
+## 빠른 시작 — 다시 열었을 때
+
+자세한 설명은 [시작하는 방법](docs/start.md)에 있습니다. PowerShell 에서, 저장소 폴더에서:
+
+```powershell
+git checkout my-jeju
+.\scripts\setup.cmd      # 처음 한 번: 서버 · 웹 · 앱 패키지 설치, api\.env 를 만들어 줌(값은 직접 채움)
+.\scripts\start.cmd      # 켜기: 서버 http://localhost:8000/docs · 웹 http://localhost:3000
+.\scripts\stop.cmd       # 끄기
+.\scripts\app.cmd        # 앱: 에뮬레이터를 켜고 flutter run
+```
+
+준비물: Node.js 22 이상 · Python 3.12 이상 · (앱) Flutter 3.50 이상 · Android Studio · JDK 21.
+`api\.env` 에 Supabase 주소 · 비밀 키와 Gemini 키를 넣어야 서버가 DB · 챗봇을 씁니다(비밀 값은 git 에 올라가지 않음).
 
 ## 문서
 
 | 문서 | 내용 |
 |---|---|
-| [구조와 설계](docs/architecture.md) | 층 나누기, 쓰인 설계 패턴, 자료가 흐르는 길, 테스트 전략 |
-| [API 명세](docs/api.md) | 서버 주소와 응답 모양 (웹·앱이 함께 쓰는 약속) |
-| [화면·디자인 기준](docs/design.md) | 디자인 토큰, 화면 구성 |
+| [시작하는 방법](docs/start.md) | 배포본 보기, 준비물, 설치 · 켜기 · 끄기, 앱(에뮬레이터 · APK), 검사, 다시 올리기, 막힐 때 |
+| [개인정보 처리방침](docs/privacy.md) | 챗봇 수집 · 이용 동의서, 동의 절차(웹 · 앱), 국외 이전(Gemini) |
+| [스토어 배포](docs/store-release.md) | 구글 플레이 · 앱 스토어 조건(비용 · 테스트 · 심사), 서명 키, AAB, 데이터 보안 양식 |
+| [기획](docs/PLAN.md) | 주제를 고른 까닭과 범위 |
+| [배 생김새 조사](docs/vessel-research.md) · [도면 조사](docs/drawing-research.md) | 배 5척 구성 · 현업 도면은 무엇을 그리나 |
+| [구조와 설계](docs/architecture.md) | 층 나누기, 자료가 흐르는 길, 테스트 전략 |
+| [API 명세](docs/api.md) | 서버 주소와 응답 모양 (웹 · 앱이 함께 쓰는 약속) |
+| [화면 · 디자인 기준](docs/design.md) | 디자인 토큰, 화면 구성 |
 | [배포 안내](docs/deploy.md) | Supabase + Vercel 무료 등급에 올리는 순서 |
-| [운영과 수정](docs/operations.md) | 올린 뒤 살펴보기, 데이터 바꾸기, "이걸 바꾸려면 어디를", 사고 대응 |
-| [일차별 브랜치](docs/steps.md) | `step-1` ~ `step-6` 쓰는 방법 |
+| [운영과 수정](docs/operations.md) | 올린 뒤 살펴보기, "이걸 바꾸려면 어디를" |
 | [체크리스트](docs/CHECKLIST.md) | 무엇을 확인했고 무엇이 남았는지 |
-| [코드 분석 기록](docs/code-analysis-2026-11-20.md) | 고친 것, 보류·기각한 것과 이유 |
-| [사진 출처](docs/photo-credits.md) | 샘플 사진의 저작자와 라이선스 |
-
-## 일차별 브랜치
-
-`main` 은 완성본이고, `step-1` ~ `step-6` 은 각 일차 수업이 끝났을 때의 상태입니다. 전날 다 못 끝냈으면 그날 브랜치에서 다시 시작할 수 있습니다. 쓰는 방법은 [docs/steps.md](docs/steps.md).
-
-| 브랜치 | 그날까지 있는 것 |
-|---|---|
-| `step-1` | Next.js 첫 화면 한 장 |
-| `step-2` | 홈·탐색·상세(임시 데이터), DB 테이블, 서버 첫 API |
-| `step-3` | 외부 데이터 가공·적재, 날씨, 웹과 서버 연결 |
-| `step-4` | 구글 로그인, 찜 |
-| `step-5` | AI 일정, 일정 저장, 앱 홈·탐색·상세 |
-| `step-6` | 앱 로그인·찜·AI 플래너 (= `main`) |
 
 ## 지키는 규칙
 
-1. 화면(web)은 DB 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.** (지금은 임시 데이터를 쓰고, 3일차에 서버와 연결합니다)
-2. **비밀 키는 `api/.env` 에만** 둡니다. `.env` 파일은 git 에 올라가지 않습니다.
-
-## 처음 실행하기
-
-준비물: Node.js 22 이상 · Python 3.12 이상 · Supabase 프로젝트
-폴더는 `C:\work\jeju-hanbakwi` 처럼 **영문 경로**에 두세요.
-
-### 1. DB 만들기
-
-Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 002) 붙여 넣고 실행합니다. 이어서 [`supabase/seed_step2.sql`](supabase/seed_step2.sql) 을 실행하면 임시 관광지 12건이 들어갑니다.
-
-### 2. 서버 (api)
-
-```bash
-cd api
-python -m venv .venv
-.venv\Scripts\activate            # macOS·Linux: source .venv/bin/activate
-pip install -r requirements-dev.txt
-copy .env.example .env            # 그다음 .env 를 열어 값을 채웁니다
-uvicorn main:app --reload
-```
-
-`http://localhost:8000/docs` 에서 주소를 직접 눌러 볼 수 있습니다. 테스트는 `pytest`.
-
-### 3. 웹 (web)
-
-```bash
-cd web
-npm install
-npm run dev
-```
-
-`http://localhost:3000`
-
-## VS Code 에서 작업하기
-
-1. VS Code 에서 **이 저장소 폴더 하나**를 엽니다. (`파일 > 폴더 열기`) 오른쪽 아래에 뜨는 "권장 확장 설치"를 누릅니다.
-2. `Ctrl+Shift+P` → `Tasks: Run Task` 에서 고릅니다.
-
-| 작업 | 하는 일 |
-|---|---|
-| 서버 + 웹 함께 실행 | 터미널 두 개에 서버(8000)와 웹(3000)을 띄움 |
-| 검사: 서버 테스트 / 웹 | 고친 뒤 깨진 곳이 없는지 확인 |
-
-3. 로컬에서 확인하는 주소: 웹 `http://localhost:3000` · 서버 `http://localhost:8000/docs`
-
-## 내 주제로 바꾸기 — 두 가지만
-
-| 바꾸는 것 | 고치는 파일 |
-|---|---|
-| ① 데이터 | `api/constants.py`(테마 목록) · `web/src/lib/sample-spots.json`(임시 관광지) · `supabase/seed_step2.sql` |
-| ② 브랜드 | `web/src/lib/brand.ts` · `web/src/app/globals.css`(색) |
-
-더 많은 "이걸 바꾸려면 어디를"은 [운영과 수정](docs/operations.md)에, 올리는 방법은 [배포 안내](docs/deploy.md)에 있습니다.
+1. 화면(web, app)은 DB · AI 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.**
+2. **비밀 키는 `api/.env` 에만** 둡니다(배포 서버는 Vercel 환경 변수). `.env` · `env.json` · `key.properties` 는 git 에 올라가지 않습니다.
+3. 모든 화면에 **"학습용 개념 모형 · 실제 설계 아님"** 을 표시합니다. 배 치수는 모두 가정값입니다.
+4. 챗봇은 **개인정보 동의를 받은 뒤에만** 질문을 보냅니다. 질문은 저장하지 않습니다.
+5. 고친 뒤 서버 `pytest` · 웹 `lint · tsc · test · build` · 앱 `analyze · test` 를 통과하고 화면까지 확인한 뒤 커밋합니다.
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
-Supabase · Vercel
+Supabase · Vercel · Google Gemini · 블렌더(3D 모형 제작)
+
+> 이 저장소는 강사 샘플 [lsy3709/jeju-hanbakwi](https://github.com/lsy3709/jeju-hanbakwi)("제주 한 바퀴")에서 출발했습니다. 샘플의 관광지 화면 · 서버 주소(`/spots` 등)와 앱 샘플 코드(`app/lib/app.dart`)는 수업 기록으로 남아 있습니다.
