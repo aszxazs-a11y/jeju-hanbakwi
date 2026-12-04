@@ -56,6 +56,20 @@ void main() {
     expect(items.where((i) => i.link.kind == NowLinkKind.news), isNotEmpty);
   });
 
+  test('트윈쉽스 지금: 영상은 카드의 두 번째 링크로만, 유튜브 영상 주소 (웹과 같은 2개)', () {
+    final items = [for (final y in TwinshipsNow.years) ...y.items];
+    expect(items.where((i) => i.link.kind == NowLinkKind.video), isEmpty);
+    final videos = [for (final i in items) if (i.video != null) i.video!];
+    expect(videos.map((v) => v.href), [
+      'https://www.youtube.com/watch?v=r0sW7Cnl2Ow',
+      'https://www.youtube.com/watch?v=TE3-qnhdssw',
+    ]);
+    for (final v in videos) {
+      expect(v.kind, NowLinkKind.video);
+      expect(v.label, contains('트윈쉽스 유튜브'));
+    }
+  });
+
   test('vesselShowroomUrl: 웹의 /embed/ship 에 배 이름표를 붙인다', () {
     expect(vesselShowroomUrl('http://10.0.2.2:3000', 'wind_ctv'), 'http://10.0.2.2:3000/embed/ship?slug=wind_ctv');
     final uri = Uri.parse(vesselShowroomUrl('https://example.vercel.app', 'a b&c'));

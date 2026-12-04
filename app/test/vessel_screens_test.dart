@@ -106,6 +106,11 @@ void main() {
     expect(find.text('인력이송선 보기'), findsNothing);
     await tester.scrollUntilVisible(find.text('에너지데일리 · 해녀선 전기선박 인터뷰 (2024-05-03)'), 300);
     expect(find.byIcon(Icons.newspaper), findsOneWidget);
+    // 12-04: 공식 유튜브 영상은 카드 안의 따로 누르는 버튼(▶) 두 개
+    await tester.scrollUntilVisible(find.text('트윈쉽스 유튜브 · 전기추진 쌍동선 BETA 6 (2024년 5월)'), 300);
+    expect(find.widgetWithText(OutlinedButton, '트윈쉽스 유튜브 · 전기추진 쌍동선 BETA 6 (2024년 5월)'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, '트윈쉽스 유튜브 · 3D 스캔 역설계 영상 (2025년 8월)'), findsOneWidget);
+    expect(find.byIcon(Icons.play_circle_outline), findsNWidgets(2));
   });
 
   testWidgets('동그라미 챗봇: 쇼룸에서 열면 배 5척 기준, 추천 질문을 보내면 근거 이름표와 답', (tester) async {

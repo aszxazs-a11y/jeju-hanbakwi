@@ -2,7 +2,7 @@
 
 // 홈: 3D 바다 쇼룸(배 고르기 · 돌려 보기 · 설명) → 소개 → 해녀 숫자(공공데이터) → 트윈쉽스는 지금(사업 동향 → 관련 기사 · 공식 자료 링크)
 // 톤: 어두운 남청 섹션과 밝은 회청 섹션을 번갈아, 큰 제목 + 고정폭 작은 라벨 + 번호 탭(트윈쉽스 홈페이지 톤 참고)
-import { ArrowUpRight, FileText, Newspaper } from "lucide-react";
+import { ArrowUpRight, CirclePlay, FileText, Newspaper } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BlueprintDialog } from "@/components/BlueprintDialog";
 import { DataSourceNote } from "@/components/DataSourceNote";
@@ -165,7 +165,7 @@ export default function HomePage() {
           <span className="text-secondary">트윈쉽스가 가는 길.</span>
         </h2>
         <p className="mt-5 max-w-2xl leading-relaxed text-muted">
-          목표는 {TWINSHIPS_NOW.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가 새 창으로 열려요.
+          목표는 {TWINSHIPS_NOW.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가, ▶ 버튼을 누르면 트윈쉽스 공식 유튜브 영상이 새 창으로 열려요.
         </p>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
           {TWINSHIPS_NOW.years.map((y) => (
@@ -196,24 +196,28 @@ export default function HomePage() {
   );
 }
 
-/** 사업 동향 카드. 카드 전체가 링크(누를 곳을 크게) — 기사 · 공식 자료를 새 창으로 */
+/**
+ * 사업 동향 카드. 카드 전체가 링크(누를 곳을 크게) — 기사 · 공식 자료를 새 창으로.
+ * 공식 영상이 있는 카드는 그 아래에 영상 링크를 하나 더 둡니다. 링크 안에 링크를 넣을 수 없어서,
+ * 카드 링크는 ::after 로 카드 전체를 덮고, 영상 링크는 그 위(z-10)에 올려 따로 누르게 합니다.
+ */
 function NowCard({ item }: { item: NowItem }) {
-  const { link } = item;
+  const { link, video } = item;
   const news = link.kind === "news";
   const Icon = news ? Newspaper : FileText;
   return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noreferrer"
-      className="group block w-full rounded-card border border-line bg-surface p-5 text-left transition-colors hover:border-secondary hover:bg-white md:p-6"
-    >
+    <div className="group relative w-full rounded-card border border-line bg-surface p-5 text-left transition-colors hover:border-secondary hover:bg-white md:p-6">
       <span className="inline-flex rounded-pill bg-secondary/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-secondary">
         {item.tag}
       </span>
       <h3 className="mt-3 text-xl font-bold tracking-[-0.03em] text-ink">{item.title}</h3>
       <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{item.body}</p>
-      <span className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm font-semibold text-secondary">
+      <a
+        href={link.href}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm font-semibold text-secondary after:absolute after:inset-0 after:rounded-card after:content-['']"
+      >
         <span className="flex items-center gap-2">
           <Icon size={16} aria-hidden="true" />
           <span>
@@ -225,7 +229,22 @@ function NowCard({ item }: { item: NowItem }) {
           <ArrowUpRight size={16} aria-hidden="true" />
           <span className="sr-only">(새 창)</span>
         </span>
-      </span>
-    </a>
+      </a>
+      {video && (
+        <a
+          href={video.href}
+          target="_blank"
+          rel="noreferrer"
+          className="relative z-10 mt-2 inline-flex items-center gap-2 rounded-pill border border-secondary/30 bg-surface px-3 py-1.5 text-xs font-semibold text-secondary transition-colors hover:border-secondary hover:bg-secondary hover:text-surface"
+        >
+          <CirclePlay size={15} aria-hidden="true" />
+          <span>
+            <span className="sr-only">공식 영상: </span>
+            {video.label}
+            <span className="sr-only"> (새 창)</span>
+          </span>
+        </a>
+      )}
+    </div>
   );
 }

@@ -5,7 +5,8 @@
 /// 카드를 누르면 바깥 브라우저로 여는 관련 자료. (12-03: 배로 잇던 것을 자료 링크로 바꿈)
 /// - news: 트윈쉽스가 직접 나오는 기사만(협력사만 나오는 기사는 오해를 부를 수 있어 넣지 않음)
 /// - official: 기사가 없으면 공식 홈페이지에서 그 내용이 적힌 부분(#제목 id)으로 바로 갑니다.
-enum NowLinkKind { news, official }
+/// - video: 트윈쉽스 공식 유튜브(@DTwinships)에 회사가 직접 올린 영상. 카드의 두 번째 링크로만 씁니다.
+enum NowLinkKind { news, official, video }
 
 class NowLink {
   const NowLink(this.href, this.kind, this.label);
@@ -14,12 +15,14 @@ class NowLink {
   final String label;
 }
 
+/// link = 카드를 누르면 여는 자료, video = 카드 안에서 따로 누르는 공식 영상(있을 때만)
 class NowItem {
-  const NowItem({required this.tag, required this.title, required this.body, required this.link});
+  const NowItem({required this.tag, required this.title, required this.body, required this.link, this.video});
   final String tag;
   final String title;
   final String body;
   final NowLink link;
+  final NowLink? video;
 }
 
 class NowYear {
@@ -31,6 +34,12 @@ class NowYear {
 
 /// 공식 홈페이지 '2025 → 2026 전략' 부분: 계약 · AI · 특구 원문이 여기에 있음
 const _strategy = NowLink('https://www.twinships.co.kr/#strategy-title', NowLinkKind.official, '공식 홈페이지 · 2025 → 2026 전략');
+
+// 트윈쉽스 공식 유튜브 영상 (2026-12-04 영상 페이지에서 제목 · 채널 확인, docs/research/youtube-findings.md)
+// 중소조선연구원 장비 x 트윈쉽스 핸드헬드 3D 스캐너 역설계 소개. 홈페이지의 '사진 → 3D AI' 와는 다른 기술이라 이름표에 '3D 스캔 역설계'라고 적음
+const _videoScan = NowLink('https://www.youtube.com/watch?v=r0sW7Cnl2Ow', NowLinkKind.video, '트윈쉽스 유튜브 · 3D 스캔 역설계 영상 (2025년 8월)');
+// 완전 전기추진 쌍동선 요트 BETA 6 홍보 영상. 특구 사업 영상은 아니고 전기추진 선박 설계 결과물
+const _videoBeta6 = NowLink('https://www.youtube.com/watch?v=TE3-qnhdssw', NowLinkKind.video, '트윈쉽스 유튜브 · 전기추진 쌍동선 BETA 6 (2024년 5월)');
 
 class TwinshipsNow {
   static const source = 'https://www.twinships.co.kr/';
@@ -59,6 +68,7 @@ class TwinshipsNow {
           title: '사진을 3D 로, Scan-to-3D',
           body: '사진을 3D 모델로 자동으로 바꾸는 AI 를 연구하고 있어요(목표 대비 절반 달성).',
           link: _strategy,
+          video: _videoScan,
         ),
       ],
     ),
@@ -88,6 +98,7 @@ class TwinshipsNow {
           title: '제주 전기선박 특구',
           body: '해양레저선박 부문 특구사업자로 전기추진 선박의 실증과 보급을 이끌어요.',
           link: _strategy,
+          video: _videoBeta6,
         ),
       ],
     ),

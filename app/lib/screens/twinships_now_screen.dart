@@ -37,7 +37,7 @@ class TwinshipsNowScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  '목표는 ${TwinshipsNow.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가 브라우저로 열려요.',
+                  '목표는 ${TwinshipsNow.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가, ▶ 버튼을 누르면 트윈쉽스 공식 유튜브 영상이 브라우저로 열려요.',
                   style: TextStyle(color: AppColors.muted, height: 1.5),
                 ),
                 for (final y in TwinshipsNow.years) ...[
@@ -116,6 +116,22 @@ class _NowCard extends StatelessWidget {
                   const Icon(Icons.open_in_new, size: 16, color: AppColors.secondary),
                 ],
               ),
+              // 공식 영상은 카드와 따로 누르는 버튼(카드를 누르면 위 자료, 이 버튼을 누르면 영상)
+              if (item.video case final video?) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => launchUrl(Uri.parse(video.href), mode: LaunchMode.externalApplication),
+                  icon: const Icon(Icons.play_circle_outline, size: 18),
+                  label: Text(video.label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.secondary,
+                    side: const BorderSide(color: AppColors.secondarySoft),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

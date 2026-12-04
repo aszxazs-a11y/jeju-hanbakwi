@@ -19,6 +19,16 @@ describe("트윈쉽스는 지금", () => {
       if (link.kind === "official") expect(link.href).toMatch(/^https:\/\/www\.twinships\.co\.kr\/#[a-z]+-title$/);
     }
   });
+  it("영상은 카드의 두 번째 링크로만, 유튜브 영상 주소로 간다", () => {
+    expect(items.some((i) => i.link.kind === "video")).toBe(false); // 카드 자체 링크는 기사 · 공식 자료
+    const videos = items.flatMap((i) => (i.video ? [i.video] : []));
+    expect(videos.length).toBeGreaterThan(0);
+    for (const v of videos) {
+      expect(v.kind).toBe("video");
+      expect(v.href).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+      expect(v.label).toContain("트윈쉽스 유튜브");
+    }
+  });
   it("기사가 최소 한 건은 있다", () => {
     expect(items.some((i) => i.link.kind === "news")).toBe(true);
   });
