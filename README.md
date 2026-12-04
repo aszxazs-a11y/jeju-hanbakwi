@@ -24,7 +24,7 @@
 |---|---|---|
 | 1 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-aszxazs.vercel.app> · 서버 <https://jeju-hanbakwi-api-mocha.vercel.app/docs> |
 | 2 | 배포 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) (아래 그림) |
-| 3 | 포트폴리오 PPT | ⏳ 최종 발표 전에 [portfolio/](portfolio/README.md) 에 넣음 (중간 발표는 배포 주소만 제출) |
+| 3 | 포트폴리오 PPT (중간 발표, 14장) | [portfolio/jeju_vessel_portfolio.pptx](portfolio/jeju_vessel_portfolio.pptx) · 바로 보기 [PDF](portfolio/jeju_vessel_portfolio.pdf) |
 | 4 | 기능 소개 영상 | ⏳ 최종 발표 전에 [portfolio/](portfolio/README.md) 에 넣음 |
 
 <img src="portfolio/qr_web.png" alt="배포 웹으로 가는 QR 코드" width="180">
