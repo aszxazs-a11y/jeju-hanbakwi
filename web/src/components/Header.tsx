@@ -1,17 +1,18 @@
 "use client";
 
-// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 2개. 메뉴는 홈 안의 섹션(#showroom, #now)으로 이동합니다. 챗봇은 ChatWidget(오른쪽 아래).
+// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 3개. 메뉴는 홈 안의 섹션(#showroom, #now)과 요트 꾸미기(/yacht)로 이동합니다. 챗봇은 ChatWidget(오른쪽 아래).
 // 어두운 남청 바탕 + 서비스 이름 옆 작은 고정폭 부제, 메뉴는 토글 알약(선택된 칸만 청록)
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Newspaper, Ship, type LucideIcon } from "lucide-react";
+import { Newspaper, Sailboat, Ship, type LucideIcon } from "lucide-react";
 import { BRAND, NAV_ITEMS } from "@/lib/brand";
 import { isNavActive } from "@/lib/nav";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
   ship: Ship,
   news: Newspaper,
+  yacht: Sailboat,
 };
 
 // 주소 끝의 #섹션 이름을 읽습니다(#now 로 가면 그 메뉴가 선택됨). 서버에서 그릴 때는 비어 있음.
@@ -57,7 +58,7 @@ export function Header() {
       {/* 좁은 화면에서만 보이는 하단 탭 */}
       <nav
         aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-white/10 bg-night md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-night md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon];

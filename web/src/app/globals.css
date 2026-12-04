@@ -45,6 +45,35 @@
   /* 안전 · 위험 표시(실제 안전 배치도 관례: 구명 = 초록, 소방 · 위험 구역 = 빨강) — 안전 배치도 · 탱크 배치도 */
   --color-blueprint-life: #4ade80;
   --color-blueprint-fire: #ff6b6b;
+
+  /* 프라이빗 요트 꾸미기(/yacht): 3D 모형 재질 색 + 고르는 칸의 색 동그라미. YachtStudio 가 var 로 읽음 */
+  --color-yacht-pearl: #eef0ec; /* 선체: 펄 화이트(모형 기본색) */
+  --color-yacht-navy: #14233a;
+  --color-yacht-champagne: #d9cbb0;
+  --color-yacht-graphite: #3a3f45;
+  --color-yacht-gold: #b89a62; /* 포인트 띠: 샴페인 골드(모형 기본색) */
+  --color-yacht-steel: #c4c9cd;
+  --color-yacht-black: #15181b;
+  --color-yacht-linen: #e9e2d3; /* 쿠션: 리넨(모형 기본색) */
+  --color-yacht-sand: #cdb48e;
+  --color-yacht-charcoal: #3b3e42;
+  --color-yacht-deck-white: #e4e6e2; /* 합성 갑판(나무 무늬 대신) */
+  --color-yacht-dusk-sky: #e7a77c; /* 노을 장면: 하늘 · 수평선 */
+  --color-yacht-dusk-sun: #ffb27a; /* 노을 장면: 낮게 비추는 햇빛 */
+  --color-yacht-dusk-sea: #2a3550; /* 노을 장면: 바다 물빛 */
+  /* 실내 배치 보기의 구역 색(lib/yachtLayout.ts). 투시한 배 위에서 구역끼리 잘 구분되게 */
+  --color-yacht-zone-owner: #d4a64a;
+  --color-yacht-zone-guest: #22d3c5;
+  --color-yacht-zone-galley: #f08a3c;
+  --color-yacht-zone-crew: #a78bfa;
+  --color-yacht-zone-tech: #3b82f6;
+  --color-yacht-zone-generator: #ef4444;
+  --color-yacht-zone-salon: #e8ecef;
+  --color-yacht-zone-head: #93c5fd; /* 욕실 */
+  --color-yacht-zone-stairs: #cbd5e1; /* 계단 */
+  --color-yacht-zone-office: #f5d78e; /* 오너 서재 · 드레스룸 */
+  --color-yacht-zone-store: #64748b; /* 창고 */
+  --color-yacht-zone-helm: #14b8ab; /* 실내 조타석 */
 }
 
 /* 메뉴 · 카드로 섹션(#showroom, #now)에 갈 때 부드럽게 스크롤. 움직임 줄이기를 켠 사람은 바로 이동 */

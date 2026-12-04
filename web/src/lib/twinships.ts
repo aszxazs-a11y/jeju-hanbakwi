@@ -14,14 +14,14 @@ export type NowLink = { href: string; kind: "news" | "official" | "video"; label
 export type NowItem = { tag: string; title: string; body: string; link: NowLink; video?: NowLink };
 
 /** 트윈쉽스 공식 유튜브 영상 (2026-12-04 영상 페이지에서 제목 · 채널 확인, docs/research/youtube-findings.md) */
-const VIDEO = {
+export const VIDEO = {
   // 중소조선연구원 장비 x 트윈쉽스 핸드헬드 3D 스캐너 역설계 소개. 홈페이지의 '사진 → 3D AI' 와는 다른 기술이라 이름표에 '3D 스캔 역설계'라고 적음
   scan: { href: "https://www.youtube.com/watch?v=r0sW7Cnl2Ow", kind: "video", label: "트윈쉽스 유튜브 · 3D 스캔 역설계 영상 (2025년 8월)" },
   // 완전 전기추진 쌍동선 요트 BETA 6 홍보 영상. 특구 사업 영상은 아니고 전기추진 선박 설계 결과물
   beta6: { href: "https://www.youtube.com/watch?v=TE3-qnhdssw", kind: "video", label: "트윈쉽스 유튜브 · 전기추진 쌍동선 BETA 6 (2024년 5월)" },
 } satisfies Record<string, NowLink>;
 
-const SITE = "https://www.twinships.co.kr/";
+export const SITE = "https://www.twinships.co.kr/";
 /** 공식 홈페이지 '2025 → 2026 전략' 부분: 계약 · AI · 특구 원문이 여기에 있음 */
 const STRATEGY: NowLink = { href: `${SITE}#strategy-title`, kind: "official", label: "공식 홈페이지 · 2025 → 2026 전략" };
 

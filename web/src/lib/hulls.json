@@ -4,5 +4,6 @@
   "floating_shelter": { "length": 6, "beam": 6, "freeboard": 0.55, "draft": 0.5, "sheer": 0, "deadrise": 0.05, "plan": "round" },
   "debris_drone": { "length": 10, "beam": 1.3, "freeboard": 1.1, "draft": 0.5, "sheer": 0.12, "deadrise": 0.7, "entry": 0.5, "transom": 0.8, "spacing": 1.85 },
   "wind_ctv": { "length": 20, "beam": 2.3, "freeboard": 1.6, "draft": 0.8, "sheer": 0.3, "deadrise": 0.6, "entry": 0.5, "transom": 0.85, "spacing": 2.35 },
-  "electric_yacht": { "length": 14, "beam": 4.5, "freeboard": 1.35, "draft": 0.7, "sheer": 0.14, "deadrise": 0.42, "entry": 0.48, "transom": 0.9, "flare": 0.07 }
+  "electric_yacht": { "length": 14, "beam": 4.5, "freeboard": 1.35, "draft": 0.7, "sheer": 0.14, "deadrise": 0.42, "entry": 0.48, "transom": 0.9, "flare": 0.07 },
+  "solar_catamaran": { "_설명": "프라이빗 요트 꾸미기 전용 샘플(솔라 전기 파워 쌍동선). 쇼룸 5척에는 들어가지 않음. 12-04 현업 점검: 18m 급 전체 폭 약 9m(Silent 60 공개 치수와 비슷) · 선체 안 서서 다닐 높이가 나오게 선체 폭 · 벌어짐 · 건현을 키움(가정)", "length": 18, "beam": 2.4, "freeboard": 1.65, "draft": 0.9, "sheer": 0.08, "deadrise": 0.5, "entry": 0.5, "transom": 0.9, "flare": 0.12, "spacing": 3.2 }
 }
