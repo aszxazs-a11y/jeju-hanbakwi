@@ -18,6 +18,7 @@
   --color-night: #07171d; /* 어두운 섹션 · 헤더 바탕 */
   --color-night-soft: #0d2a33; /* 어두운 섹션 안의 카드 */
   --color-mist: #efffff; /* 어두운 바탕 위 글자 */
+  --color-danger: #b4232f; /* 입력 오류 · 실패 안내 글자 (관리자 화면). 배경은 bg-danger/10 */
 
   /* 3D 쇼룸 바다 물빛 (components/Showroom.tsx 가 읽어 씁니다) */
   --color-sea: #1d4250;

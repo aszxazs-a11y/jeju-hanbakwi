@@ -43,11 +43,11 @@ git checkout my-jeju
 
 | 파일 | 넣을 값 | 어디서 |
 |---|---|---|
-| `api\.env` | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(비밀 키), `GEMINI_API_KEY` | Supabase 대시보드 > Project Settings > API Keys · Google AI Studio > Get API key |
+| `api\.env` | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(비밀 키), `GEMINI_API_KEY`, `ADMIN_TOKEN`(관리자 암호, 12자 이상) | Supabase 대시보드 > Project Settings > API Keys · Google AI Studio > Get API key · 암호는 `python -c "import secrets; print(secrets.token_urlsafe(18))"` 로 만듦 |
 | `app\env.json` | `API_URL`, `WEB_URL` (비밀 아님) | 아래 6번 |
 
 웹(`web`)은 로컬에서 따로 넣을 값이 없습니다(비워 두면 `http://localhost:8000` 서버를 부름).
-`GEMINI_API_KEY` 가 없어도 켜지지만, 챗봇만 "지금은 챗봇을 쓸 수 없어요"가 됩니다.
+`GEMINI_API_KEY` 가 없어도 켜지지만, 챗봇 · 관리자 AI 만 쓸 수 없게 됩니다. `ADMIN_TOKEN` 이 없으면 관리자 화면(`/admin`)만 꺼집니다.
 
 ## 4. 설치 (한 번만)
 
@@ -69,6 +69,7 @@ git checkout my-jeju
 |---|---|
 | <http://localhost:3000> | 웹 |
 | <http://localhost:8000/docs> | 서버 주소 목록(직접 눌러 보기) |
+| <http://localhost:3000/admin> | 관리자 화면 — `api\.env` 의 `ADMIN_TOKEN` 으로 들어감 ([관리자 사용법](admin-guide.md)) |
 
 ```powershell
 .\scripts\stop.cmd
@@ -128,7 +129,8 @@ git push origin my-jeju
 ```
 
 - 웹(Root Directory `web`)과 서버(Root Directory `api`)는 Vercel 이 **자동으로** 다시 배포합니다(1분 안팎).
-- DB(Supabase) 표를 바꿨다면 Supabase > SQL Editor 에서 `supabase/migrations/` 의 새 파일과 `supabase/seed_vessels_scenes.sql` 을 실행합니다.
+- DB(Supabase) 표를 바꿨다면 **푸시하기 전에** Supabase > SQL Editor 에서 `supabase/migrations/` 의 새 파일(예: `004_admin.sql`)을 실행합니다. 서버 코드가 새 칸을 먼저 찾으면 배 목록 · 소식 카드가 오류가 납니다.
+- 로컬 도커 DB 에 새 마이그레이션을 넣을 때: `Get-Content supabase\migrations_admin.sql -Raw | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres` (여러 번 실행해도 안전)
 - 앱은 자동 배포가 없습니다. 웹 화면(3D · 도면)만 바꿨으면 앱을 다시 깔 필요가 없고, Flutter 화면을 바꿨으면 6번처럼 다시 빌드해 설치합니다. 스토어에 올리는 방법은 [스토어 배포](store-release.md).
 
 ## 9. 막힐 때

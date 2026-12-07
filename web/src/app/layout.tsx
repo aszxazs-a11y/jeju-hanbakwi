@@ -34,6 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/privacy" className="font-semibold text-ink underline underline-offset-2">
               개인정보 처리방침
             </Link>
+            {/* 넘겨받은 사람이 배 정보 · 소식 카드를 고치는 곳. 링크를 숨겨도 서버가 암호로 막으므로 그냥 둡니다 */}
+            <span aria-hidden="true"> · </span>
+            <Link href="/admin" className="underline underline-offset-2">
+              관리자
+            </Link>
           </p>
         </footer>
         {/* 오른쪽 아래 동그라미 챗봇(배 설계 도우미) — 모든 화면에 */}

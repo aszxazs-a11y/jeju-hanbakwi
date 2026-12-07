@@ -9,11 +9,13 @@
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from config import settings
-from routers import chat, scenes, spots, system
+from routers import admin, chat, now, scenes, spots, system
+from services.errors import ServiceError
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -32,3 +34,11 @@ app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
 app.include_router(scenes.router)   # /vessels, /scenes  (내 주제: 제주 특수선 장면)
 app.include_router(chat.router)     # /chat  (배 설계 상담 챗봇 · Gemini)
+app.include_router(now.router)      # /now   (홈 '트윈쉽스는 지금' 소식 카드)
+app.include_router(admin.router)    # /admin/... (관리자 모드 · 암호 필요)
+
+
+@app.exception_handler(ServiceError)
+def service_error(_: Request, error: ServiceError):
+    """서비스가 '이래서 안 돼요' 라고 하면 그 상태 코드와 까닭을 { detail } 로 돌려줍니다."""
+    return JSONResponse(status_code=error.status, content={"detail": error.detail})

@@ -14,10 +14,11 @@ class LlmError(Exception):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str, timeout: float = 25.0):
+    def __init__(self, api_key: str, model: str, timeout: float = 25.0, max_tokens: int = 1024):
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+        self.max_tokens = max_tokens   # 답 길이 상한 (챗봇은 짧게, 관리자 AI 는 제안이 여러 개라 길게)
 
     def generate(self, contents: list[dict], system: str, tools: list[dict]) -> dict:
         """대화(contents)를 보내고 Gemini 가 만든 한 차례의 답(content: role + parts)을 돌려줍니다.
@@ -29,7 +30,7 @@ class GeminiClient:
             "contents": contents,
             "tools": [{"functionDeclarations": tools}],
             # 사실을 지어내지 않도록 낮은 온도, 답은 짧게
-            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1024},
+            "generationConfig": {"temperature": 0.3, "maxOutputTokens": self.max_tokens},
         }
         try:
             # 키는 주소(쿼리)가 아니라 머리글에 넣습니다(서버 기록에 주소가 남아도 키는 안 남게).

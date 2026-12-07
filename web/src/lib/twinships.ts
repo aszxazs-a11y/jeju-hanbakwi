@@ -1,6 +1,7 @@
 // 트윈쉽스 사업 방향(2025 → 2026)을 홈 "트윈쉽스는 지금" 섹션에 보여 주는 데이터.
 // 출처: 트윈쉽스 홈페이지의 회사 소개 · 전략 섹션을 직접 읽고 우리 말로 짧게 정리했습니다(원문을 그대로 옮기지 않음).
-// 회사 사정은 바뀔 수 있으므로 화면에 "확인한 날짜"를 함께 보여 줍니다. 바뀌면 이 파일만 고치세요.
+// 12-07 부터 카드는 서버(GET /now, DB now_items)에서 받고, 관리자가 /admin 에서 고칩니다.
+// 이 파일의 카드 6장은 "처음 카드"이자 서버에 닿지 못할 때 보여 줄 임시 데이터입니다(supabase/migrations/004_admin.sql 과 같은 내용).
 
 /**
  * 카드를 누르면 새 창으로 여는 관련 자료.
@@ -11,7 +12,13 @@
 export type NowLink = { href: string; kind: "news" | "official" | "video"; label: string };
 
 /** link = 카드를 누르면 여는 자료, video = 그 아래 따로 누르는 공식 영상(있을 때만) */
-export type NowItem = { tag: string; title: string; body: string; link: NowLink; video?: NowLink };
+export type NowItem = { tag: string; title: string; body: string; link: NowLink; video?: NowLink | null };
+
+/** 서버(GET /now)가 주는 카드: 번호(id)와 연도(year)가 붙습니다. docs/api.md 의 NowItem */
+export type NowEntry = NowItem & { id: number; year: string; video: NowLink | null };
+
+/** 해마다 붙이는 짧은 설명. 새 해의 카드가 생기면 여기에 한 줄 더합니다(없으면 연도만 보임). */
+export const YEAR_LABELS: Record<string, string> = { "2025": "기반을 쌓은 해", "2026": "실행으로 옮기는 해" };
 
 /** 트윈쉽스 공식 유튜브 영상 (2026-12-04 영상 페이지에서 제목 · 채널 확인, docs/research/youtube-findings.md) */
 export const VIDEO = {
@@ -87,3 +94,20 @@ export const TWINSHIPS_NOW = {
     },
   ] satisfies { year: string; label: string; items: NowItem[] }[],
 };
+
+/** 서버에 닿지 못할 때 쓰는 처음 카드 6장. 번호는 DB 와 같은 1~6. */
+export const FALLBACK_NOW: NowEntry[] = TWINSHIPS_NOW.years
+  .flatMap((y) => y.items.map((item) => ({ ...item, year: y.year, video: item.video ?? null })))
+  .map((item, i) => ({ ...item, id: i + 1 }));
+
+export type NowYear = { year: string; label: string; items: NowEntry[] };
+
+/** 카드를 연도별로 묶습니다. 연도는 오래된 해부터, 한 해 안에서는 받은 순서(번호 순) 그대로. */
+export function groupByYear(items: NowEntry[]): NowYear[] {
+  const years = [...new Set(items.map((item) => item.year))].sort();
+  return years.map((year) => ({
+    year,
+    label: YEAR_LABELS[year] ?? "",
+    items: items.filter((item) => item.year === year),
+  }));
+}

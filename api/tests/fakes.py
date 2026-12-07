@@ -46,6 +46,7 @@ def make_vessel(vessel_id: int, slug: str, name: str) -> dict:
         "assumed_length_m": 10, "assumed_beam_m": 4,
         "image_url": f"/images/vessels/{slug}.svg", "image_credit": "직접 그린 개념 그림",
         "source_url": "https://www.twinships.co.kr/", "model_url": None,
+        "hidden": False, "updated_at": None,
     }
 
 
@@ -78,32 +79,121 @@ SCENES = [
 ]
 
 
+def make_now(item_id: int, year: str, tag: str, title: str, video: bool = False) -> dict:
+    """DB now_items 한 줄 모양(납작한 칸)."""
+    return {
+        "id": item_id, "year": year, "tag": tag, "title": title, "body": f"{title} 설명이에요.",
+        "link_href": f"https://www.twinships.co.kr/#n{item_id}", "link_kind": "official", "link_label": "공식 홈페이지",
+        "video_href": "https://www.youtube.com/watch?v=abc" if video else None,
+        "video_label": "트윈쉽스 유튜브" if video else None,
+        "hidden": False, "created_at": None, "updated_at": None,
+    }
+
+
+NOW = [
+    make_now(1, "2025", "PORTFOLIO", "특수목적 선박으로 확장"),
+    make_now(2, "2025", "CONTRACT", "선박 안전 기술 계약"),
+    make_now(3, "2025", "AI R&D", "사진을 3D 로", video=True),
+    make_now(4, "2026", "SPECIAL VESSEL", "특수선 수주"),
+    make_now(5, "2026", "AI & SAFETY", "AI 도면 · 안전 점검"),
+    make_now(6, "2026", "JEJU", "제주 전기선박 특구", video=True),
+]
+
+
+def _matches(row: dict, q: str, columns: tuple[str, ...]) -> bool:
+    return not q or any(q.lower() in str(row.get(c, "")).lower() for c in columns)
+
+
+def _page(rows: list[dict], after, limit):
+    rows = sorted(rows, key=lambda r: r["id"])
+    if after is not None:
+        rows = [r for r in rows if r["id"] > after]
+    return [dict(r) for r in rows[:limit]]
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.vessels = [dict(v) for v in VESSELS]
         self.scenes = [dict(s) for s in SCENES]
+        self.now = [dict(n) for n in NOW]
+        self.calls: list[str] = []   # 어떤 함수가 불렸는지 (테스트에서 확인)
 
-    def list_vessels(self):
-        return self.vessels
+    # ---------- 특수선 ----------
+    def list_vessels(self, include_hidden=False):
+        return [dict(v) for v in self.vessels if include_hidden or not v["hidden"]]
 
-    def get_vessel(self, vessel_id):
-        return next((v for v in self.vessels if v["id"] == vessel_id), None)
+    def get_vessel(self, vessel_id, include_hidden=False):
+        found = next((v for v in self.vessels if v["id"] == vessel_id), None)
+        return dict(found) if found and (include_hidden or not found["hidden"]) else None
 
-    def list_scenes(self, page=1, size=20, vessel_slug=None):
-        rows = self.scenes
-        if vessel_slug:
-            vessel = next((v for v in self.vessels if v["slug"] == vessel_slug), None)
-            rows = [s for s in rows if vessel and s["vessel_id"] == vessel["id"]]
-        start = (page - 1) * size
-        return rows[start : start + size], len(rows)
+    def _vessels(self, q, hidden):
+        return [v for v in self.vessels if _matches(v, q, ("name", "role", "why"))
+                and (hidden is None or v["hidden"] == hidden)]
+
+    def page_vessels(self, q="", hidden=None, after=None, limit=21):
+        self.calls.append("page_vessels")
+        return _page(self._vessels(q, hidden), after, limit)
+
+    def count_vessels(self, q="", hidden=None):
+        self.calls.append("count_vessels")
+        return len(self._vessels(q, hidden))
+
+    def update_vessel(self, vessel_id, changes):
+        for v in self.vessels:
+            if v["id"] == vessel_id:
+                v.update(changes, updated_at="2026-12-07T00:00:00+00:00")
+                return dict(v)
+        return None
+
+    # ---------- 장면 ----------
+    def _scenes(self, vessel_slug):
+        if not vessel_slug:
+            return self.scenes
+        vessel = next((v for v in self.vessels if v["slug"] == vessel_slug), None)
+        return [s for s in self.scenes if vessel and s["vessel_id"] == vessel["id"]]
+
+    def page_scenes(self, vessel_slug=None, after=None, limit=21):
+        return _page(self._scenes(vessel_slug), after, limit)
+
+    def count_scenes(self, vessel_slug=None):
+        return len(self._scenes(vessel_slug))
 
     def get_scene(self, scene_id):
         scene = next((s for s in self.scenes if s["id"] == scene_id), None)
         if scene is None:
             return None
-        return {**scene, "vessel": self.get_vessel(scene["vessel_id"])}
+        return {**scene, "vessel": self.get_vessel(scene["vessel_id"], include_hidden=True)}
 
+    # ---------- 소식 카드 ----------
+    def _now(self, q, hidden, year):
+        return [n for n in self.now if _matches(n, q, ("tag", "title", "body"))
+                and (hidden is None or n["hidden"] == hidden) and (not year or n["year"] == year)]
+
+    def page_now(self, q="", hidden=None, year=None, after=None, limit=21):
+        return _page(self._now(q, hidden, year), after, limit)
+
+    def count_now(self, q="", hidden=None, year=None):
+        return len(self._now(q, hidden, year))
+
+    def get_now(self, item_id):
+        found = next((n for n in self.now if n["id"] == item_id), None)
+        return dict(found) if found else None
+
+    def insert_now(self, row):
+        new = {"id": max((n["id"] for n in self.now), default=0) + 1, "video_href": None, "video_label": None,
+               "hidden": False, "created_at": None, "updated_at": None, **row}
+        self.now.append(new)
+        return dict(new)
+
+    def update_now(self, item_id, changes):
+        for n in self.now:
+            if n["id"] == item_id:
+                n.update(changes, updated_at="2026-12-07T00:00:00+00:00")
+                return dict(n)
+        return None
+
+    # ---------- 관광지 (수업 샘플) ----------
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
         return self.spots[start : start + size], len(self.spots)

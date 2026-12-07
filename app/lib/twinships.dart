@@ -1,5 +1,6 @@
 // 트윈쉽스 사업 방향(2025 → 2026)을 "트윈쉽스 지금" 탭에 보여 주는 데이터.
-// 웹 web/src/lib/twinships.ts 와 같은 내용입니다. 바뀌면 두 파일을 함께 고치세요.
+// 12-07 부터 카드는 서버(GET /now, DB now_items)에서 받고, 관리자가 웹 /admin 에서 고칩니다.
+// 이 파일의 카드 6장은 "처음 카드"이자 서버에 닿지 못할 때 보여 줄 임시 데이터입니다(웹 twinships.ts · DB 004_admin.sql 과 같은 내용).
 // 출처: 트윈쉽스 홈페이지의 회사 소개 · 전략 섹션을 직접 읽고 우리 말로 짧게 정리했습니다(원문을 그대로 옮기지 않음).
 
 /// 카드를 누르면 바깥 브라우저로 여는 관련 자료. (12-03: 배로 잇던 것을 자료 링크로 바꿈)
@@ -13,16 +14,59 @@ class NowLink {
   final String href;
   final NowLinkKind kind;
   final String label;
+
+  factory NowLink.fromJson(Map<String, dynamic> j) => NowLink(
+    j['href'] as String,
+    // 모르는 종류가 오면 공식 자료로(앱이 죽지 않게)
+    NowLinkKind.values.firstWhere((k) => k.name == j['kind'], orElse: () => NowLinkKind.official),
+    (j['label'] ?? '') as String,
+  );
 }
 
 /// link = 카드를 누르면 여는 자료, video = 카드 안에서 따로 누르는 공식 영상(있을 때만)
+/// id · year 는 서버(GET /now)에서 받은 카드에만 의미가 있습니다(코드에 적은 처음 카드는 [TwinshipsNow.fallbackItems] 에서 붙임).
 class NowItem {
-  const NowItem({required this.tag, required this.title, required this.body, required this.link, this.video});
+  const NowItem({
+    required this.tag,
+    required this.title,
+    required this.body,
+    required this.link,
+    this.video,
+    this.id = 0,
+    this.year = '',
+  });
+  final int id;
+  final String year;
   final String tag;
   final String title;
   final String body;
   final NowLink link;
   final NowLink? video;
+
+  /// 서버가 주는 모양 (docs/api.md 의 NowItem)
+  factory NowItem.fromJson(Map<String, dynamic> j) => NowItem(
+    id: j['id'] as int,
+    year: j['year'] as String,
+    tag: j['tag'] as String,
+    title: j['title'] as String,
+    body: (j['body'] ?? '') as String,
+    link: NowLink.fromJson(j['link'] as Map<String, dynamic>),
+    video: j['video'] == null ? null : NowLink.fromJson(j['video'] as Map<String, dynamic>),
+  );
+
+  NowItem _withIdYear(int id, String year) =>
+      NowItem(id: id, year: year, tag: tag, title: title, body: body, link: link, video: video);
+}
+
+/// 해마다 붙이는 짧은 설명. 새 해의 카드가 생기면 한 줄 더합니다(없으면 연도만 보임). 웹 YEAR_LABELS 와 같음
+const yearLabels = {'2025': '기반을 쌓은 해', '2026': '실행으로 옮기는 해'};
+
+/// 카드를 연도별로 묶습니다. 연도는 오래된 해부터, 한 해 안에서는 받은 순서 그대로. (웹 groupByYear 와 같음)
+List<NowYear> groupByYear(List<NowItem> items) {
+  final years = items.map((i) => i.year).toSet().toList()..sort();
+  return [
+    for (final y in years) NowYear(year: y, label: yearLabels[y] ?? '', items: items.where((i) => i.year == y).toList()),
+  ];
 }
 
 class NowYear {
@@ -42,6 +86,15 @@ const _videoScan = NowLink('https://www.youtube.com/watch?v=r0sW7Cnl2Ow', NowLin
 const _videoBeta6 = NowLink('https://www.youtube.com/watch?v=TE3-qnhdssw', NowLinkKind.video, '트윈쉽스 유튜브 · 전기추진 쌍동선 BETA 6 (2024년 5월)');
 
 class TwinshipsNow {
+  /// 서버에 닿지 못할 때 쓰는 처음 카드 6장. 번호는 DB 와 같은 1~6.
+  static List<NowItem> get fallbackItems {
+    var id = 0;
+    return [
+      for (final y in years)
+        for (final item in y.items) item._withIdYear(++id, y.year),
+    ];
+  }
+
   static const source = 'https://www.twinships.co.kr/';
   static const checkedAt = '2026-12-03';
   static const mission = '중소 조선 산업의 디지털 전환';

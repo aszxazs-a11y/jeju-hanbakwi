@@ -9,12 +9,13 @@ import { DataSourceNote } from "@/components/DataSourceNote";
 import type { ShowroomMode } from "@/components/Showroom";
 import { ShowroomPanel } from "@/components/ShowroomPanel";
 import { ShowroomView } from "@/components/ShowroomView";
-import { btnGhostDark, eyebrow, eyebrowDark, headline } from "@/components/ui";
+import { btnGhostDark, btnOutline, eyebrow, eyebrowDark, headline } from "@/components/ui";
 import { useVessels } from "@/hooks/useVessels";
 import { BRAND } from "@/lib/brand";
 import { setChatVessel } from "@/lib/chatVessel";
 import { prefetchShip } from "@/lib/shipLoader";
-import { TWINSHIPS_NOW, type NowItem } from "@/lib/twinships";
+import { useNowItems } from "@/hooks/useNowItems";
+import { TWINSHIPS_NOW, groupByYear, type NowItem } from "@/lib/twinships";
 
 /** 01, 02 … 두 자리 번호 */
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -22,6 +23,9 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 export default function HomePage() {
   // 서버(GET /vessels)에서 받습니다. 서버에 닿지 못하면 임시 데이터.
   const { vessels, fromServer, error } = useVessels();
+  // 트윈쉽스 소식 카드: 서버(GET /now, 관리자가 고침). 서버에 닿지 못하면 처음 카드 6장.
+  const now = useNowItems();
+  const nowYears = groupByYear(now.items);
   // 쇼룸에 띄운 배. 고르기 전에는 첫 번째 배.
   const [pickedSlug, setPickedSlug] = useState<string | null>(null);
   const current = vessels.find((v) => v.slug === pickedSlug) ?? vessels[0];
@@ -168,7 +172,8 @@ export default function HomePage() {
           목표는 {TWINSHIPS_NOW.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가, ▶ 버튼을 누르면 트윈쉽스 공식 유튜브 영상이 새 창으로 열려요.
         </p>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
-          {TWINSHIPS_NOW.years.map((y) => (
+          {nowYears.length === 0 && <p className="text-sm text-muted">지금 보여 드릴 소식이 없어요.</p>}
+          {nowYears.map((y) => (
             <div key={y.year}>
               <div className="flex items-end justify-between border-b-2 border-ink pb-3">
                 <span className={`${headline} text-5xl`}>{y.year}</span>
@@ -176,7 +181,7 @@ export default function HomePage() {
               </div>
               <ul className="mt-4 grid gap-3">
                 {y.items.map((item) => (
-                  <li key={item.title}>
+                  <li key={item.id}>
                     <NowCard item={item} />
                   </li>
                 ))}
@@ -184,12 +189,21 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+        {now.hasMore && (
+          <div className="mt-8 flex justify-center">
+            <button type="button" className={btnOutline} onClick={now.loadMore} disabled={now.loadingMore}>
+              {now.loadingMore ? "불러오는 중..." : "소식 더 보기"}
+            </button>
+          </div>
+        )}
+        {now.moreError && <p className="mt-3 text-center text-sm text-muted">더 불러오지 못했어요: {now.moreError}</p>}
         <p className="mt-8 text-xs text-muted">
           출처:{" "}
           <a href={TWINSHIPS_NOW.source} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 hover:text-secondary">
             트윈쉽스 홈페이지
           </a>{" "}
           회사 소개 · 전략 섹션을 요약 ({TWINSHIPS_NOW.checkedAt} 확인)
+          {!now.fromServer && now.error && " · 서버에 닿지 못해 처음 카드를 보여 주는 중이에요"}
         </p>
       </section>
     </div>

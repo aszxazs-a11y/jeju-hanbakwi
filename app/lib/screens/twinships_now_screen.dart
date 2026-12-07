@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../controllers/now_controller.dart';
 import '../theme.dart';
 import '../twinships.dart';
+import '../widgets/load_more_footer.dart';
 import '../widgets/state_views.dart';
 import '../widgets/vessel_widgets.dart';
 
-/// 트윈쉽스 지금 탭: 2025 → 2026 사업 방향 카드. (웹 홈의 "02 · TWINSHIPS NOW" 섹션과 같은 내용)
+/// 트윈쉽스 지금 탭: 사업 방향 카드. (웹 홈의 "02 · TWINSHIPS NOW" 섹션과 같은 내용)
+/// 카드는 서버(GET /now)에서 받습니다 — 관리자가 웹 /admin 에서 고치면 여기에도 보입니다.
 /// 카드를 누르면 관련 기사나 트윈쉽스 공식 자료를 바깥 브라우저로 엽니다(웹과 같음).
 class TwinshipsNowScreen extends StatelessWidget {
-  const TwinshipsNowScreen({super.key});
+  const TwinshipsNowScreen({super.key, required this.now});
+  final NowController now;
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(listenable: now, builder: (context, _) => _body());
+  }
+
+  Widget _body() {
+    final years = groupByYear(now.items);
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -40,7 +49,11 @@ class TwinshipsNowScreen extends StatelessWidget {
                   '목표는 ${TwinshipsNow.mission}. 카드를 누르면 관련 기사나 트윈쉽스 공식 자료가, ▶ 버튼을 누르면 트윈쉽스 공식 유튜브 영상이 브라우저로 열려요.',
                   style: TextStyle(color: AppColors.muted, height: 1.5),
                 ),
-                for (final y in TwinshipsNow.years) ...[
+                if (years.isEmpty) ...[
+                  const SizedBox(height: 28),
+                  const Text('지금 보여 드릴 소식이 없어요.', style: TextStyle(color: AppColors.muted)),
+                ],
+                for (final y in years) ...[
                   const SizedBox(height: 28),
                   Container(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -61,10 +74,14 @@ class TwinshipsNowScreen extends StatelessWidget {
                       child: _NowCard(item: item),
                     ),
                 ],
+                LoadMoreFooter(hasMore: now.hasMore, loadingMore: now.loadingMore, onPressed: now.loadMore),
+                if (now.moreError case final e?)
+                  Text('더 불러오지 못했어요: $e', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                 const SizedBox(height: 8),
-                const Text(
-                  '출처: 트윈쉽스 홈페이지 회사 소개 · 전략 섹션을 요약 (${TwinshipsNow.checkedAt} 확인)',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                Text(
+                  '출처: 트윈쉽스 홈페이지 회사 소개 · 전략 섹션을 요약 (${TwinshipsNow.checkedAt} 확인)'
+                  '${!now.fromServer && now.error != null ? ' · 서버에 닿지 못해 처음 카드를 보여 주는 중이에요' : ''}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 const SizedBox(height: 8),
                 const LearningNote(),

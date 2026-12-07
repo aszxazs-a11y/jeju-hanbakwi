@@ -34,6 +34,7 @@
 | night | `#07171D` | 어두운 섹션 · 헤더 · 하단 탭 |
 | night-soft | `#0D2A33` | 어두운 섹션 안의 카드 |
 | mist | `#EFFFFF` | 어두운 바탕 위 글자 |
+| danger | `#B4232F` | 입력 오류 · 실패 안내(관리자 화면). 배경은 `bg-danger/10` |
 | blueprint · -line · -inner · -accent | `#0B2F55` · `#E6F0FF` · `#7DD3FC` · `#FF9B5E` | 개념 도면(청사진) 바탕 · 선 · 안쪽 부품 · 강조 |
 | blueprint-life · blueprint-fire | `#4ADE80` · `#FF6B6B` | 안전 배치도 구명 설비(초록) · 소방 설비와 탱크 배치도 위험 구역(빨강), 실제 안전 기호의 색 약속 |
 | 카드 모서리 | 2px | |

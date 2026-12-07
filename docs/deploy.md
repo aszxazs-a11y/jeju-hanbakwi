@@ -18,7 +18,7 @@
 ## 1. DB — Supabase
 
 1. 새 프로젝트를 만듭니다. **지역은 Northeast Asia (Seoul)** 을 고릅니다.
-2. SQL Editor 에서 [`supabase/migrations/`](../supabase/migrations) 의 파일을 **번호 순서대로** 붙여 넣고 실행합니다 (001 → 002).
+2. SQL Editor 에서 [`supabase/migrations/`](../supabase/migrations) 의 파일을 **번호 순서대로** 붙여 넣고 실행합니다 (001 → 002 → 003 → `seed_vessels_scenes.sql` → 004). 004 는 관리자 모드(배 숨김 · 소식 카드 표)입니다.
 3. Project Settings 의 API 화면에서 세 값을 적어 둡니다.
 
 | 값 | 어디에 쓰나 | 공개해도 되나 |
@@ -47,6 +47,7 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase 비밀 키 |
 | `GEMINI_API_KEY` | AI 키 (없으면 비워 둠) |
 | `ALLOWED_ORIGINS` | 일단 비워 두고, 3·4단계 뒤에 웹·앱 주소를 넣음 |
+| `ADMIN_TOKEN` | 관리자 암호(12자 이상). 비우면 관리자 화면이 꺼짐. 넘겨받는 분께만 따로 전함 ([관리자 사용법](admin-guide.md)) |
 
 4. Deploy 를 누르고, 끝나면 주소(예: `https://jeju-api-xxxx.vercel.app`)를 적어 둡니다.
 5. 브라우저에서 확인합니다.

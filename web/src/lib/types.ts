@@ -51,3 +51,8 @@ export type Scene = {
   image_source_url: string | null;
   data_source: string;
 };
+
+// ---------- 관리자 모드 (12-07, docs/api.md "관리자 주소") ----------
+
+/** 관리자 화면에서 보는 배: 숨김 여부 · 고친 때가 더해짐 */
+export type AdminVessel = Vessel & { hidden: boolean; updated_at: string | null };

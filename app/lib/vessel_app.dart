@@ -5,6 +5,7 @@ import 'auth/ai_key_store.dart' show KeyVault;
 import 'brand.dart';
 import 'controllers/chat_controller.dart';
 import 'controllers/consent_controller.dart';
+import 'controllers/now_controller.dart';
 import 'controllers/vessel_data_controller.dart';
 import 'screens/vessel_shell.dart';
 import 'theme.dart';
@@ -26,6 +27,7 @@ class VesselApp extends StatefulWidget {
 
 class _VesselAppState extends State<VesselApp> {
   late final _data = VesselDataController(api: widget.api, sampleLoader: widget.sampleLoader)..load();
+  late final _now = NowController(api: widget.api)..load(); // 트윈쉽스 지금 카드
   // 오른쪽 아래 챗봇 대화: 어느 화면(쇼룸 · 배 상세)에서 열어도 같은 대화가 이어지도록 여기서 하나만
   late final _chat = ChatController(api: widget.api);
   late final _consent = ConsentController(vault: widget.consentVault ?? SecureConsentVault())..load();
@@ -35,6 +37,7 @@ class _VesselAppState extends State<VesselApp> {
     _chat.dispose();
     _consent.dispose();
     _data.dispose();
+    _now.dispose();
     super.dispose();
   }
 
@@ -46,7 +49,7 @@ class _VesselAppState extends State<VesselApp> {
       theme: buildTheme(),
       // 모든 화면 위에 대화 통로를 깔아 둡니다(ChatFab 이 찾아 씀)
       builder: (context, child) => ChatScope(chat: _chat, consent: _consent, data: _data, child: child!),
-      home: VesselShell(data: _data),
+      home: VesselShell(data: _data, now: _now),
     );
   }
 }

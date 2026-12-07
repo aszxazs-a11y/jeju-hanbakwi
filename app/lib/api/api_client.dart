@@ -15,6 +15,7 @@ import '../models/trip.dart';
 import '../models/usage.dart';
 import '../models/vessel.dart';
 import '../models/weather.dart';
+import '../twinships.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
@@ -115,6 +116,12 @@ class ApiClient {
   Future<List<Vessel>> getVessels() async {
     final json = await _get('/vessels') as List;
     return json.map((e) => Vessel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// 홈 "트윈쉽스 지금" 소식 카드 (12-07, 관리자가 고침). 커서로 나눠 받습니다. 숨긴 카드는 서버가 뺍니다.
+  Future<CursorPage<NowItem>> getNow({int? cursor, int size = 20}) async {
+    final query = {'size': '$size', if (cursor != null) 'cursor': '$cursor'};
+    return CursorPage.fromJson(await _get('/now', query: query) as Map<String, dynamic>, NowItem.fromJson);
   }
 
   // ---- 점검 LAB: 배 설계 상담 챗봇 (Gemini 는 서버만 부릅니다, docs/api.md 의 POST /chat) ----

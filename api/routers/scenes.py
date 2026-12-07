@@ -1,5 +1,7 @@
 """내 주제 주소: 제주 특수선(vessels)과 장면(scenes). 누구나 볼 수 있습니다.
 
+관리자가 숨긴 배는 여기서 빠집니다(repo.list_vessels · get_vessel 의 기본값). 장면 목록은 커서로 나눠 줍니다.
+
 주소는 받아서 repo 에 넘기고 돌려주기만 합니다. (계산 · DB 질의는 여기 쓰지 않음)
 """
 
@@ -7,6 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from repo import get_repo
 from schemas import SceneDetail, SceneList, Vessel
+from services.admin import page
+from services.paging import DEFAULT_SIZE, MAX_SIZE
 
 router = APIRouter(tags=["특수선 장면"])
 
@@ -27,12 +31,11 @@ def get_vessel(vessel_id: int, repo=Depends(get_repo)):
 @router.get("/scenes", response_model=SceneList)
 def list_scenes(
     vessel: str | None = Query(default=None, description="배 이름표(slug). 예: debris_drone"),
-    page: int = Query(default=1, ge=1),
-    size: int = Query(default=20, ge=1, le=50),
+    size: int = Query(default=DEFAULT_SIZE, ge=1, le=MAX_SIZE),
+    cursor: int | None = Query(default=None, ge=0, description="앞 응답의 next_cursor. 처음에는 비움"),
     repo=Depends(get_repo),
 ):
-    items, total = repo.list_scenes(page=page, size=size, vessel_slug=vessel)
-    return {"items": items, "total": total, "page": page, "size": size}
+    return page(repo.page_scenes, repo.count_scenes, size, cursor, vessel_slug=vessel)
 
 
 @router.get("/scenes/{scene_id}", response_model=SceneDetail)

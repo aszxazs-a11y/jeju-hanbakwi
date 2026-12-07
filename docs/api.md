@@ -238,10 +238,111 @@
 
 | 방법 | 주소 | 설명 |
 |---|---|---|
-| GET | `/vessels` | 특수선 4종 (`[ Vessel, ... ]`, id 순) |
+| GET | `/vessels` | 쇼룸의 배 (`[ Vessel, ... ]`, id 순). 관리자가 숨긴 배는 빠집니다. 쇼룸이 한 번에 모두 그려야 하고 5척뿐이라 나누지 않습니다 |
+| GET | `/vessels/{id}` 숨김 | 숨긴 배는 없는 배처럼 404 |
 | GET | `/vessels/{id}` | 특수선 하나 (없으면 404) |
-| GET | `/scenes` | 장면 목록. 쿼리 `vessel`(slug, 선택) · `page`(1부터) · `size`(1~50, 기본 20) → `{ "items": [ Scene, ... ], "total": 20, "page": 1, "size": 20 }` |
+| GET | `/scenes` | 장면 목록(커서로 나눠 받기, 아래). 쿼리 `vessel`(slug, 선택) · `size`(1~50, 기본 20) · `cursor` → `{ "items": [ Scene, ... ], "next_cursor": 20, "total": 20 }` |
 | GET | `/scenes/{id}` | 장면 하나 + 그 배: `Scene` 에 `"vessel": Vessel` 이 붙어 옵니다 (없으면 404) |
+
+## 목록을 나눠 받기 — 커서 페이징 (12-07)
+
+내 주제의 목록 주소(`/now`, `/scenes`, `/admin/now`, `/admin/vessels`)는 같은 약속을 씁니다. (강사 샘플 step-7 과 같은 모양)
+
+| 쿼리 | 뜻 |
+|---|---|
+| `size` | 한 번에 받을 개수(1~50, 기본 20). 51 이상이면 `422` |
+| `cursor` | 앞 응답의 `next_cursor`. 처음에는 보내지 않습니다 |
+
+```
+GET /admin/now?size=20              → { "items": [1번 ~ 20번], "next_cursor": 20, "total": 46 }
+GET /admin/now?size=20&cursor=20    → { "items": [21번 ~ 40번], "next_cursor": 40, "total": null }
+GET /admin/now?size=20&cursor=40    → { "items": [41번 ~ 46번], "next_cursor": null, "total": null }
+```
+
+- 커서는 "마지막으로 받은 줄의 번호(id)"입니다. 다음 묶음은 "그 번호보다 큰 것부터 번호 순"으로 찾습니다. 화면은 뜻을 풀지 말고 받은 값을 그대로 돌려보냅니다.
+- `next_cursor` 가 `null` 이면 끝입니다. 화면은 "더 보기" 단추를 숨깁니다.
+- 검색어 · 필터(`q`, `hidden`, `year`, `vessel`)는 이어지는 요청에도 똑같이 붙입니다. 바뀌면 받은 목록과 커서를 버리고 처음부터 받습니다.
+- `total`(조건에 맞는 전체 개수)은 첫 묶음에서만 옵니다. 이어지는 묶음에서는 `null` 이니 첫 값을 기억해 둡니다.
+- 쪽 번호(`page=3`)를 쓰지 않는 까닭: "앞의 40개를 건너뛰고" 찾으므로 뒤로 갈수록 느리고, 보는 사이에 줄이 더해지거나 숨겨지면 같은 줄이 두 번 나오거나 빠집니다. 커서는 "20번 다음부터"라 그런 일이 없습니다.
+
+## 트윈쉽스 소식 카드 (12-07, 관리자가 고침)
+
+홈의 "트윈쉽스는 지금" 카드입니다. 전에는 웹 · 앱 코드에 적어 두었는데, 넘겨받은 사람이 개발자 없이 고치도록 DB(`now_items` 표)로 옮겼습니다.
+
+### NowItem
+
+```json
+{
+  "id": 4,
+  "year": "2026",
+  "tag": "SPECIAL VESSEL",
+  "title": "특수선 · 방산 수주",
+  "body": "해녀지원선과 방위사업처럼 난도 높은 특수선을 기획하고 설계해요.",
+  "link": { "href": "https://www.energydaily.co.kr/news/articleView.html?idxno=146131", "kind": "news", "label": "에너지데일리 · 해녀선 전기선박 인터뷰 (2024-05-03)" },
+  "video": null
+}
+```
+
+- `link.kind`: `news`(트윈쉽스가 직접 나오는 기사) · `official`(공식 홈페이지) · `video`(공식 유튜브). `video` 는 카드 안의 두 번째 단추로, 없으면 `null`.
+- 주소(`href`)는 모두 `https://` 로 시작합니다.
+
+### GET /now
+
+`{ "items": [ NowItem, ... ], "next_cursor": null, "total": 6 }` — 번호 순, 숨긴 카드는 빠집니다. 쿼리 `year`(선택, 예 `2026`) · `size` · `cursor`.
+화면은 받은 카드를 `year` 로 묶어 해마다 보여 줍니다. 서버에 닿지 못하면 코드에 남겨 둔 처음 카드 6장으로 보여 줍니다.
+
+## 관리자 주소 (12-07)
+
+넘겨받은 사람(관리자)이 배 정보와 소식 카드를 직접 고치는 주소입니다. 화면은 웹 `/admin` 입니다. 사용법은 [관리자 사용법](admin-guide.md).
+
+- 모든 관리자 주소는 머리글 `X-Admin-Token: <관리자 암호>` 가 있어야 합니다. 암호는 서버 환경 변수 `ADMIN_TOKEN`(12자 이상)에만 둡니다.
+  - 서버에 `ADMIN_TOKEN` 이 없거나 12자보다 짧으면 `503` — 관리자 모드가 꺼진 상태입니다.
+  - 암호가 없거나 틀리면 `403`. **화면에서 메뉴를 숨기는 것만으로는 막히지 않으므로 서버가 막습니다.**
+  - 한 사람(IP)이 10분에 10번 틀리면 `429`(암호 맞히기 막기).
+  - 우리 서비스에는 로그인이 없어 강사 샘플의 `ADMIN_EMAILS`(로그인한 이메일) 대신 암호를 씁니다. 로그인을 붙이면 그 방식으로 바꿀 수 있습니다.
+- 지우는 주소는 없습니다. **숨김**으로 대신합니다(`{ "hidden": true }`, 되돌리기는 `false`). 숨긴 것은 일반 주소(`/vessels`, `/now`, 챗봇)에서 빠지고 관리자 목록에서만 보입니다.
+
+| 방법 | 주소 | 설명 |
+|---|---|---|
+| GET | `/admin/check` | 암호 확인 → `{ "ok": true }` |
+| GET | `/admin/vessels` | 배 목록(숨긴 배 포함). 쿼리 `q`(이름 · 하는 일 · 까닭 일부) · `hidden`(`true`/`false`, 선택) · `size` · `cursor` → `{ "items": [ AdminVessel ], "next_cursor", "total" }` |
+| PATCH | `/admin/vessels/{id}` | 보낸 칸만 고침 → AdminVessel. 칸: `name`(1~30자) · `role`(1~300자) · `why`(1~400자) · `assumed_length_m`(3~120) · `assumed_beam_m`(1~40) · `image_credit`(200자까지) · `source_url`(`https://`) · `hidden` |
+| GET | `/admin/now` | 소식 카드 목록(숨긴 카드 포함). 쿼리 `q`(꼬리표 · 제목 · 글 일부) · `hidden` · `year` · `size` · `cursor` |
+| POST | `/admin/now` | 소식 카드 추가 → `201` AdminNowItem. 필수: `year`(2020~2039) · `tag`(1~20자) · `title`(1~40자) · `body`(1~200자) · `link`. 선택: `video`(`kind` 는 `video`) · `hidden` |
+| PATCH | `/admin/now/{id}` | 보낸 칸만 고침 → AdminNowItem. `video: null` 을 보내면 영상 단추를 뺍니다 |
+| POST | `/admin/ai` | AI 에게 시키기(아래) |
+
+- AdminVessel = Vessel + `hidden` · `updated_at`. AdminNowItem = NowItem + `hidden` · `updated_at`.
+- 배는 **추가하지 않습니다.** 새 배는 3D 모형 · 도면 7장을 그리는 코드가 함께 있어야 해서 개발자의 일입니다.
+- 보이는 배가 하나뿐일 때 그 배를 숨기려 하면 `400`(쇼룸이 비지 않게).
+- 칸 글자는 앞뒤 빈칸을 지우고 셉니다(빈칸만 있는 제목은 `422`). 보낸 칸이 없으면 `400`, 없는 번호면 `404`.
+
+### POST /admin/ai — AI 에게 시키기 (Gemini)
+
+관리자가 말로 시키면 AI 가 **바꿀 내용을 제안**만 합니다. 저장은 관리자가 화면에서 제안을 보고 "적용"을 눌러 위의 `POST` · `PATCH` 주소로 합니다(같은 검사를 거침).
+
+요청 `{ "instruction": "아래 기사를 2026 소식 카드로 정리해서 추가해 줘. https://... (기사 본문 붙여 넣기)" }` (1~4000자)
+
+응답 200
+
+```json
+{
+  "summary": "기사 내용을 2026 카드 한 장으로 정리했어요.",
+  "actions": [
+    { "op": "create_now", "target_id": null, "data": { "year": "2026", "tag": "JEJU", "title": "...", "body": "...", "link": { "href": "https://...", "kind": "news", "label": "..." }, "video": null }, "before": null },
+    { "op": "update_vessel", "target_id": 1, "data": { "role": "..." }, "before": { "role": "지금 글" } }
+  ],
+  "dropped": ["링크 주소가 시킨 글과 지금 자료에 없어 뺐어요: https://..."],
+  "model": "gemini-3.5-flash-lite",
+  "elapsed_ms": 2100
+}
+```
+
+- `op`: `create_now`(카드 추가) · `update_now`(카드 고치기 · 숨기기) · `update_vessel`(배 고치기 · 숨기기). 한 번에 10개까지.
+- 서버는 AI 의 제안도 사람 입력과 같은 규칙으로 검사하고, 틀린 제안은 `dropped` 에 까닭을 적고 뺍니다. **링크 주소는 관리자가 쓴 글이나 지금 자료에 있는 것만** 받습니다(AI 가 지어낸 주소를 막음).
+- 오류: `503`(서버에 `GEMINI_API_KEY` 없음) · `502`(Gemini 가 답하지 못함) · `429`(한 사람 1분 5번 · 하루 100번).
+
+## 챗봇
 
 ### POST /chat — 배 설계 상담 챗봇 (Gemini)
 

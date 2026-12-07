@@ -30,5 +30,9 @@ class Settings:
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
+    # 관리자 암호 (웹 /admin). 12자 이상이어야 관리자 모드가 켜집니다. 비우면 관리자 주소는 모두 503.
+    # 넘겨받은 사람에게 따로 전하고, 코드 · 문서 · 채팅에 적지 않습니다. 바꾸려면 이 값만 바꾸고 서버를 다시 켭니다.
+    admin_token = _env("ADMIN_TOKEN")
+
 
 settings = Settings()

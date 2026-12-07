@@ -1,7 +1,10 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다. (교안 step-3 과 같은 모양)
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
+import type { AdminNowItem, AiProposal, NowChanges, VesselChanges, nowPayload } from "./adminForms";
 import type { ChatReply, ChatRole } from "./chat";
-import type { Vessel } from "./types";
+import { queryString, type CursorPage } from "./cursorList";
+import type { NowEntry } from "./twinships";
+import type { AdminVessel, Vessel } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
@@ -35,6 +38,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       const data = await response.json();
       if (typeof data?.detail === "string") detail = data.detail;
+      // 422(입력 모양이 틀림)는 detail 이 목록으로 옵니다 → 어느 칸인지 알려 줌
+      else if (Array.isArray(data?.detail) && data.detail[0]?.loc)
+        detail = `입력한 값이 규칙에 맞지 않아요 (${data.detail[0].loc.slice(1).join(" · ")}).`;
     } catch {
       /* 본문이 JSON 이 아니면 기본 문구를 씁니다 */
     }
@@ -54,3 +60,40 @@ export const postChat = (messages: { role: ChatRole; text: string }[], vesselSlu
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ messages, vessel_slug: vesselSlug }),
   });
+
+// ---------- 트윈쉽스 소식 카드 (12-07, 커서로 나눠 받기) ----------
+export const getNow = (cursor: number | null, size = 20) =>
+  request<CursorPage<NowEntry>>(`/now${queryString({ size, cursor })}`);
+
+// ---------- 관리자 (12-07) — 모든 요청에 관리자 암호 머리글 ----------
+// 암호는 이 탭(sessionStorage)에만 두고 주소(쿼리)에는 넣지 않습니다(기록에 남지 않게).
+
+/** 관리자 목록 조건. hidden: null = 모두, true = 숨긴 것만, false = 보이는 것만 */
+export type AdminFilter = { q: string; hidden: boolean | null };
+
+function admin<T>(token: string, path: string, method = "GET", body?: unknown) {
+  const headers: Record<string, string> = { "X-Admin-Token": token };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  return request<T>(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+}
+
+export const adminCheck = (token: string) => admin<{ ok: boolean }>(token, "/admin/check");
+
+export const adminListVessels = (token: string, f: AdminFilter, cursor: number | null) =>
+  admin<CursorPage<AdminVessel>>(token, `/admin/vessels${queryString({ q: f.q, hidden: f.hidden, size: 20, cursor })}`);
+
+export const adminPatchVessel = (token: string, id: number, changes: VesselChanges) =>
+  admin<AdminVessel>(token, `/admin/vessels/${id}`, "PATCH", changes);
+
+export const adminListNow = (token: string, f: AdminFilter, cursor: number | null) =>
+  admin<CursorPage<AdminNowItem>>(token, `/admin/now${queryString({ q: f.q, hidden: f.hidden, size: 20, cursor })}`);
+
+export const adminCreateNow = (token: string, item: ReturnType<typeof nowPayload> & { hidden?: boolean }) =>
+  admin<AdminNowItem>(token, "/admin/now", "POST", item);
+
+export const adminPatchNow = (token: string, id: number, changes: NowChanges) =>
+  admin<AdminNowItem>(token, `/admin/now/${id}`, "PATCH", changes);
+
+/** AI 에게 시키기: 제안만 돌아옵니다. 저장은 화면에서 '적용' 할 때 위 함수들로. */
+export const adminAi = (token: string, instruction: string) =>
+  admin<AiProposal>(token, "/admin/ai", "POST", { instruction });

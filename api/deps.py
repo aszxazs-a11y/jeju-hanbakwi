@@ -4,35 +4,81 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
 실제로 무엇을 줄지는 여기서 정합니다. 그래서 테스트에서는 가짜로 바꿔 끼울 수 있습니다.
 
   DB      → repo.get_repo
-  Gemini  → get_llm (아래)
-  챗봇 사용량 제한 → chat_quota (아래)
+  Gemini  → get_llm (챗봇) · get_admin_llm (관리자 AI)
+  사용량 제한 → chat_quota · admin_ai_quota
+  관리자 확인 → require_admin (12-07)
 
 앞으로 주소들이 함께 쓸 것이 생기면 여기에 함수를 더합니다.
 """
 
-from fastapi import HTTPException, Request
+import hmac
+
+from fastapi import Header, HTTPException, Request
 
 from config import settings
 from services.gemini import GeminiClient
-from services.limits import RateLimiter
+from services.limits import FailureGuard, RateLimiter
+
+ADMIN_TOKEN_MIN = 12   # 이보다 짧은 암호는 쉽게 맞힐 수 있어 관리자 모드를 켜지 않습니다
+
+
+def client_ip(request: Request) -> str:
+    """요청한 사람의 주소. (Vercel 뒤에서는 X-Forwarded-For 의 첫 주소가 사용자)"""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+def _gemini(max_tokens: int) -> GeminiClient:
+    if not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="서버에 GEMINI_API_KEY 가 없어 AI 를 쓸 수 없어요.")
+    return GeminiClient(settings.gemini_api_key, settings.gemini_model, max_tokens=max_tokens)
 
 
 def get_llm() -> GeminiClient:
     """챗봇이 쓸 Gemini. 키가 없으면 503(서버 설정 문제) — 화면은 '지금은 챗봇을 쓸 수 없어요' 를 보여 줍니다."""
-    if not settings.gemini_api_key:
-        raise HTTPException(status_code=503, detail="서버에 GEMINI_API_KEY 가 없어 챗봇을 쓸 수 없어요.")
-    return GeminiClient(settings.gemini_api_key, settings.gemini_model)
+    return _gemini(1024)
 
 
-# 서버가 켜져 있는 동안 함께 쓰는 하나의 셈판
+def get_admin_llm() -> GeminiClient:
+    """관리자 AI 가 쓸 Gemini. 제안 여러 개를 한 번에 쓰므로 답 길이를 넉넉히."""
+    return _gemini(4096)
+
+
+# 서버가 켜져 있는 동안 함께 쓰는 셈판들
 chat_limiter = RateLimiter()
+admin_ai_limiter = RateLimiter(per_minute=5, per_day=100, what="관리자 AI")
+admin_guard = FailureGuard(max_fails=10, window=600)
 
 
 def chat_quota(request: Request) -> None:
-    """챗봇을 한 번 쓴 것으로 세고, 한도를 넘었으면 429. (Vercel 뒤에서는 X-Forwarded-For 의 첫 주소가 사용자)"""
-    forwarded = request.headers.get("x-forwarded-for", "")
-    who = forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
-    reason = chat_limiter.hit(who)
+    """챗봇을 한 번 쓴 것으로 세고, 한도를 넘었으면 429."""
+    reason = chat_limiter.hit(client_ip(request))
     if reason:
         raise HTTPException(status_code=429, detail=reason)
 
+
+def admin_ai_quota(request: Request) -> None:
+    reason = admin_ai_limiter.hit(client_ip(request))
+    if reason:
+        raise HTTPException(status_code=429, detail=reason.replace("질문이", "요청이"))
+
+
+def require_admin(request: Request, x_admin_token: str | None = Header(default=None)) -> None:
+    """관리자 주소의 문지기. 화면에서 메뉴를 숨기는 것만으로는 막을 수 없으므로 서버가 직접 확인합니다.
+
+    503 = 서버에 암호가 없음(관리자 모드 꺼짐) / 429 = 너무 많이 틀림 / 403 = 암호가 없거나 틀림
+    """
+    token = settings.admin_token
+    if len(token) < ADMIN_TOKEN_MIN:
+        raise HTTPException(
+            status_code=503,
+            detail=f"관리자 모드가 꺼져 있어요. 서버 환경 변수 ADMIN_TOKEN({ADMIN_TOKEN_MIN}자 이상)을 넣어야 켜져요.",
+        )
+    who = client_ip(request)
+    if admin_guard.blocked(who):
+        raise HTTPException(status_code=429, detail="관리자 암호를 여러 번 틀려 잠시 막았어요. 10분 뒤에 다시 시도해 주세요.")
+    # compare_digest: 글자를 앞에서부터 비교하다 멈추면 걸린 시간으로 암호를 짐작할 수 있어, 늘 끝까지 비교합니다.
+    if x_admin_token and hmac.compare_digest(x_admin_token.encode(), token.encode()):
+        return
+    admin_guard.fail(who)
+    raise HTTPException(status_code=403, detail="관리자 암호가 맞지 않아요.")

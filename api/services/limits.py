@@ -15,10 +15,11 @@ PER_DAY = 200
 
 
 class RateLimiter:
-    def __init__(self, per_minute: int = PER_MINUTE, per_day: int = PER_DAY, clock=time.time):
+    def __init__(self, per_minute: int = PER_MINUTE, per_day: int = PER_DAY, clock=time.time, what: str = "챗봇"):
         self.per_minute = per_minute
         self.per_day = per_day
         self.clock = clock
+        self.what = what   # 안내 문구에 넣을 이름 (챗봇 · 관리자 AI)
         self.reset()
 
     def reset(self):
@@ -33,7 +34,7 @@ class RateLimiter:
         if day != self._day:
             self._day, self._today = day, 0
         if self._today >= self.per_day:
-            return "오늘 챗봇 사용량(무료 한도)을 다 썼어요. 내일 다시 이용해 주세요."
+            return f"오늘 {self.what} 사용량(무료 한도)을 다 썼어요. 내일 다시 이용해 주세요."
         recent = self._recent.setdefault(who, deque())
         while recent and now - recent[0] >= 60:
             recent.popleft()
@@ -42,3 +43,32 @@ class RateLimiter:
         recent.append(now)
         self._today += 1
         return None
+
+
+class FailureGuard:
+    """관리자 암호를 여러 번 틀리면 잠시 막습니다(암호 맞히기 막기). 한 사람(IP)당 window 초 안에 max_fails 번까지.
+
+    맞는 암호여도 막힌 동안은 받지 않습니다 — 그래야 '막혔을 때 맞는지 시험'하는 길이 없습니다.
+    """
+
+    def __init__(self, max_fails: int = 10, window: float = 600, clock=time.time):
+        self.max_fails = max_fails
+        self.window = window
+        self.clock = clock
+        self.reset()
+
+    def reset(self):
+        self._fails: dict[str, deque[float]] = {}
+
+    def _recent(self, who: str) -> deque[float]:
+        now = self.clock()
+        fails = self._fails.setdefault(who, deque())
+        while fails and now - fails[0] >= self.window:
+            fails.popleft()
+        return fails
+
+    def blocked(self, who: str) -> bool:
+        return len(self._recent(who)) >= self.max_fails
+
+    def fail(self, who: str) -> None:
+        self._recent(who).append(self.clock())

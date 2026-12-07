@@ -10,7 +10,7 @@ def test_vessels_list_and_detail(client):
 
 def test_scenes_default_page(client):
     body = client.get("/scenes").json()
-    assert body["page"] == 1 and body["size"] == 20
+    assert body["next_cursor"] is None   # 6개 < 20 이라 한 번에 끝
     assert body["total"] == 6 and len(body["items"]) == 6
     assert set(body["items"][0]) == {
         "id", "vessel_id", "title", "port_name", "address", "area", "lat", "lng", "port_lat", "port_lng",
@@ -26,10 +26,19 @@ def test_scenes_filter_by_vessel(client):
     assert client.get("/scenes", params={"vessel": "nope"}).json()["items"] == []
 
 
-def test_scenes_paging_and_bad_query(client):
-    assert [s["id"] for s in client.get("/scenes", params={"page": 2, "size": 4}).json()["items"]] == [5, 6]
+def test_scenes_cursor_and_bad_query(client):
+    first = client.get("/scenes", params={"size": 4}).json()
+    assert [s["id"] for s in first["items"]] == [1, 2, 3, 4] and first["next_cursor"] == 4
+    rest = client.get("/scenes", params={"size": 4, "cursor": first["next_cursor"]}).json()
+    assert [s["id"] for s in rest["items"]] == [5, 6]
+    assert rest["next_cursor"] is None and rest["total"] is None   # total 은 첫 묶음에서만
+    # 이어지는 요청에도 배 필터가 붙어야 그 배의 장면만 이어서 옴
+    one = client.get("/scenes", params={"vessel": "haenyeo_support", "size": 1}).json()
+    two = client.get("/scenes", params={"vessel": "haenyeo_support", "size": 1, "cursor": one["next_cursor"]}).json()
+    assert [s["id"] for s in one["items"] + two["items"]] == [1, 2] and two["next_cursor"] is None
     assert client.get("/scenes", params={"size": 51}).status_code == 422
-    assert client.get("/scenes", params={"page": 0}).status_code == 422
+    assert client.get("/scenes", params={"size": 0}).status_code == 422
+    assert client.get("/scenes", params={"cursor": -1}).status_code == 422
 
 
 def test_scene_detail_has_vessel_and_404(client):
