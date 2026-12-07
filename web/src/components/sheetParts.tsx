@@ -172,9 +172,10 @@ export function SheetFrame(props: {
               {drawn.svg}
             </svg>
             {drawn.html}
-            <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-2.5 text-[11px] text-blueprint-line">
-              {side}
-              <div className="mt-auto">
+            {/* 표제란(도면번호 · 개정)은 늘 다 보이게 줄지 않고, 자리가 모자라면 위쪽 표가 줄어듭니다 */}
+            <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-2 overflow-hidden text-[11px] text-blueprint-line">
+              <div className="flex min-h-0 flex-col gap-2 overflow-hidden">{side}</div>
+              <div className="mt-auto shrink-0">
                 <TitleBlock title={`${info.ko} · ${info.en}`} vessel={vessel} drawingNo={info.no} sheet={info.of} notes={notes} revisions={revisions} />
               </div>
             </div>

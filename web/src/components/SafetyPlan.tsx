@@ -1,7 +1,7 @@
 "use client";
 
 // 안전 배치도 시트(SAFETY PLAN): 주갑판 평면(흐리게) 위에 구명 · 소방 설비, 항해등, 탈출로 · 집합 장소 기호.
-// 기호는 IMO A.952(23) 안전 기호의 색 약속(구명 초록 · 소방 빨강)을 따라 단순하게 다시 그렸습니다(원본 그림을 옮기지 않음).
+// 기호는 국제 표준의 색 약속(소방 빨강 = IMO A.952(23), 구명 초록 = IMO A.1116(30))만 따르고, 그림 대신 약어로 단순하게 다시 그렸습니다(원본 그림을 옮기지 않음).
 // 배치는 lib/safetyPlan.ts 의 규칙으로 정한 개념 배치입니다.
 import { useMemo } from "react";
 import { FIRE, KeyList, LIFE, LINE, SheetFrame, SIDE_W, ViewTitle } from "@/components/sheetParts";
@@ -19,10 +19,13 @@ export default function SafetyPlan({ vessel, className = "" }: { vessel: Vessel;
   const base = HULLS[vessel.slug as keyof typeof HULLS] as HullParams | undefined;
   const lengthM = vessel.assumed_length_m;
   const manned = vessel.slug !== "debris_drone"; // 무인선은 사람이 타지 않음
+  const diving = vessel.slug === "haenyeo_support"; // 해녀 물질(잠수 작업)을 돕는 배
   const plan = useMemo(() => {
     if (!base || !scene || scene === "failed") return null;
-    return safetyPlan(scaleHull(base, (lengthM ?? base.length) / base.length), scene.parts, manned);
-  }, [base, scene, lengthM, manned]);
+    // 기호끼리 겹치지 않게 띄울 거리(m): 도면에서 기호 지름이 0.7 ~ 1.1m 쯤이라 배 길이에 맞춰 잡음
+    const minDist = Math.max(0.8, (lengthM ?? base.length) * 0.06);
+    return safetyPlan(scaleHull(base, (lengthM ?? base.length) / base.length), scene.parts, manned, diving, minDist);
+  }, [base, scene, lengthM, manned, diving]);
 
   if (!base || scene === "failed") return <p className={`bg-blueprint p-4 text-sm text-blueprint-line ${className}`}>이 배는 안전 배치도를 그릴 수 없어요.</p>;
   if (!plan || !scene) {
@@ -51,9 +54,9 @@ export default function SafetyPlan({ vessel, className = "" }: { vessel: Vessel;
       className={className}
       ariaLabel={`${vessel.name} 개념 안전 배치도`}
       notes={[
-        "배치 원칙만 따른 개념 배치 · 수량 · 위치는 가정(법정 요건 검토 아님)",
-        "기호는 IMO A.952 색 약속을 따라 단순화(구명 초록 · 소방 빨강)",
-        ...(manned ? ["탈출로: 객실 · 조타 위치 → 집합 장소"] : ["무인선: 사람용 구명 설비 없음, 원격 비상 정지"]),
+        "개념 배치 · 수량 · 위치는 가정",
+        "기호는 약어, 색만 표준(소방 A.952 · 구명 A.1116)",
+        ...(manned ? ["탈출로: 객실 · 조타 → 집합 장소"] : ["무인선: 사람용 구명 설비 없음, 원격 비상 정지"]),
       ]}
       revisions={[["A", "2026-12-02", "최초 작성(구명 · 소방 · 항해등)"]]}
       side={
@@ -153,6 +156,24 @@ function SafetySym({ kind, x, y, r }: { kind: SafetyKind; x: number; y: number; 
         <g>
           <circle cx={x} cy={y} r={r} fill={FIRE} />
           <circle cx={x} cy={y} r={r * 0.5} fill="none" stroke="var(--color-blueprint)" strokeWidth="1.6" />
+        </g>
+      );
+    case "nav-ram":
+      // 조종제한등: 세로로 홍 · 백 · 홍 전주등 세 개
+      return (
+        <g>
+          {[FIRE, LINE, FIRE].map((c, i) => (
+            <circle key={i} cx={x} cy={y + (i - 1) * r * 0.62} r={r * 0.28} fill={c} stroke="var(--color-blueprint)" strokeWidth="0.8" />
+          ))}
+        </g>
+      );
+    case "dive-flag":
+      // 국제 신호기 A(잠수부가 내려가 있음): 깃대 쪽 흰색 · 바깥쪽 파랑 제비꼬리
+      return (
+        <g>
+          <rect x={x - r} y={y - r * 0.7} width={r} height={r * 1.4} fill={LINE} />
+          <path d={`M${x},${y - r * 0.7} H${x + r} L${x + r * 0.5},${y} L${x + r},${y + r * 0.7} H${x} Z`} fill="var(--color-blueprint-inner)" />
+          <rect x={x - r} y={y - r * 0.7} width={2 * r} height={r * 1.4} fill="none" stroke="var(--color-blueprint)" strokeWidth="0.8" />
         </g>
       );
     default: {

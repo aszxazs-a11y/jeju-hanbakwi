@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HullParams } from "./hullForm";
-import { countKinds, outerEdge, safetyPlan } from "./safetyPlan";
+import { countKinds, outerEdge, safetyPlan, spreadItems } from "./safetyPlan";
 import type { LabeledPart } from "./shipScene";
 import { HULLS } from "./shipModels";
 
@@ -53,5 +53,50 @@ describe("안전 배치도", () => {
     expect(items.filter((i) => i.kind === "lifebuoy")).toHaveLength(4);
     expect(items.filter((i) => i.kind === "nav-allround")).toHaveLength(1);
     expect(items.some((i) => i.kind === "nav-port")).toBe(false);
+  });
+});
+
+describe("잠수 작업 신호 · 기호 겹침", () => {
+  const part = (name: string, x: number) => ({ name, interior: false, min: [x - 0.5, 0, -0.5] as [number, number, number], max: [x + 0.5, 1, 0.5] as [number, number, number] });
+
+  it("잠수(해녀 물질) 작업선은 A기와 조종제한등을 단다, 다른 배는 달지 않는다", () => {
+    const diving = safetyPlan(HULLS.haenyeo_support, [part("조타대", 2)], true, true).items;
+    expect(diving.some((i) => i.kind === "dive-flag")).toBe(true);
+    expect(diving.some((i) => i.kind === "nav-ram")).toBe(true);
+    const plain = safetyPlan(HULLS.haenyeo_support, [part("조타대", 2)], true).items;
+    expect(plain.some((i) => i.kind === "dive-flag" || i.kind === "nav-ram")).toBe(false);
+  });
+
+  it("앞뒤가 있는 배는 정박등(흰색 전주등)도 단다", () => {
+    const { items } = safetyPlan(HULLS.haenyeo_support, [], true);
+    expect(items.filter((i) => i.kind === "nav-allround")).toHaveLength(1);
+  });
+
+  it("같은 자리에 포개진 기호를 떼어 놓되, 수와 순서는 그대로", () => {
+    const stacked = [
+      { kind: "fixed" as const, x: 0, z: 0 },
+      { kind: "nav-mast" as const, x: 0, z: 0 },
+      { kind: "estop" as const, x: 0.1, z: 0 },
+      { kind: "firstaid" as const, x: 0, z: 0.2 },
+    ];
+    const out = spreadItems(stacked, 1);
+    expect(out.map((i) => i.kind)).toEqual(stacked.map((i) => i.kind));
+    for (let a = 0; a < out.length; a++) for (let b = a + 1; b < out.length; b++) expect(Math.hypot(out[a].x - out[b].x, out[a].z - out[b].z)).toBeGreaterThanOrEqual(1 - 1e-6);
+    // 항해등은 달 곳이 정해져 있으므로 자리를 지킨다
+    expect(out[1]).toEqual(stacked[1]);
+  });
+
+  it("떨어져 있는 기호는 건드리지 않는다", () => {
+    const apart = [
+      { kind: "lifebuoy" as const, x: -3, z: 1.5 },
+      { kind: "lifebuoy" as const, x: 3, z: 1.5 },
+    ];
+    expect(spreadItems(apart, 1)).toEqual(apart);
+  });
+
+  it("minDist 를 주면 실제 배치에서도 겹치는 기호가 없다", () => {
+    const parts = [part("조타대", 2), part("해녀 좌석", 0), part("온열 쉼터", -3), part("배터리 랙", 1)];
+    const { items } = safetyPlan(HULLS.haenyeo_support, parts, true, true, 0.8);
+    for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) expect(Math.hypot(items[a].x - items[b].x, items[a].z - items[b].z)).toBeGreaterThanOrEqual(0.8 - 1e-6);
   });
 });
