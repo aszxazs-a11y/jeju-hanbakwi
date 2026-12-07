@@ -36,6 +36,16 @@ describe("추진 · 전기 계통도", () => {
     }
   });
 
+  it("모든 배: 주 배터리 옆에 보호 장치(BMS · 주 차단기), 주 계통과 따로 둔 비상 배터리", () => {
+    for (const slug of [...slugs, "unknown"]) {
+      const sys = systemOf(slug);
+      expect(sys.storage.map((n) => n.sym)).toEqual(["battery", "bms"]);
+      const emergency = sys.loads.find((c) => c.some((n) => n.sym === "battery"));
+      expect(emergency, slug).toBeDefined();
+      expect(emergency![emergency!.length - 1].sym).toBe("load");
+    }
+  });
+
   it("모르는 배는 기본 배터리 전기 추진", () => {
     expect(systemOf("unknown").storage[0].sym).toBe("battery");
   });

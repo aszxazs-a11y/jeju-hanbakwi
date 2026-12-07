@@ -15,6 +15,7 @@ const SYM_KO: [Sym, string][] = [
   ["conv", "직류 변환기(MPPT · 충전기 · DC/DC)"],
   ["inv", "인버터(직류 → 교류)"],
   ["battery", "배터리"],
+  ["bms", "배터리 관리 장치 + 주 차단기"],
   ["motor", "전동기"],
   ["prop", "추진기"],
   ["load", "선내 부하"],
@@ -28,8 +29,11 @@ export default function SingleLine({ vessel, className = "" }: { vessel: Vessel;
       sheet="sld"
       className={className}
       ariaLabel={`${vessel.name} 개념 추진 · 전기 계통도`}
-      notes={["연결 관계만 그린 개념 계통 · 정격(kW · V · Ah)은 적지 않음", "모선에 붙는 줄마다 차단기(□)", ...(sys.note ? [sys.note] : [])]}
-      revisions={[["A", "2026-12-02", "최초 작성(직류 모선 계통)"]]}
+      notes={["개념 계통 · 정격(kW · V · Ah)은 적지 않음", "모선 줄마다 차단기(□), 비상 정지 = 주 차단기 엶", "IMD = 모선 절연 감시(누전 경보)"]}
+      revisions={[
+        ["A", "2026-12-02", "최초 작성(직류 모선)"],
+        ["B", "2026-12-07", "배터리 보호 · IMD · 비상 전원"],
+      ]}
       side={
         <KeyList
           title="기호 SYMBOLS"
@@ -74,6 +78,12 @@ export default function SingleLine({ vessel, className = "" }: { vessel: Vessel;
               <line x1={lay.busX} y1={lay.busTop} x2={lay.busX} y2={lay.busBottom} stroke={ACCENT} strokeWidth="5" />
               <text x={lay.busX} y={lay.busTop - 10} fill={ACCENT} fontSize="10" fontWeight="700" textAnchor="middle">
                 직류 모선 DC BUS
+              </text>
+              {/* 절연 감시 장치(IMD): 접지하지 않는 직류 모선에서 누전을 알아채 경보. 모선 아래 끝에 붙여 그림 */}
+              <line x1={lay.busX} y1={lay.busBottom} x2={lay.busX} y2={lay.busBottom + 14} stroke={LINE} strokeWidth="1.2" />
+              <rect x={lay.busX - 17} y={lay.busBottom + 14} width="34" height="16" fill="var(--color-blueprint)" stroke={LINE} strokeWidth="1.2" />
+              <text x={lay.busX} y={lay.busBottom + 25.5} fill={LINE} fontSize="9" fontWeight="700" textAnchor="middle">
+                IMD
               </text>
               {/* 줄: 장비끼리 · 모선까지 연결 + 차단기 */}
               {[...new Set(lay.nodes.map((n) => `${n.side}${n.row}`))].map((k) => {
@@ -198,6 +208,16 @@ function SymIcon({ sym, x, y, r }: { sym: Sym; x: number; y: number; r: number }
               <line x1={x + (dx + 0.3) * r} y1={y - r * 0.4} x2={x + (dx + 0.3) * r} y2={y + r * 0.4} stroke={LINE} strokeWidth="3" />
             </g>
           ))}
+        </g>
+      );
+    case "bms":
+      // 배터리 관리 장치 + 주 차단기(접촉기): 네모 안에 끊어진 접점
+      return (
+        <g>
+          <rect x={x - r} y={y - r * 0.75} width={2 * r} height={1.5 * r} {...st} />
+          <line x1={x - r} y1={y} x2={x - r * 0.35} y2={y} stroke={LINE} strokeWidth="1.4" />
+          <line x1={x - r * 0.35} y1={y} x2={x + r * 0.3} y2={y - r * 0.45} stroke={LINE} strokeWidth="1.4" />
+          <line x1={x + r * 0.35} y1={y} x2={x + r} y2={y} stroke={LINE} strokeWidth="1.4" />
         </g>
       );
     case "motor":

@@ -2,8 +2,10 @@
 // 실제 납품 도면 세트의 "Electrical one line"(docs/drawing-research.md)을 본떴습니다.
 // 장비는 3D 모형 · 역할 설명에 있는 것(태양광 지붕, 수소 탱크, 연료전지, 배터리, 모터 …)만 넣고,
 // 정격(kW · V · Ah) 같은 숫자는 지어내야 하므로 쓰지 않습니다.
+// 전기추진선 심사에서 먼저 보는 보호 · 비상 계통은 종류만 넣습니다(12-07):
+//   배터리 보호(BMS + 주 차단기) · 모선 절연 감시(IMD) · 비상 전원(주 전원이 꺼져도 항해등 · 통신이 살아 있게 따로 둔 배터리)
 
-export type Sym = "pv" | "shore" | "h2" | "valve" | "fc" | "conv" | "inv" | "battery" | "motor" | "prop" | "load";
+export type Sym = "pv" | "shore" | "h2" | "valve" | "fc" | "conv" | "inv" | "battery" | "bms" | "motor" | "prop" | "load";
 export type SldNode = { sym: Sym; ko: string; count?: number };
 export type SldSystem = {
   sources: SldNode[][]; // 왼쪽: 만드는 쪽(발전 · 충전) → 직류 모선
@@ -35,40 +37,51 @@ const HOTEL = (ko: string): SldNode[] => [
   { sym: "conv", ko: "DC/DC 변환기" },
   { sym: "load", ko },
 ];
+/** 주 배터리 + 보호 장치(모선 쪽에 BMS · 주 차단기). 이상이 생기거나 비상 정지를 누르면 주 차단기가 배터리를 모선에서 떼어 냅니다 */
+const BATTERY = (ko: string): SldNode[] => [
+  { sym: "battery", ko },
+  { sym: "bms", ko: "BMS · 주 차단기" },
+];
+/** 비상 전원: 주 계통이 꺼져도 살아 있어야 하는 부하를 따로 둔 배터리로 */
+const EMERGENCY = (ko: string): SldNode[] => [
+  { sym: "conv", ko: "충전기" },
+  { sym: "battery", ko: "비상 배터리" },
+  { sym: "load", ko },
+];
 
 export const SYSTEMS: Record<string, SldSystem> = {
   haenyeo_support: {
     sources: [PV(), SHORE],
-    storage: [{ sym: "battery", ko: "배터리 팩" }],
-    loads: [DRIVE("추진 모터", "프로펠러"), HOTEL("선내 부하 (온열 쉼터 · 조명 · 항해장비)")],
+    storage: BATTERY("배터리 팩"),
+    loads: [DRIVE("추진 모터", "프로펠러"), HOTEL("선내 부하 (온열 쉼터 · 조명)"), EMERGENCY("비상 부하 (항해등 · 통신)")],
   },
   floating_shelter: {
     sources: [PV()],
-    storage: [{ sym: "battery", ko: "태양광 배터리" }],
-    loads: [HOTEL("온열기"), HOTEL("LED 조업 알림판 · 알림등"), [{ sym: "load", ko: "휴게실 조명" }]],
+    storage: BATTERY("태양광 배터리"),
+    loads: [HOTEL("온열기"), [{ sym: "load", ko: "휴게실 조명" }], EMERGENCY("비상 부하 (알림판 · 정박등)")],
     note: "계류식이라 추진 계통 없음",
   },
   debris_drone: {
     sources: [H2("수소 탱크")],
-    storage: [{ sym: "battery", ko: "배터리" }],
-    loads: [DRIVE("포드 모터", "프로펠러", 2), [{ sym: "inv", ko: "인버터" }, { sym: "motor", ko: "수거 컨베이어 모터" }], HOTEL("자율운항 제어기 · 센서")],
-    note: "무인선: 원격 비상 정지가 모선 차단기를 엶(개념)",
+    storage: BATTERY("배터리"),
+    loads: [DRIVE("포드 모터", "프로펠러", 2), [{ sym: "inv", ko: "인버터" }, { sym: "motor", ko: "수거 컨베이어 모터" }], EMERGENCY("자율운항 제어기 · 항해등 · 통신")],
+    note: "무인선: 원격 비상 정지가 주 차단기를 엶(개념)",
   },
   wind_ctv: {
     sources: [H2("수소 탱크 (저장실)")],
-    storage: [{ sym: "battery", ko: "배터리" }],
-    loads: [DRIVE("추진 모터", "추진기", 2), [{ sym: "inv", ko: "인버터" }, { sym: "motor", ko: "갑판 크레인" }], HOTEL("선내 부하 (승객석 · 조타실)")],
+    storage: BATTERY("배터리"),
+    loads: [DRIVE("추진 모터", "추진기", 2), [{ sym: "inv", ko: "인버터" }, { sym: "motor", ko: "갑판 크레인" }], HOTEL("선내 부하 (승객석 · 조타실)"), EMERGENCY("비상 부하 (항해등 · 통신 · 가스 감지)")],
   },
   electric_yacht: {
     sources: [PV(), SHORE],
-    storage: [{ sym: "battery", ko: "배터리 팩" }],
-    loads: [DRIVE("전기 모터", "프로펠러", 2), HOTEL("선내 부하 (객실 · 선수 침실 · 조명)")],
+    storage: BATTERY("배터리 팩"),
+    loads: [DRIVE("전기 모터", "프로펠러", 2), HOTEL("선내 부하 (객실 · 선수 침실 · 조명)"), EMERGENCY("비상 부하 (항해등 · 통신)")],
   },
 };
 
 /** 모르는 배는 가장 단순한 배터리 전기 추진으로 */
 export const systemOf = (slug: string): SldSystem =>
-  SYSTEMS[slug] ?? { sources: [SHORE], storage: [{ sym: "battery", ko: "배터리" }], loads: [DRIVE("추진 모터", "프로펠러")] };
+  SYSTEMS[slug] ?? { sources: [SHORE], storage: BATTERY("배터리"), loads: [DRIVE("추진 모터", "프로펠러"), EMERGENCY("비상 부하 (항해등 · 통신)")] };
 
 /**
  * 단선도 배치(화면 px). 가운데 세로 직류 모선, 왼쪽에 만드는 쪽 줄 + 배터리, 오른쪽에 쓰는 쪽 줄.
