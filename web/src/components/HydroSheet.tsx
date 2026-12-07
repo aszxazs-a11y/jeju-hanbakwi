@@ -64,7 +64,7 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
       }
       render={(w, h) => {
         const frame = 22;
-        const tableH = 22 + (rows.length + 1) * ROW;
+        const tableH = 22 + (rows.length + 2) * ROW; // 머리 줄은 단위가 길어 두 줄(ROW × 2)
         const chart = { x: frame + 70, y: frame + 46, w: w - SIDE_W - frame * 2 - 120, h: h - frame * 2 - tableH - 110 };
         const maxT = curve[curve.length - 1].draft * 1.06;
         const cy = (t: number) => chart.y + chart.h - (t / maxT) * chart.h;
@@ -124,7 +124,7 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
               </p>
               <table className="w-full table-fixed border border-blueprint-line/50 text-right tabular-nums">
                 <thead>
-                  <tr className="border-b border-blueprint-line/50" style={{ height: ROW }}>
+                  <tr className="border-b border-blueprint-line/50 leading-tight" style={{ height: ROW * 2 }}>
                     {["흘수 T mm", "Δ t", "∇ m³", "Awp m²", "TPC t/cm", "LCB m", "LCF m", "KB m", "KMt m", "BMl m", "MCT t·m/cm", "Cb", "Cw"].map((k) => (
                       <th key={k} className="border-l border-blueprint-line/20 px-1 font-bold first:border-l-0">
                         {k}

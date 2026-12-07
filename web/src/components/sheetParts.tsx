@@ -114,7 +114,7 @@ export function TitleBlock(props: { title: string; vessel: Vessel; drawingNo: st
           <p className="font-semibold">{v}</p>
         </div>
       ))}
-      <p className="col-span-4 border-t border-blueprint-line/40 px-2 py-1 text-blueprint-accent">학습용 개념 도면 · 트윈쉽스의 실제 설계가 아닙니다</p>
+      <p className="col-span-4 border-t border-blueprint-line/40 px-2 py-1 text-blueprint-accent">학습용 개념 도면 · 실제 설계 아님</p>
     </div>
   );
 }

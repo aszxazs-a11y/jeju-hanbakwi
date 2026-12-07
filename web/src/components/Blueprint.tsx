@@ -345,21 +345,29 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
 
       {/* 오른쪽 칸: 주요 요목 · 구획 목록 · 표제란 (좁은 화면은 아래 표제란만) */}
       {sheet.wide ? (
-        <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-3 text-[11px] text-blueprint-line">
-          <Table title="주요 요목 PRINCIPAL PARTICULARS" rows={rows} />
-          {sheet.inboard && <CompartmentTable sheet={sheet} />}
-          <div className="border border-blueprint-line/50">
-            <p className="border-b border-blueprint-line/50 px-2 py-1 font-bold">구획 · 장비 ROOMS &amp; EQUIPMENT</p>
-            <ol className="space-y-0.5 px-2 py-1.5">
+        // 표제란(도면번호 · 개정)은 늘 다 보여야 하므로 줄지 않게 하고, 자리가 모자라면 가운데 목록이 줄어듭니다
+        <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-1.5 overflow-hidden text-[11px] text-blueprint-line">
+          <div className="shrink-0">
+            <Table title="주요 요목 PRINCIPAL PARTICULARS" rows={rows} />
+          </div>
+          {sheet.inboard && (
+            <div className="shrink-0">
+              <CompartmentTable sheet={sheet} />
+            </div>
+          )}
+          <div className="min-h-0 overflow-hidden border border-blueprint-line/50">
+            <p className="border-b border-blueprint-line/50 px-2 py-0.5 font-bold">구획 · 장비 ROOMS &amp; EQUIPMENT</p>
+            {/* 두 줄로 나눠 높이를 절반으로(번호는 세로로 이어 읽게 column 방향) */}
+            <ol className="columns-2 gap-x-2 px-2 py-0.5 text-[10px] leading-snug">
               {sheet.rooms.map((r) => (
-                <li key={r.n} className="flex gap-2">
-                  <span className="w-4 text-right font-bold text-blueprint-accent">{r.n}</span>
-                  {r.text}
+                <li key={r.n} className="flex break-inside-avoid gap-1.5" title={r.text}>
+                  <span className="w-3.5 shrink-0 text-right font-bold text-blueprint-accent">{r.n}</span>
+                  <span className="truncate">{r.text}</span>
                 </li>
               ))}
             </ol>
           </div>
-          <div className="mt-auto">
+          <div className="mt-auto shrink-0">
             <GaTitle vessel={vessel} drawingNo={spec.drawingNo} />
           </div>
         </div>
@@ -374,8 +382,8 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
 
 /** 개정표 */
 const REVISIONS: Revision[] = [
-  ["A", "2026-12-01", "최초 작성(3면도 · 요목 · 표제란)"],
-  ["B", "2026-12-02", "내부 측면도 · 수밀격벽 · 구획표 추가"],
+  ["A", "2026-12-01", "최초 작성(3면도 · 요목)"],
+  ["B", "2026-12-02", "내부 측면도 · 격벽 · 구획표"],
 ];
 
 /** 일반배치도 표제란(도면 세트의 1번 시트) */
@@ -387,7 +395,7 @@ function GaTitle({ vessel, drawingNo }: { vessel: Vessel; drawingNo: string }) {
       vessel={vessel}
       drawingNo={info.no}
       sheet={info.of}
-      notes={["치수선 mm, 요목표 m · 모두 가정 값", "수밀격벽 · 구획은 안쪽 부품 위치로 정한 개념 배치"]}
+      notes={["치수선 mm · 요목 m, 모두 가정", "격벽 · 구획은 개념 배치"]}
       revisions={REVISIONS}
     />
   );
