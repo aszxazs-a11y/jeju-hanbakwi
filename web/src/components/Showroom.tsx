@@ -2,7 +2,7 @@
 
 // 3D 바다 쇼룸(Three.js): 흐린 날 실사 하늘(HDRI) 아래 잔잔한 바다에 고른 배 한 척을 띄우고 천천히 돌며 보여 줍니다.
 // - 햇빛 반짝임 · 거울 반사는 쓰지 않습니다(눈부시고, 내부 보기에서 반사가 조각나 화면이 갈라져 보였음).
-// - 외관: 끌어서 돌려 보기, 휠 · 두 손가락으로 확대
+// - 외관: 끌어서 돌려 보기, Ctrl(⌘) + 휠 · 두 손가락으로 확대(그냥 휠 · 세로 끌기는 페이지 스크롤)
 // - 내부 구조: 배를 누르면(또는 버튼) 배가 물 위로 들려 올라오고, 겉을 반 잘라 안쪽 부품과 이름표를 보여 줍니다.
 // 브라우저에서만 동작하므로 ShowroomView 를 통해 불러옵니다. 계산은 lib/showroom.ts, 배 모형은 lib/shipModels.ts.
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
+import { allowTouchScroll, letPageScroll, ZOOM_HINT } from "@/lib/orbitScroll";
 import { makeShip } from "@/lib/shipLoader";
 import { disposeShip } from "@/lib/shipModels";
 import {
@@ -175,6 +176,7 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
   const modeRef = useRef(mode);
   const clickRef = useRef(onShipClick);
   const [failed, setFailed] = useState(false);
+  const [zoomHint, setZoomHint] = useState(false); // 그냥 휠을 굴리면 확대 방법을 잠깐 안내
   // 배를 불러오는 중이면 0~1(내려받은 정도), 다 띄웠으면 null
   const [progress, setProgress] = useState<number | null>(0);
 
@@ -268,8 +270,16 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
     const holder = new THREE.Group();
     scene.add(holder);
 
-    // 돌려 보기: 끌어서 회전, 휠 · 두 손가락으로 확대. 물 아래로는 못 내려가게 합니다.
+    // 돌려 보기: 끌어서 회전, Ctrl(⌘) + 휠 · 두 손가락으로 확대. 물 아래로는 못 내려가게 합니다.
+    // 3D 위에서도 페이지가 스크롤되게: 그냥 휠 · 한 손가락 세로 끌기는 페이지로 넘깁니다(lib/orbitScroll.ts)
+    let hintTimer: ReturnType<typeof setTimeout> | undefined;
+    const freeWheel = letPageScroll(renderer.domElement, () => {
+      setZoomHint(true);
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => setZoomHint(false), 1600);
+    });
     const controls = new OrbitControls(camera, renderer.domElement);
+    allowTouchScroll(renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minPolarAngle = rad(15);
@@ -413,6 +423,8 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
       watch.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);
+      freeWheel();
+      clearTimeout(hintTimer);
       controls.dispose();
       for (const child of [...holder.children]) disposeShip(child);
       sea.geometry.dispose();
@@ -473,6 +485,11 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
   return (
     <div className={`relative ${className}`}>
       <div ref={box} className="absolute inset-0" aria-label={vessel ? `${vessel.name} 3D 모형` : "3D 바다 쇼룸"} />
+      {zoomHint && (
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-24 mx-auto w-fit rounded-pill bg-night/80 px-4 py-2 text-xs font-semibold text-mist backdrop-blur-md">
+          {ZOOM_HINT}
+        </p>
+      )}
       {progress !== null && (
         <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="w-52 rounded-card border border-white/15 bg-night/70 px-4 py-3 text-mist backdrop-blur-md">

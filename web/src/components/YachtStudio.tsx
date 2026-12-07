@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
+import { allowTouchScroll, letPageScroll, ZOOM_HINT } from "@/lib/orbitScroll";
 import { makeShip } from "@/lib/shipLoader";
 import { disposeShip } from "@/lib/shipModels";
 import { framing, rad, waterNormalPixels } from "@/lib/showroom";
@@ -176,6 +177,7 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
   const choiceRef = useRef(choice);
   const viewRef = useRef(view);
   const [failed, setFailed] = useState(false);
+  const [zoomHint, setZoomHint] = useState(false); // 그냥 휠을 굴리면 확대 방법을 잠깐 안내
   const [progress, setProgress] = useState<number | null>(0); // 불러오는 중이면 0~1
   const [shown, setShown] = useState(0); // 배를 띄울 때마다 +1 (구성 · 색 입히기를 다시 하라는 신호)
 
@@ -247,7 +249,15 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
     holder.add(zones);
     scene.add(holder);
 
+    // 3D 위에서도 페이지가 스크롤되게: 그냥 휠 · 한 손가락 세로 끌기는 페이지로 넘깁니다(lib/orbitScroll.ts)
+    let hintTimer: ReturnType<typeof setTimeout> | undefined;
+    const freeWheel = letPageScroll(renderer.domElement, () => {
+      setZoomHint(true);
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => setZoomHint(false), 1600);
+    });
     const controls = new OrbitControls(camera, renderer.domElement);
+    allowTouchScroll(renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minPolarAngle = rad(15);
@@ -340,6 +350,8 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
       renderer.setAnimationLoop(null);
       clearTimeout(resume);
       watch.disconnect();
+      freeWheel();
+      clearTimeout(hintTimer);
       controls.dispose();
       for (const child of [...holder.children]) disposeShip(child);
       sea.geometry.dispose();
@@ -451,6 +463,11 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
             </button>
           ))}
         </div>
+      )}
+      {zoomHint && (
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-24 mx-auto w-fit rounded-pill bg-night/80 px-4 py-2 text-xs font-semibold text-mist backdrop-blur-md">
+          {ZOOM_HINT}
+        </p>
       )}
       {progress !== null && (
         <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center">
