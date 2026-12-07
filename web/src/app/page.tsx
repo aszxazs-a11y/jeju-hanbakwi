@@ -1,6 +1,6 @@
 "use client";
 
-// 홈: 3D 바다 쇼룸(배 고르기 · 돌려 보기 · 설명) → 소개 → 해녀 숫자(공공데이터) → 트윈쉽스는 지금(사업 동향 → 관련 기사 · 공식 자료 링크)
+// 홈: 3D 바다 쇼룸(배 고르기 · 돌려 보기 · 설명) → 소개 → 트윈쉽스는 지금(사업 동향 → 관련 기사 · 공식 자료 링크)
 // 톤: 어두운 남청 섹션과 밝은 회청 섹션을 번갈아, 큰 제목 + 고정폭 작은 라벨 + 번호 탭(트윈쉽스 홈페이지 톤 참고)
 import { ArrowUpRight, CirclePlay, FileText, Newspaper } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -118,7 +118,7 @@ export default function HomePage() {
       </section>
       {blueprintOpen && current && <BlueprintDialog vessel={current} onClose={closeBlueprint} />}
 
-      {/* ── 01 소개 · 마을 검색(밝은 섹션) ── */}
+      {/* ── 01 소개(밝은 섹션) ── */}
       <section className="py-14 md:py-20">
         <p className={eyebrow}>01 · ABOUT</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>
