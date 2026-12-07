@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <p className="font-mono text-[11px] tracking-[0.14em] text-secondary">PRIVACY · 시행 {CONSENT_VERSION}</p>
       <h1 className="mt-2 text-2xl font-extrabold md:text-3xl">개인정보 처리방침</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        학습용 서비스 &lsquo;트윈쉽스가 그리는 제주의 배&rsquo;는 회원 가입 없이 쓰며, 개인정보가 오가는 곳은 챗봇(배 설계 도우미)뿐입니다.
+        학습용 서비스 &lsquo;트윈쉽스 제주 선박 3D 쇼룸&rsquo;는 회원 가입 없이 쓰며, 개인정보가 오가는 곳은 챗봇(배 설계 도우미)뿐입니다.
       </p>
 
       <section className="mt-6">

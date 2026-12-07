@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'api/api_client.dart';
 import 'vessel_app.dart';
 
-// 앱을 켜면 내 서비스(트윈쉽스가 그리는 제주의 배)가 뜹니다.
+// 앱을 켜면 내 서비스(트윈쉽스 제주 선박 3D 쇼룸)가 뜹니다.
 // 강사 샘플("제주 한 바퀴")은 app.dart 의 JejuApp 으로 남아 있고, 샘플 테스트(test/)가 그대로 확인합니다.
 // 내 서비스에는 아직 로그인 · 찜이 없어서 Supabase 로그인 준비는 하지 않습니다.
 Future<void> main() async {

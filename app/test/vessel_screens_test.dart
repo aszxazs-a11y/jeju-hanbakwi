@@ -69,13 +69,14 @@ void main() {
     });
   });
 
-  testWidgets('쇼룸 탭: 제목 · 배 카드 · 해녀 숫자 · 서버 표시, 바다 장면은 없다', (tester) async {
+  testWidgets('쇼룸 탭: 제목 · 배 카드 · 서버 표시, 바다 장면 · 해녀 숫자는 없다', (tester) async {
     await pumpVesselApp(tester, VesselFakeApi());
     expect(find.text('만든 사람: 이한길'), findsOneWidget);
     expect(find.text('해녀작업지원선'), findsOneWidget);
     expect(find.text('개념 치수 · 길이 20m · 폭 7m (가정)'), findsOneWidget);
-    expect(find.text('공공데이터로 본 제주 바다'), findsOneWidget);
     expect(find.text('● 서버(DB)에서 받은 데이터'), findsOneWidget);
+    // 12-07 에 뺀 것: 해녀 숫자 카드
+    expect(find.text('공공데이터로 본 제주 바다'), findsNothing);
     // 12-02 에 뺀 것: 바다 장면 탭 · 마을 검색 · 장면 미리보기 · 장면 수
     expect(find.text('바다 장면'), findsNothing);
     expect(find.byType(TextField), findsNothing);

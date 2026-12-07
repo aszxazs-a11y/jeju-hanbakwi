@@ -11,11 +11,11 @@ class Brand {
   static const String loginNotReady = '로그인 설정이 아직 없어요';
 }
 
-/// 내 서비스(트윈쉽스가 그리는 제주의 배) 문구. 웹 web/src/lib/brand.ts 와 같은 문구를 씁니다.
+/// 내 서비스(트윈쉽스 제주 선박 3D 쇼룸) 문구. 웹 web/src/lib/brand.ts 와 같은 문구를 씁니다.
 class VesselBrand {
-  static const String name = '트윈쉽스가 그리는 제주의 배';
+  static const String name = '트윈쉽스 제주 선박 3D 쇼룸';
   static const String subtitle = 'JEJU VESSEL SHOWROOM';
-  static const List<String> headline = ['트윈쉽스가 그리는', '제주의 배.'];
+  static const List<String> headline = ['트윈쉽스', '제주 선박 3D 쇼룸.'];
   static const String intro =
       '해녀를 돕는 배, 바다 쓰레기를 걷는 배, 해상풍력 단지로 사람을 나르는 배, 조용히 바다를 즐기는 배. '
       '제주 바다에 필요한 배 다섯 척을 개념 모형으로 띄워 봤어요.';

@@ -64,8 +64,6 @@ class VesselHomeScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     if (!data.loading) DataSourceNote(fromServer: data.fromServer, error: data.error),
                     const SizedBox(height: 24),
-                    const _HaenyeoNumbers(),
-                    const SizedBox(height: 24),
                     const LearningNote(),
                   ],
                 ),
@@ -113,67 +111,5 @@ class _VesselGrid extends StatelessWidget {
       );
     }
     return Column(children: rows);
-  }
-}
-
-/// 공공데이터에서 바로 뽑은 숫자 (data/public/README.md). 웹 홈과 같은 숫자 · 출처입니다.
-class _HaenyeoNumbers extends StatelessWidget {
-  const _HaenyeoNumbers();
-
-  @override
-  Widget build(BuildContext context) {
-    const big = TextStyle(fontSize: 28, fontWeight: FontWeight.w800);
-    const unit = TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted);
-    const small = TextStyle(fontSize: 13, color: AppColors.muted);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('공공데이터로 본 제주 바다', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
-            const SizedBox(height: 4),
-            const Text('줄어드는 해녀, 배가 도울 수 있는 일.', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 32,
-              runSpacing: 12,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: '4,011'),
-                          const TextSpan(text: '명', style: unit),
-                          TextSpan(text: '  →  ', style: unit.copyWith(fontSize: 20)),
-                          const TextSpan(text: '2,371'),
-                          const TextSpan(text: '명', style: unit),
-                        ],
-                      ),
-                      style: big,
-                    ),
-                    const Text('제주 해녀 수, 2016 → 2025 (10년 새 41% 감소)', style: small),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('63%', style: big.copyWith(color: AppColors.primary)),
-                    const Text('2025년 해녀 중 70세 이상', style: small),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              '출처: 제주특별자치도_해녀인구현황 (공공데이터포털, 2025-12-31 기준)',
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

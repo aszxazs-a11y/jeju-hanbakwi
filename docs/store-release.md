@@ -73,7 +73,7 @@ flutter build appbundle --release --dart-define-from-file=env.json
 
 ### 5. Play Console 에 앱 만들고 정보 채우기
 
-1. **앱 만들기**: 앱 이름 '트윈쉽스가 그리는 제주의 배', 기본 언어 한국어, 앱(게임 아님), 무료.
+1. **앱 만들기**: 앱 이름 '트윈쉽스 제주 선박 3D 쇼룸', 기본 언어 한국어, 앱(게임 아님), 무료.
 2. **앱 콘텐츠**(대시보드의 "앱 설정")
    - 개인정보처리방침: `https://jeju-hanbakwi-aszxazs.vercel.app/privacy`
    - 광고: 없음 · 앱 접근 권한: 로그인 없이 모든 기능 사용 가능

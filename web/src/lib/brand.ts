@@ -1,13 +1,13 @@
 // 서비스 이름과 문구를 한 곳에 모았습니다. 브랜드를 바꾸려면 여기만 고치세요.
 // 주제: 트윈쉽스가 설계하는 제주의 배를 3D 바다 쇼룸에서 가까이 보여 주기 (docs/PLAN.md)
 export const BRAND = {
-  name: "트윈쉽스가 그리는 제주의 배",
+  name: "트윈쉽스 제주 선박 3D 쇼룸",
   // 헤더 서비스 이름 옆 작은 영문 부제, 쇼룸 위 고정폭 라벨
   subtitle: "JEJU VESSEL SHOWROOM",
   eyebrow: "JEJU SEA → CONCEPT VESSEL",
   // 쇼룸 큰 제목 두 줄(둘째 줄은 청록)
-  headline: ["트윈쉽스가 그리는", "제주의 배."],
-  tagline: "제주 바다 3D 쇼룸 · 학습용 개념 모형",
+  headline: ["트윈쉽스", "제주 선박 3D 쇼룸."],
+  tagline: "학습용 개념 모형",
   description: "트윈쉽스가 설계하는 제주의 배를 3D 바다 위에 띄워 가까이 둘러봅니다. (학습용 개념 모형, 실제 설계 아님)",
   intro:
     "해녀를 돕는 배, 바다 쓰레기를 걷는 배, 해상풍력 단지로 사람을 나르는 배, 조용히 바다를 즐기는 배. 제주 바다에 필요한 배 다섯 척을 개념 모형으로 띄워 봤어요.",
@@ -23,14 +23,14 @@ export const BRAND = {
 export const NAV_ITEMS = [
   { href: "/#showroom", label: "쇼룸", icon: "ship" },
   { href: "/#now", label: "트윈쉽스 지금", icon: "news" },
-  { href: "/yacht", label: "프라이빗 요트", icon: "yacht" },
+  { href: "/yacht", label: "요트 주문제작", icon: "yacht" },
 ] as const;
 
-// 프라이빗 전기 요트 꾸미기(/yacht). 고급 레저 요트 유형을 샘플로 색 · 마감을 골라 보는 창(주문서 아님)
+// 요트 주문제작(/yacht). 고급 레저 전기 요트 유형을 샘플로 색 · 마감을 골라 보는 창(실제 주문서 아님)
 export const YACHT = {
-  title: "프라이빗 전기 요트",
+  title: "요트 주문제작",
   description: "해외 고급 전기 요트 유형을 샘플로, 선체색 · 마감 · 지붕을 골라 3D 로 꾸며 봐요. (학습용 개념 모형)",
-  eyebrow: "PRIVATE ELECTRIC YACHT → STUDIO",
+  eyebrow: "CUSTOM YACHT → STUDIO",
   headline: ["나만의 전기 요트를,", "제주 바다 위에."],
   intro: "해외에서 자리 잡은 솔라 전기 쌍동선 · 전기 데이 크루저 유형을 샘플로 골라, 3D 로 둘러보며 꾸며 보세요.",
   // 실제 판매 · 주문으로 오해하지 않도록 화면 위에 함께 보여 줍니다.

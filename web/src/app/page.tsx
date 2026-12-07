@@ -131,35 +131,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 공공데이터 숫자(어두운 섹션, 화면 폭 가득) — 출처: data/public/README.md ── */}
-      <section aria-label="제주 해녀 숫자" className="full-bleed bg-night text-mist">
-        <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-          <p className={eyebrowDark}>PUBLIC DATA → JEJU HAENYEO</p>
-          <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>
-            줄어드는 해녀,
-            <br />
-            <span className="text-primary">배가 도울 수 있는 일.</span>
-          </h2>
-          <div className="mt-10 grid gap-8 border-t border-white/15 pt-8 md:grid-cols-2">
-            <div>
-              <p className={`${headline} text-5xl md:text-7xl`}>
-                4,011<span className="text-xl font-semibold text-mist/60">명</span>
-                <span className="mx-3 text-mist/40">→</span>
-                2,371<span className="text-xl font-semibold text-mist/60">명</span>
-              </p>
-              <p className="mt-2 text-sm text-mist/70">제주 해녀 수, 2016 → 2025 (10년 새 41% 감소)</p>
-            </div>
-            <div>
-              <p className={`${headline} text-5xl text-primary md:text-7xl`}>63%</p>
-              <p className="mt-2 text-sm text-mist/70">2025년 해녀 중 70세 이상</p>
-            </div>
-          </div>
-          <p className="mt-8 text-xs text-mist/55">
-            출처: 제주특별자치도_해녀인구현황 (공공데이터포털, 2025-12-31 기준)
-          </p>
-        </div>
-      </section>
-
       {/* ── 02 트윈쉽스는 지금(밝은 섹션): 사업 동향 카드 → 누르면 관련 기사 · 공식 자료가 새 창으로 ── */}
       <section id="now" aria-label="트윈쉽스는 지금" className="scroll-mt-14 py-14 md:py-20">
         <p className={eyebrow}>02 · TWINSHIPS NOW</p>
