@@ -6,6 +6,7 @@ import { btnGhostDark, btnPrimary, eyebrowDark } from "@/components/ui";
 import type { ShowroomMode } from "@/components/Showroom";
 import { formatAssumedSize } from "@/lib/scenes";
 import type { Vessel } from "@/lib/types";
+import { safeHref } from "@/lib/securityHeaders";
 
 type Props = {
   vessel: Vessel;
@@ -49,8 +50,9 @@ export function ShowroomPanel({ vessel, mode, onModeChange, onOpenBlueprint, cla
           {inside ? <Box size={16} aria-hidden="true" /> : <ScanEye size={16} aria-hidden="true" />}
           {inside ? "외관 보기" : "내부 구조 보기"}
         </button>
-        {vessel.source_url && (
-          <a href={vessel.source_url} target="_blank" rel="noreferrer" className={btnGhostDark}>
+        {/* DB 에서 온 주소는 https 일 때만 링크로(lib/securityHeaders.ts) */}
+        {safeHref(vessel.source_url) && (
+          <a href={safeHref(vessel.source_url)!} target="_blank" rel="noreferrer" className={btnGhostDark}>
             <ExternalLink size={16} aria-hidden="true" />
             트윈쉽스
           </a>

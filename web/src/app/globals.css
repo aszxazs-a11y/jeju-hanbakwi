@@ -33,11 +33,12 @@
   --radius-card: 2px; /* 사진 · 카드는 거의 각지게(설계 도면 같은 단정함) */
   --radius-pill: 999px; /* 작은 버튼 · 토글만 알약 */
 
-  /* Pretendard 가 PC 에 없으면 시스템 기본 글꼴로 보입니다 */
-  --font-sans: "Pretendard", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  /* 내려받는 웹폰트의 이름은 "Pretendard Variable" 입니다(layout.tsx 의 CSS). 이 이름이 없으면 받아 놓고도 쓰지 않습니다.
+     못 받으면 PC 에 깔린 Pretendard, 그것도 없으면 시스템 기본 글꼴로 보입니다 */
+  --font-sans: "Pretendard Variable", "Pretendard", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
   /* 작은 영문 라벨(예: JEJU VESSELS → 3D SHOWROOM)용 고정폭 글꼴. 내려받지 않고 기기 글꼴을 씀.
      고정폭 글꼴에는 한글이 없어 그대로 두면 굴림 같은 낡은 글꼴로 바뀌므로, 한글은 Pretendard 로 이어 받습니다 */
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Pretendard", "Malgun Gothic", monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Pretendard Variable", "Pretendard", "Malgun Gothic", monospace;
 }
 
 /* 도면 시트가 SVG 안에서 var() 로만 읽는 색. Tailwind 는 클래스에 안 쓰인 토큰을 빼 버리므로 static 으로 항상 내보냄 */

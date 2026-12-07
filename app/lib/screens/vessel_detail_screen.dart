@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../controllers/vessel_data_controller.dart';
+import '../links.dart';
 import '../theme.dart';
 import '../vessels.dart';
 import '../widgets/chat_sheet.dart';
@@ -98,9 +99,10 @@ class VesselDetailScreen extends StatelessWidget {
                           icon: const Icon(Icons.view_in_ar, size: 16),
                           label: const Text('3D · 도면 보기'),
                         ),
-                        if (vessel.sourceUrl != null)
+                        // 서버에서 온 주소는 https 일 때만 버튼을 보여 주고 엽니다(links.dart)
+                        if (safeLink(vessel.sourceUrl) case final source?)
                           OutlinedButton.icon(
-                            onPressed: () => launchUrl(Uri.parse(vessel.sourceUrl!), mode: LaunchMode.externalApplication),
+                            onPressed: () => launchUrl(source, mode: LaunchMode.externalApplication),
                             icon: const Icon(Icons.open_in_new, size: 16),
                             label: const Text('트윈쉽스 홈페이지'),
                           ),

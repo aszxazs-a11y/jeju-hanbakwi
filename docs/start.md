@@ -8,7 +8,7 @@
 | 무엇 | 주소 |
 |---|---|
 | 웹 | <https://jeju-hanbakwi-aszxazs.vercel.app> |
-| 서버(API) 주소 목록 | <https://jeju-hanbakwi-api-mocha.vercel.app/docs> |
+| 서버(API) 응답 예 | <https://jeju-hanbakwi-api-mocha.vercel.app/vessels> (주소 목록 화면 `/docs` 는 운영에서 닫혀 있고, 내 컴퓨터 서버에서 열림) |
 | 개인정보 처리방침 | <https://jeju-hanbakwi-aszxazs.vercel.app/privacy> |
 
 폰으로는 [QR 코드](../portfolio/qr_web.png)를 찍으면 됩니다. `my-jeju` 브랜치에 푸시하면 Vercel 이 웹과 서버를 자동으로 다시 배포합니다.

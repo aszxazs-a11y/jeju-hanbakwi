@@ -12,6 +12,7 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
 """
 
 import hmac
+import logging
 
 from fastapi import Header, HTTPException, Request
 
@@ -19,13 +20,20 @@ from config import settings
 from services.gemini import GeminiClient
 from services.limits import FailureGuard, RateLimiter
 
+# 보안 기록: 누가(IP) 언제 관리자 문을 두드렸다 실패했는지 남깁니다(서버 로그). 암호 값은 절대 적지 않습니다.
+security_log = logging.getLogger("security")
+
 ADMIN_TOKEN_MIN = 12   # 이보다 짧은 암호는 쉽게 맞힐 수 있어 관리자 모드를 켜지 않습니다
 
 
 def client_ip(request: Request) -> str:
     """요청한 사람의 주소. (Vercel 뒤에서는 X-Forwarded-For 의 첫 주소가 사용자)"""
-    forwarded = request.headers.get("x-forwarded-for", "")
-    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    # Vercel 이 직접 적어 주는 값(x-vercel-forwarded-for · x-real-ip)을 먼저 믿습니다. 요청한 쪽이 지어낼 수 없는 값입니다.
+    for name in ("x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"):
+        value = request.headers.get(name, "").split(",")[0].strip()
+        if value:
+            return value
+    return request.client.host if request.client else "unknown"
 
 
 def _gemini(max_tokens: int) -> GeminiClient:
@@ -76,9 +84,11 @@ def require_admin(request: Request, x_admin_token: str | None = Header(default=N
         )
     who = client_ip(request)
     if admin_guard.blocked(who):
+        security_log.warning("관리자 잠금 중 요청 ip=%s path=%s", who, request.url.path)
         raise HTTPException(status_code=429, detail="관리자 암호를 여러 번 틀려 잠시 막았어요. 10분 뒤에 다시 시도해 주세요.")
     # compare_digest: 글자를 앞에서부터 비교하다 멈추면 걸린 시간으로 암호를 짐작할 수 있어, 늘 끝까지 비교합니다.
     if x_admin_token and hmac.compare_digest(x_admin_token.encode(), token.encode()):
         return
     admin_guard.fail(who)
+    security_log.warning("관리자 암호 실패 ip=%s path=%s", who, request.url.path)
     raise HTTPException(status_code=403, detail="관리자 암호가 맞지 않아요.")

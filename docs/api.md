@@ -3,7 +3,7 @@
 웹(Next.js)과 앱(Flutter)이 함께 쓰는 약속입니다. 서버(FastAPI)는 이 문서대로 응답합니다.
 
 - 로컬 주소: `http://localhost:8000` (안드로이드 에뮬레이터에서는 `http://10.0.2.2:8000`)
-- 직접 눌러 보기: `http://localhost:8000/docs`
+- 직접 눌러 보기: `http://localhost:8000/docs` (내 컴퓨터 서버에서만. 운영 서버는 `/docs` · `/openapi.json` 을 닫습니다 — [보안 점검](security.md))
 - 모든 응답은 JSON, 오류는 `{ "detail": "설명" }`
 - 로그인이 필요한 주소는 `Authorization: Bearer <Supabase 액세스 토큰>` 헤더가 있어야 하고, 없거나 틀리면 `401`
 

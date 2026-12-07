@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../links.dart';
 import '../theme.dart';
 import '../widgets/state_views.dart';
 
@@ -38,6 +40,15 @@ class _VesselShowroomScreenState extends State<VesselShowroomScreen> {
         ..setBackgroundColor(AppColors.night)
         ..setNavigationDelegate(
           NavigationDelegate(
+            // 웹뷰 안에서는 우리 웹 화면만. 다른 사이트 링크(트윈쉽스 홈페이지 등)는 바깥 브라우저로 넘깁니다.
+            // (웹뷰에는 주소창이 없어, 안에서 다른 사이트로 넘어가면 어디에 있는지 알 수 없음)
+            onNavigationRequest: (request) {
+              final target = Uri.tryParse(request.url);
+              if (target != null && isSameSite(Uri.parse(widget.url), target)) return NavigationDecision.navigate;
+              final outside = safeLink(request.url);
+              if (outside != null) launchUrl(outside, mode: LaunchMode.externalApplication);
+              return NavigationDecision.prevent;
+            },
             onPageFinished: (_) {
               if (mounted) setState(() => _loading = false);
             },

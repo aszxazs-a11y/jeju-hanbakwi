@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/now_controller.dart';
+import '../links.dart';
 import '../theme.dart';
 import '../twinships.dart';
 import '../widgets/load_more_footer.dart';
@@ -105,7 +106,11 @@ class _NowCard extends StatelessWidget {
     final news = link.kind == NowLinkKind.news;
     return Card(
       child: InkWell(
-        onTap: () => launchUrl(Uri.parse(link.href), mode: LaunchMode.externalApplication),
+        // 서버에서 온 주소는 https 일 때만 엽니다(links.dart)
+        onTap: () {
+          final uri = safeLink(link.href);
+          if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
+        },
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -137,7 +142,10 @@ class _NowCard extends StatelessWidget {
               if (item.video case final video?) ...[
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: () => launchUrl(Uri.parse(video.href), mode: LaunchMode.externalApplication),
+                  onPressed: () {
+                    final uri = safeLink(video.href);
+                    if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
+                  },
                   icon: const Icon(Icons.play_circle_outline, size: 18),
                   label: Text(video.label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   style: OutlinedButton.styleFrom(

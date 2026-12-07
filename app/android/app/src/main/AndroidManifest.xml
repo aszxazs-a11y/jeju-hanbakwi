@@ -1,8 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 서버(API)와 통신하려면 인터넷 권한이 필요합니다. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- allowBackup=false: 앱 자료(동의 기록 등)를 기기 백업 · 다른 기기 복원으로 빼낼 수 없게 합니다(OWASP 모바일 점검, docs/security.md) -->
     <application
         android:label="제주의 배"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

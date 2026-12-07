@@ -16,6 +16,7 @@ import { setChatVessel } from "@/lib/chatVessel";
 import { prefetchShip } from "@/lib/shipLoader";
 import { useNowItems } from "@/hooks/useNowItems";
 import { TWINSHIPS_NOW, groupByYear, type NowItem } from "@/lib/twinships";
+import { safeHref } from "@/lib/securityHeaders";
 
 /** 01, 02 … 두 자리 번호 */
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -198,7 +199,8 @@ function NowCard({ item }: { item: NowItem }) {
       <h3 className="mt-3 text-xl font-bold tracking-[-0.03em] text-ink">{item.title}</h3>
       <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{item.body}</p>
       <a
-        href={link.href}
+        // DB 에서 온 주소는 https 일 때만 링크로(아니면 눌러도 아무 일 없음)
+        href={safeHref(link.href) ?? undefined}
         target="_blank"
         rel="noreferrer"
         className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm font-semibold text-secondary after:absolute after:inset-0 after:rounded-card after:content-['']"
@@ -215,7 +217,7 @@ function NowCard({ item }: { item: NowItem }) {
           <span className="sr-only">(새 창)</span>
         </span>
       </a>
-      {video && (
+      {video && safeHref(video.href) && (
         <a
           href={video.href}
           target="_blank"

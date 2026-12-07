@@ -22,7 +22,7 @@
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 1 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-aszxazs.vercel.app> · 서버 <https://jeju-hanbakwi-api-mocha.vercel.app/docs> |
+| 1 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-aszxazs.vercel.app> · 서버 <https://jeju-hanbakwi-api-mocha.vercel.app/vessels> (주소 목록 화면 `/docs` 는 보안상 운영에서 닫음 · 내 컴퓨터에서는 열림) |
 | 2 | 배포 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) (아래 그림) |
 | 3 | 포트폴리오 PPT (중간 발표, 14장) | [portfolio/jeju_vessel_portfolio.pptx](portfolio/jeju_vessel_portfolio.pptx) · 바로 보기 [PDF](portfolio/jeju_vessel_portfolio.pdf) |
 | 4 | 기능 소개 영상 | ⏳ 최종 발표 전에 [portfolio/](portfolio/README.md) 에 넣음 |
@@ -75,6 +75,7 @@ git checkout my-jeju
 | [시작하는 방법](docs/start.md) | 배포본 보기, 준비물, 설치 · 켜기 · 끄기, 앱(에뮬레이터 · APK), 검사, 다시 올리기, 막힐 때 |
 | [관리자 사용법](docs/admin-guide.md) | 넘겨받은 분께 주는 한 장: 들어가기 · 소식 카드 · 배 · AI 에게 시키기 · 막힐 때 · 암호 바꾸기 |
 | [개인정보 처리방침](docs/privacy.md) | 챗봇 수집 · 이용 동의서, 동의 절차(웹 · 앱), 국외 이전(Gemini) |
+| [보안 점검](docs/security.md) | OWASP 기준 웹 · 서버 · 앱 점검 결과, 고친 것과 남은 위험, 다시 점검하는 방법 |
 | [스토어 배포](docs/store-release.md) | 구글 플레이 · 앱 스토어 조건(비용 · 테스트 · 심사), 서명 키, AAB, 데이터 보안 양식 |
 | [기획](docs/PLAN.md) | 주제를 고른 까닭과 범위 |
 | [배 생김새 조사](docs/vessel-research.md) · [도면 조사](docs/drawing-research.md) | 배 5척 구성 · 현업 도면은 무엇을 그리나 |

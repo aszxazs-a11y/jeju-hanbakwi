@@ -15,19 +15,17 @@ from fastapi.responses import JSONResponse
 
 from config import settings
 from routers import admin, chat, now, scenes, spots, system
+from security import add_security_headers, cors_options, docs_options
 from services.errors import ServiceError
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
+# 운영(배포)에서는 /docs · /openapi.json 을 닫습니다(관리자 주소 목록이 그대로 보이므로). 내 컴퓨터에서는 그대로 열립니다.
+app = FastAPI(title="트윈쉽스 제주 선박 3D 쇼룸 API", version="1.2.0", **docs_options(settings.production))
 
-# 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.allowed_origins,
-    # 개발 중에는 localhost 의 어떤 포트든 허용 (Flutter 웹은 실행할 때마다 포트가 바뀝니다)
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# 모든 응답에 보안 머리글(security.py)
+app.middleware("http")(add_security_headers)
+
+# 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다. 필요한 방식 · 머리글만, localhost 는 개발할 때만.
+app.add_middleware(CORSMiddleware, **cors_options(settings.allowed_origins, settings.production))
 
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.
 app.include_router(system.router)   # /health

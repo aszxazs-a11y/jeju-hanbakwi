@@ -30,6 +30,10 @@ class Settings:
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
+    # 운영(배포) 서버인지. Vercel 은 VERCEL=1 을 스스로 넣어 줍니다. 다른 곳에 올릴 때는 APP_ENV=production.
+    # 운영에서는 /docs 를 닫고 localhost 의 CORS 를 막습니다(security.py).
+    production = bool(_env("VERCEL")) or _env("APP_ENV").lower() == "production"
+
     # 관리자 암호 (웹 /admin). 12자 이상이어야 관리자 모드가 켜집니다. 비우면 관리자 주소는 모두 503.
     # 넘겨받은 사람에게 따로 전하고, 코드 · 문서 · 채팅에 적지 않습니다. 바꾸려면 이 값만 바꾸고 서버를 다시 켭니다.
     admin_token = _env("ADMIN_TOKEN")

@@ -56,7 +56,7 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 |---|---|
 | `/health` | `{"status":"ok"}` |
 | `/status` | `database: "ok"`, `spots: 68`, `photos: 55` |
-| `/docs` | 주소 목록 화면 |
+| `/docs` | 주소 목록 화면 — **운영(Vercel)에서는 404**(관리자 주소 목록이 보이지 않게 닫음, [보안 점검](security.md)). 내 컴퓨터 서버에서만 열림 |
 | `/spots/1` | `image_url` 이 `https://` 로 시작 |
 
 `image_url` 이 `http://` 로 나오면 환경변수 `PUBLIC_API_URL` 에 서버 주소를 넣고 다시 배포합니다.
