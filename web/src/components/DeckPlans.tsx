@@ -5,7 +5,7 @@
 import { ACCENT, KeyList, LINE, SheetFrame, SIDE_W, Table, ViewTitle } from "@/components/sheetParts";
 import { GaSym } from "@/components/GaSymbol";
 import { PlanCanvas, useShipScene } from "@/components/PlanCanvas";
-import { formatMm, frameStations, gridLayout, spreadMarks } from "@/lib/blueprint";
+import { formatMm, frameStations, gridLayout, printScale, spreadMarks } from "@/lib/blueprint";
 import { DECK_CUT, deckLevels, numberParts } from "@/lib/deckPlans";
 import { countSymbols, SYMBOL_KINDS, symbolLevel } from "@/lib/gaSymbols";
 import type { Vessel } from "@/lib/types";
@@ -67,6 +67,7 @@ export default function DeckPlans({ vessel, className = "" }: { vessel: Vessel; 
         const area = { x: frame + 40, y: frame + 8, w: w - SIDE_W - frame * 2 - 70, h: h - frame * 2 - 30 };
         const { s, rects } = gridLayout(area, size.x, size.z, levels.length, 34, 34);
         return {
+          scale: printScale(s, w),
           svg: (
             <g>
               {levels.map((lv, i) => {

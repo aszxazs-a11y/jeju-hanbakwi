@@ -68,6 +68,17 @@ export function sheetInfo(baseNo: string, id: SheetId) {
   return { no, of: `SHEET ${i + 1} OF ${DRAWING_SHEETS.length}`, ...sheet };
 }
 
+/**
+ * 표제란에 적는 축척. 화면에서는 창 크기에 따라 그림 크기가 바뀌므로, "이 시트를 A3(가로 420mm)에 꽉 차게 뽑았을 때"를 기준으로 적습니다.
+ * s = 1m 당 픽셀, sheetW = 시트 가로 픽셀. 그림이 모형에서 같은 배율로 뽑은 것이라 NTS(축척 없음)가 아닙니다.
+ */
+export function printScale(s: number, sheetW: number, paperMm = 420) {
+  if (!(s > 0) || !(sheetW > 0)) return "NTS";
+  const n = (1000 * sheetW) / (paperMm * s);
+  const step = n >= 100 ? 10 : n >= 20 ? 5 : 1;
+  return `약 1:${Math.round(n / step) * step} (A3)`;
+}
+
 /** 사람이 읽는 치수 글자. 소수 첫째 자리까지(.0 은 뺌) */
 export function formatMeters(m: number) {
   const r = Math.round(m * 10) / 10;

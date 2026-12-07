@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { ACCENT, FIRE, KeyList, LINE, SheetFrame, SIDE_W, ViewTitle } from "@/components/sheetParts";
 import { useShipScene } from "@/components/PlanCanvas";
-import { frameStations } from "@/lib/blueprint";
+import { frameStations, printScale } from "@/lib/blueprint";
 import { deckY, keelY, sectionPoints, type HullParams } from "@/lib/hullForm";
 import { scaleHull } from "@/lib/linesPlan";
 import { HULLS } from "@/lib/shipModels";
@@ -117,6 +117,7 @@ export default function TankPlan({ vessel, className = "" }: { vessel: Vessel; c
         };
         const rect = (x0: number, y0: number, x1: number, y1: number) => ({ x: Math.min(x0, x1), y: Math.min(y0, y1), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0) });
         return {
+          scale: printScale(s, w),
           svg: (
             <g>
               <defs>

@@ -6,7 +6,7 @@
 // 3D 모형 없이 선형 숫자(hulls.json)만으로 그리므로 WebGL 이 필요 없습니다. 계산은 lib/linesPlan.ts.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCENT, LINE, SheetBorder, Table, TitleBlock } from "@/components/sheetParts";
-import { formatMeters, formatMm, sheetInfo, sheetSize } from "@/lib/blueprint";
+import { formatMeters, formatMm, printScale, sheetInfo, sheetSize } from "@/lib/blueprint";
 import type { HullParams } from "@/lib/hullForm";
 import { linesLayout, linesPlan, offsetText, scaleHull, type Lines, type Pt } from "@/lib/linesPlan";
 import { HULLS, shipSpec } from "@/lib/shipModels";
@@ -266,6 +266,7 @@ function Sheet(props: { w: number; h: number; lines: Lines; vessel: Vessel; spec
             vessel={vessel}
             drawingNo={info.no}
             sheet={info.of}
+            scale={printScale(s, w)}
             notes={[
               "오프셋 mm · 높이는 BL 위, 반폭은 CL 에서",
               "선형 숫자(hulls.json)로 계산한 개념 선형 · 가정 값",

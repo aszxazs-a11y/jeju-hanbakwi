@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, sheetSize, spreadMarks } from "./blueprint";
+import { printScale, blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, sheetSize, spreadMarks } from "./blueprint";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip } from "./shipModels";
 
@@ -146,5 +146,21 @@ describe("번호 원 비켜 놓기", () => {
     const out = spreadMarks([{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 100, y: 0 }]);
     for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) expect(Math.hypot(out[i].x - out[j].x, out[i].y - out[j].y)).toBeGreaterThanOrEqual(17);
     expect(out[3]).toEqual({ x: 100, y: 0 });
+  });
+});
+
+describe("printScale", () => {
+  it("A3(420mm)에 꽉 차게 뽑았을 때의 축척: 1m 가 몇 mm 로 그려지는지에서 구한다", () => {
+    // 시트 1050px 가 420mm → 1px = 0.4mm. 1m = 50px = 20mm → 1:50
+    expect(printScale(50, 1050)).toBe("약 1:50 (A3)");
+  });
+
+  it("읽기 쉽게 5 · 10 단위로 맞춘다", () => {
+    expect(printScale(46, 1050)).toBe("약 1:55 (A3)"); // 54.3 → 55
+    expect(printScale(20, 1050)).toBe("약 1:130 (A3)"); // 125 → 130
+  });
+
+  it("값이 없으면 NTS", () => {
+    expect(printScale(0, 1050)).toBe("NTS");
   });
 });

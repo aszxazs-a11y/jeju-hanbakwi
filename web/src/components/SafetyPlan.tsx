@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { FIRE, KeyList, LIFE, LINE, SheetFrame, SIDE_W, ViewTitle } from "@/components/sheetParts";
 import { PlanCanvas, useShipScene } from "@/components/PlanCanvas";
-import { gridLayout } from "@/lib/blueprint";
+import { gridLayout, printScale } from "@/lib/blueprint";
 import { DECK_CUT } from "@/lib/deckPlans";
 import type { HullParams } from "@/lib/hullForm";
 import { scaleHull } from "@/lib/linesPlan";
@@ -75,6 +75,7 @@ export default function SafetyPlan({ vessel, className = "" }: { vessel: Vessel;
         const pz = (z: number) => r.y + (z - scene.box.min.z) * s;
         const sym = Math.max(8, Math.min(13, s * 0.35));
         return {
+          scale: printScale(s, w),
           under: <PlanCanvas scene={scene} w={w} h={h} views={[{ rect: r, cut: scene.deckY + DECK_CUT }]} fade={0.45} />,
           svg: (
             <g>

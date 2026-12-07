@@ -74,8 +74,9 @@ export function Table({ title, rows, keyWidth = 64 }: { title: string; rows: [st
 export type Revision = [string, string, string];
 
 /** 표제란: 실제 도면 오른쪽 아래 칸 형식(도면명 · 선명 · 시트 번호 · 주기 · 개정표 · 도면번호 · 축척 · 작성) */
-export function TitleBlock(props: { title: string; vessel: Vessel; drawingNo: string; sheet: string; notes: string[]; revisions: Revision[] }) {
-  const { title, vessel, drawingNo, sheet, notes, revisions } = props;
+export function TitleBlock(props: { title: string; vessel: Vessel; drawingNo: string; sheet: string; notes: string[]; revisions: Revision[]; scale?: string }) {
+  // scale 을 안 주면 NTS(축척 없음): 곡선 · 계통도처럼 길이를 재는 그림이 아닌 시트
+  const { title, vessel, drawingNo, sheet, notes, revisions, scale = "NTS" } = props;
   return (
     <div className="grid grid-cols-4 border border-blueprint-line/60 text-[10px] leading-tight">
       <div className="col-span-4 border-b border-blueprint-line/40 px-2 py-1">
@@ -105,7 +106,7 @@ export function TitleBlock(props: { title: string; vessel: Vessel; drawingNo: st
       </div>
       {[
         ["도면번호", drawingNo],
-        ["축척", "NTS"],
+        ["축척", scale],
         ["작성", BRAND.author],
         ["개정", revisions[revisions.length - 1][0]],
       ].map(([k, v]) => (
@@ -135,7 +136,7 @@ export function SheetFrame(props: {
   side?: ReactNode;
   ariaLabel: string;
   className?: string;
-  render: (w: number, h: number) => { svg: ReactNode; html?: ReactNode; under?: ReactNode };
+  render: (w: number, h: number) => { svg: ReactNode; html?: ReactNode; under?: ReactNode; scale?: string };
 }) {
   const { vessel, sheet, notes, revisions, side, ariaLabel, className = "", render } = props;
   const box = useRef<HTMLDivElement>(null);
@@ -176,7 +177,7 @@ export function SheetFrame(props: {
             <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-2 overflow-hidden text-[11px] text-blueprint-line">
               <div className="flex min-h-0 flex-col gap-2 overflow-hidden">{side}</div>
               <div className="mt-auto shrink-0">
-                <TitleBlock title={`${info.ko} · ${info.en}`} vessel={vessel} drawingNo={info.no} sheet={info.of} notes={notes} revisions={revisions} />
+                <TitleBlock title={`${info.ko} · ${info.en}`} vessel={vessel} drawingNo={info.no} sheet={info.of} notes={notes} revisions={revisions} scale={drawn.scale} />
               </div>
             </div>
           </>

@@ -16,6 +16,7 @@ import {
   compartments,
   formatMeters,
   formatMm,
+  printScale,
   frameStations,
   sheetInfo,
   type Compartment,
@@ -235,7 +236,7 @@ function CompactMarks({ sheet }: { sheet: Sheet }) {
         측면도 · 전장 {formatMeters(sheet.hullX[1] - sheet.hullX[0])}
       </span>
       <span className={t} style={{ left: sheet.plan.x, top: sheet.plan.y - 14 }}>
-        평면도 · 폭 {formatMeters(sheet.max.z - sheet.min.z)}
+        평면도 · 최대폭 {formatMeters(sheet.max.z - sheet.min.z)}
       </span>
       <span className={t} style={{ left: sheet.front.x, top: sheet.front.y - 14 }}>
         정면도
@@ -263,9 +264,10 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
   );
   const rows: [string, string][] = [
     ["전장 LOA", `${formatMeters(L)} (가정)`],
+    // 형폭 = 선체만의 폭(가정 치수), 최대폭 = 방현재 · 발판 · 두 선체까지 넣은 모형의 실제 폭(평면도 치수선과 같은 값)
     ["형폭 B", `${formatMeters(vessel.assumed_beam_m ?? B)} (가정)`],
-    ["깊이 D", `${formatMeters(spec.depth)} (가정)`],
-    ["흘수 T", `${formatMeters(spec.draft)} (가정)`],
+    ["최대폭 Bmax", `${formatMeters(B)} (부착물 포함)`],
+    ["깊이 D / T", `${formatMeters(spec.depth)} / ${formatMeters(spec.draft)} (가정)`],
     ["선형", spec.hull],
     ["추진", spec.propulsion],
   ];
@@ -322,7 +324,7 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
           LOA {formatMm(L)}
         </text>
         <text x={bX + 6} y={(pz(sheet.min.z) + pz(sheet.max.z)) / 2 + 3} fill={LINE} fontSize="10">
-          B {formatMm(B)}
+          B max {formatMm(B)}
         </text>
         <text x={dX + 6} y={(py(-spec.draft) + py(spec.depth - spec.draft)) / 2 + 3} fill={LINE} fontSize="10">
           D {formatMm(spec.depth)}
@@ -348,7 +350,7 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
         // 표제란(도면번호 · 개정)은 늘 다 보여야 하므로 줄지 않게 하고, 자리가 모자라면 가운데 목록이 줄어듭니다
         <div className="absolute bottom-5 right-5 top-5 flex w-[226px] flex-col gap-1.5 overflow-hidden text-[11px] text-blueprint-line">
           <div className="shrink-0">
-            <Table title="주요 요목 PRINCIPAL PARTICULARS" rows={rows} />
+            <Table title="주요 요목 PRINCIPAL PARTICULARS" rows={rows} keyWidth={84} />
           </div>
           {sheet.inboard && (
             <div className="shrink-0">
@@ -368,12 +370,12 @@ function SheetMarks({ sheet, vessel, spec }: { sheet: Sheet; vessel: Vessel; spe
             </ol>
           </div>
           <div className="mt-auto shrink-0">
-            <GaTitle vessel={vessel} drawingNo={spec.drawingNo} />
+            <GaTitle vessel={vessel} drawingNo={spec.drawingNo} scale={printScale(sheet.s, sheet.w)} />
           </div>
         </div>
       ) : (
         <div className="absolute inset-x-5 bottom-5 text-[11px] text-blueprint-line">
-          <GaTitle vessel={vessel} drawingNo={spec.drawingNo} />
+          <GaTitle vessel={vessel} drawingNo={spec.drawingNo} scale={printScale(sheet.s, sheet.w)} />
         </div>
       )}
     </>
@@ -387,7 +389,7 @@ const REVISIONS: Revision[] = [
 ];
 
 /** 일반배치도 표제란(도면 세트의 1번 시트) */
-function GaTitle({ vessel, drawingNo }: { vessel: Vessel; drawingNo: string }) {
+function GaTitle({ vessel, drawingNo, scale }: { vessel: Vessel; drawingNo: string; scale: string }) {
   const info = sheetInfo(drawingNo, "ga");
   return (
     <TitleBlock
@@ -397,6 +399,7 @@ function GaTitle({ vessel, drawingNo }: { vessel: Vessel; drawingNo: string }) {
       sheet={info.of}
       notes={["치수선 mm · 요목 m, 모두 가정", "격벽 · 구획은 개념 배치"]}
       revisions={REVISIONS}
+      scale={scale}
     />
   );
 }
@@ -469,7 +472,7 @@ function Inboard({ sheet, px }: { sheet: Sheet; px: (x: number) => number }) {
   );
 }
 
-/** 축척 막대: 화면 크기에 따라 축척이 바뀌므로(NTS) 길이를 막대로 보여 줍니다. */
+/** 축척 막대: 화면 크기에 따라 그림 크기가 바뀌므로 길이를 막대로도 보여 줍니다(표제란 축척은 A3 출력 기준). */
 function ScaleBar({ x, y, s, L }: { x: number; y: number; s: number; L: number }) {
   const unit = L > 12 ? 2 : 1;
   const n = 5;
@@ -483,7 +486,7 @@ function ScaleBar({ x, y, s, L }: { x: number; y: number; s: number; L: number }
           {i * unit}
         </text>
       ))}
-      <text x={x + n * unit * s + 10} y={y + 6} fill={LINE} fontSize="8.5">m · 축척 막대(NTS)</text>
+      <text x={x + n * unit * s + 10} y={y + 6} fill={LINE} fontSize="8.5">m</text>
     </g>
   );
 }
