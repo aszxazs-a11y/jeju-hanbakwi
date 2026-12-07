@@ -26,6 +26,8 @@ export function prepareModel(model: THREE.Object3D) {
       if (parent.userData.interior) o.userData.interior = 1;
       if (parent.userData.noDrawing) o.userData.noDrawing = 1; // 계류줄 · 부표처럼 도면에서 빼는 부품
     }
+    // 선체 옆면의 등록번호 글자(블렌더 이름 '번호…' · '이름_…'): 내부 보기에서 선체를 잘라 내면 글자만 허공에 남으므로 표시해 둡니다
+    if (/^(번호|이름_)/.test(o.name)) o.userData.hullText = 1;
     const key = o.userData.hull as string | undefined;
     if (key && key in HULLS) o.userData.hullLines = hullLines(HULLS[key as keyof typeof HULLS] as HullParams);
     if (o instanceof THREE.Mesh) {

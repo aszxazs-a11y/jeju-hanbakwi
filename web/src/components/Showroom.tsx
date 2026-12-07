@@ -11,6 +11,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { allowTouchScroll, letPageScroll, ZOOM_HINT } from "@/lib/orbitScroll";
+import { spreadLabels } from "@/lib/labelSpread";
 import { makeShip } from "@/lib/shipLoader";
 import { disposeShip } from "@/lib/shipModels";
 import {
@@ -56,6 +57,7 @@ type Stage = {
   liftGoal: number;
   tween: Tween | null;
   cut: THREE.Plane; // 내부 보기: 카메라 쪽(-z) 겉껍데기를 잘라 냄
+  tags: HTMLElement[]; // 이름표 글자(겹치면 아래로 밀어 떼어 놓음)
 };
 
 /** 카메라를 부드럽게 옮기는 계획을 세웁니다(실제 이동은 그리는 반복 안에서). */
@@ -76,6 +78,25 @@ function applyQuality(s: Stage, q: Quality) {
   s.dirty = true;
 }
 
+/** 겹친 이름표를 아래로 밀어 떼어 놓습니다(이름표가 보이는 내부 보기에서만 일함). */
+function spreadTags(s: Stage) {
+  const shown = s.tags.filter((t) => t.offsetParent !== null);
+  if (shown.length < 2) return;
+  const before = shown.map((t) => Number(t.dataset.dy ?? 0));
+  const dy = spreadLabels(
+    shown.map((t, i) => {
+      const r = t.getBoundingClientRect();
+      return { x: r.left, y: r.top - before[i], w: r.width, h: r.height };
+    }),
+  );
+  shown.forEach((t, i) => {
+    const next = Math.round(dy[i]);
+    if (next === before[i]) return;
+    t.dataset.dy = String(next);
+    t.style.transform = next ? `translateY(${next}px)` : "";
+  });
+}
+
 /** 외관 / 내부 구조에 맞게 배의 겉 · 안 · 이름표 · 카메라를 바꿉니다. */
 function applyMode(s: Stage, mode: ShowroomMode, moveCamera: boolean) {
   const inside = mode === "inside";
@@ -83,9 +104,11 @@ function applyMode(s: Stage, mode: ShowroomMode, moveCamera: boolean) {
     // 겉껍데기는 내부 보기에서 반 잘라 냄
     if (o instanceof THREE.Mesh && o.userData.shell) {
       const m = o.material as THREE.Material;
-      m.clippingPlanes = inside ? [s.cut] : [];
+      m.clippingPlanes = inside ? [(o.userData.cut as THREE.Plane | undefined) ?? s.cut] : [];
       m.needsUpdate = true;
     }
+    // 잘려 나간 쪽(카메라 쪽) 선체에 붙어 있던 등록번호 글자는 함께 숨김
+    if (o.userData.hullText) o.visible = !inside || o.getWorldPosition(new THREE.Vector3()).z >= 0;
     if (o.userData.interior) o.visible = inside;
     if (o.userData.outsideOnly) o.visible = !inside; // 물거품 띠: 배를 들어 올리면 숨김
     if (o instanceof CSS2DObject) o.visible = inside;
@@ -136,10 +159,20 @@ function showShip(s: Stage, ship: THREE.Group, vessel: Pick<Vessel, "assumed_len
       anchor.userData.interiorLabel ? "bg-surface text-ink" : "bg-night/85 text-mist"
     }`;
     tag.textContent = anchor.userData.labelText;
-    anchor.add(new CSS2DObject(tag));
+    // 바깥 상자는 CSS2DRenderer 가 위치를 잡고, 안쪽 글자는 겹칠 때 우리가 아래로 밉니다
+    const wrap = document.createElement("div");
+    wrap.appendChild(tag);
+    anchor.add(new CSS2DObject(wrap));
   }
+  s.tags = (ship.userData.labels as THREE.Object3D[]).map((a) => (a.children[a.children.length - 1] as CSS2DObject).element.firstElementChild as HTMLElement);
   s.holder.add(ship);
   s.holder.updateMatrixWorld(true);
+  // 쌍동선: 카메라 쪽 선체는 통째로 잘려 나가 안의 장비만 허공에 남으므로, 그 선체는 제 가운데에서 반만 자릅니다
+  ship.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !o.userData.shell || !(o.userData.hull || o.parent?.userData.hull)) return;
+    const b = new THREE.Box3().setFromObject(o);
+    if (b.max.z < -0.05) o.userData.cut = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(b.min.z + b.max.z) / 2);
+  });
   const bounds = new THREE.Box3().setFromObject(ship);
   s.shipLength = vessel.assumed_length_m ?? bounds.getSize(new THREE.Vector3()).x;
   s.shipDraft = Math.min(1.8, Math.max(0.3, -bounds.min.y));
@@ -359,6 +392,7 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
       liftGoal: 0,
       tween: null,
       cut: new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), // z ≥ 0 만 남김 → 카메라 쪽(-z) 겉을 잘라 냄
+      tags: [],
     };
     applyQuality(stage.current, pickQuality(gpuName));
 
@@ -415,6 +449,7 @@ export default function Showroom({ vessel, mode, onShipClick, className = "" }: 
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.render(scene, camera);
       labels.render(scene, camera);
+      spreadTags(s);
     });
 
     return () => {
