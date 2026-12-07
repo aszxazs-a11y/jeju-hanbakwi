@@ -248,14 +248,14 @@ class _ChatSheetState extends State<ChatSheet> {
                     if (chat.error != null)
                       Container(
                         width: double.infinity,
-                        color: AppColors.primarySoft,
+                        color: AppColors.dangerSoft,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: Text(
                           chat.error!,
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primaryDark,
+                            color: AppColors.danger,
                           ),
                         ),
                       ),
@@ -425,7 +425,7 @@ class _ConsentViewState extends State<ConsentView> {
         const SizedBox(height: 8),
         const Text(
           consentWarning,
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.danger),
         ),
         const SizedBox(height: 8),
         CheckboxListTile(

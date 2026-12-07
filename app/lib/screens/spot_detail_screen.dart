@@ -185,7 +185,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                   final fav = scope.favorites.isFavorite(spot.id);
                   return OutlinedButton.icon(
                     onPressed: () => _toggleFavorite(spot),
-                    icon: Icon(fav ? Icons.favorite : Icons.favorite_border, color: AppColors.primary),
+                    icon: Icon(fav ? Icons.favorite : Icons.favorite_border, color: AppColors.secondary),
                     label: Text(fav ? '찜 해제' : '찜하기'),
                   );
                 },

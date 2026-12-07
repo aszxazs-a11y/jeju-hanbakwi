@@ -54,7 +54,7 @@ class PlanResultView extends StatelessWidget {
             ),
             child: const Text(
               '간단 추천',
-              style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w700),
+              style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w700),
             ),
           ),
         if (result.answer.isNotEmpty) Text(result.answer, style: const TextStyle(height: 1.6)),

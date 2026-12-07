@@ -82,7 +82,7 @@ class _LocalScreenState extends State<LocalScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+            const Icon(Icons.info_outline, size: 18, color: AppColors.secondary),
             const SizedBox(width: 8),
             Expanded(child: Text(notice)),
           ],

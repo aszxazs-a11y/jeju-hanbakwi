@@ -105,7 +105,7 @@ class _TopicCard extends StatelessWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(topic.company, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  Text(topic.company, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.secondary)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     decoration: BoxDecoration(

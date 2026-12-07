@@ -42,7 +42,7 @@ class _LoggedOutView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.luggage, size: 56, color: AppColors.primary),
+            const Icon(Icons.luggage, size: 56, color: AppColors.secondary),
             const SizedBox(height: 16),
             Text('내 여행', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
@@ -105,8 +105,8 @@ class _LoggedInView extends StatelessWidget {
             ),
           ),
           const TabBar(
-            labelColor: AppColors.primary,
-            indicatorColor: AppColors.primary,
+            labelColor: AppColors.secondary,
+            indicatorColor: AppColors.secondary,
             tabs: [
               Tab(text: '찜한 곳'),
               Tab(text: '저장한 일정'),

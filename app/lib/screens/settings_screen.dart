@@ -139,7 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
               if (_status != null) ...[
                 const SizedBox(height: 12),
-                Text(_status!, style: TextStyle(color: _statusGood ? AppColors.secondary : AppColors.primaryDark)),
+                Text(_status!, style: TextStyle(color: _statusGood ? AppColors.secondary : AppColors.danger)),
               ],
               const Divider(height: 40),
               Text('내 AI 사용량', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),

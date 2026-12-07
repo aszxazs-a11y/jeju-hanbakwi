@@ -25,6 +25,9 @@ String _trim(double n) => n == n.roundToDouble() ? n.toInt().toString() : n.toSt
 String vesselShowroomUrl(String webUrl, String slug) =>
     Uri.parse('$webUrl/embed/ship').replace(queryParameters: {'slug': slug}).toString();
 
+/// 앱이 웹뷰로 띄울 요트 주문제작 주소(웹 `web/src/app/embed/yacht`). 3D 꾸미기 · 배치도 · 고른 사양은 웹에서 한 번만 만듭니다.
+String yachtStudioUrl(String webUrl) => '$webUrl/embed/yacht';
+
 /// 01, 02 … 두 자리 번호 (웹 쇼룸의 배 번호 탭과 같은 표기)
 String twoDigit(int index) => (index + 1).toString().padLeft(2, '0');
 

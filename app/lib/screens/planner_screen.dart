@@ -144,7 +144,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderSide: const BorderSide(color: AppColors.secondary, width: 2),
             ),
           ),
         ),

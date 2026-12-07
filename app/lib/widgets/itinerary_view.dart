@@ -43,7 +43,7 @@ class ItineraryView extends StatelessWidget {
                           children: [
                             SizedBox(
                               width: 48,
-                              child: Text(item.time, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                              child: Text(item.time, style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w700)),
                             ),
                             Expanded(
                               child: Column(

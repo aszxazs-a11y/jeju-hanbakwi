@@ -235,7 +235,7 @@ class _CoastScreenState extends State<CoastScreen> {
         for (var i = 0; i < items.length; i++)
           ListTile(
             selected: i == c.index,
-            selectedColor: AppColors.primary,
+            selectedColor: AppColors.secondary,
             leading: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
             title: Text(items[i].spot.title),
             subtitle: Text(items[i].kind),

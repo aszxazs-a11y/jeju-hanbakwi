@@ -96,6 +96,30 @@ void main() {
     expect(find.text('도면 보기 (준비 중)'), findsNothing);
   });
 
+  testWidgets('탭은 웹 메뉴와 같은 세 칸: 쇼룸 · 트윈쉽스 지금 · 요트 주문제작', (tester) async {
+    await pumpVesselApp(tester, VesselFakeApi());
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
+    for (final label in ['쇼룸', '트윈쉽스 지금', '요트 주문제작']) {
+      expect(find.widgetWithText(NavigationDestination, label), findsOneWidget);
+    }
+  });
+
+  testWidgets('요트 주문제작 탭: 웹과 같은 문구 · 3D 로 꾸며 보기 · 트윈쉽스 문의, 연락처 입력칸은 없다', (tester) async {
+    await pumpVesselApp(tester, VesselFakeApi());
+    await tester.tap(find.text('요트 주문제작'));
+    await tester.pumpAndSettle();
+    expect(find.text('CUSTOM YACHT → STUDIO'), findsOneWidget);
+    expect(find.textContaining('나만의 전기 요트를,', findRichText: true), findsOneWidget);
+    expect(find.textContaining('트윈쉽스 공식 판매 페이지 아님'), findsOneWidget);
+    // 3D 꾸미기 · 배치도 · 고른 사양은 웹뷰 화면으로(테스트에는 웹뷰가 없어 누르지는 않음). 주소는 vessels_test 에서 확인
+    expect(find.widgetWithText(FilledButton, '3D 로 꾸며 보기'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '트윈쉽스에 문의하기'), findsOneWidget);
+    expect(find.textContaining('연락처를 받지 않아요'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    // 오른쪽 아래 챗봇은 이 탭에서도 그대로
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+  });
+
   testWidgets('트윈쉽스 지금 탭: 해마다 카드, 카드마다 기사 · 공식 자료 링크 이름표 (배로 잇던 것은 뺌)', (tester) async {
     await pumpVesselApp(tester, VesselFakeApi());
     await tester.tap(find.text('트윈쉽스 지금'));

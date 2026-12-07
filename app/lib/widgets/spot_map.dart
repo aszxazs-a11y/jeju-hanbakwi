@@ -54,7 +54,7 @@ class SpotMap extends StatelessWidget {
                 alignment: Alignment.topCenter,
                 child: GestureDetector(
                   onTap: onOpen == null ? null : () => _showSheet(context, s),
-                  child: const Icon(Icons.location_on, color: AppColors.primary, size: 40),
+                  child: const Icon(Icons.location_on, color: AppColors.secondary, size: 40),
                 ),
               ),
           ],

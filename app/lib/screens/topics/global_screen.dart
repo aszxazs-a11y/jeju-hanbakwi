@@ -179,7 +179,7 @@ class _GlobalScreenState extends State<GlobalScreen> {
 
   List<Widget> _result(GlobalGuide g, GlobalController c, String theme) => [
         Text(g.label('result'), style: const TextStyle(color: AppColors.muted)),
-        Text(g.themes[theme] ?? theme, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
+        Text(g.themes[theme] ?? theme, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.secondary)),
         const SizedBox(height: 8),
         for (final p in g.picks.where((p) => p.theme == theme)) _pickCard(g, p),
         TextButton(onPressed: c.retry, child: Text(g.label('retry'))),

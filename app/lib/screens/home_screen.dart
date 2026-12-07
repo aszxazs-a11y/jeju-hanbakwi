@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              const Icon(Icons.auto_awesome, color: AppColors.primary, size: 36),
+              const Icon(Icons.auto_awesome, color: AppColors.secondary, size: 36),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

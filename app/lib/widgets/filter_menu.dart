@@ -39,8 +39,8 @@ class FilterMenu extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(value ?? label, style: TextStyle(color: selected ? Colors.white : AppColors.ink)),
-            Icon(Icons.arrow_drop_down, size: 20, color: selected ? Colors.white : AppColors.muted),
+            Text(value ?? label, style: TextStyle(color: AppColors.ink)),
+            Icon(Icons.arrow_drop_down, size: 20, color: selected ? AppColors.ink : AppColors.muted),
           ],
         ),
       ),

@@ -21,7 +21,7 @@ class TopicBriefSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(t.company, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+          Text(t.company, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.secondary)),
           const SizedBox(height: 2),
           Text(t.question, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 8),
@@ -32,7 +32,7 @@ class TopicBriefSection extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
-            child: Text(b.notice, style: const TextStyle(fontSize: 12, color: AppColors.primaryDark)),
+            child: Text(b.notice, style: const TextStyle(fontSize: 12, color: AppColors.secondary)),
           ),
           Card(
             margin: const EdgeInsets.only(top: 8),

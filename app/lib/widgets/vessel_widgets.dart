@@ -118,7 +118,7 @@ class DataSourceNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       fromServer ? '● 서버(DB)에서 받은 데이터' : '● 임시 데이터로 보여 주는 중${error != null ? ' ($error)' : ''}',
-      style: TextStyle(fontSize: 12, color: fromServer ? AppColors.secondary : AppColors.primary),
+      style: TextStyle(fontSize: 12, color: fromServer ? AppColors.secondary : AppColors.danger),
     );
   }
 }

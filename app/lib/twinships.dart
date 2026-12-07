@@ -93,6 +93,10 @@ const _videoScan = NowLink('https://www.youtube.com/watch?v=r0sW7Cnl2Ow', NowLin
 // 완전 전기추진 쌍동선 요트 BETA 6 홍보 영상. 특구 사업 영상은 아니고 전기추진 선박 설계 결과물
 const _videoBeta6 = NowLink('https://www.youtube.com/watch?v=TE3-qnhdssw', NowLinkKind.video, '트윈쉽스 유튜브 · 전기추진 쌍동선 BETA 6 (2024년 5월)');
 
+/// 요트 주문제작 탭의 문의 · 영상 링크 (웹 yacht.ts 의 YACHT_CTA 와 같음). 실제 상담은 이 앱이 아니라 공식 홈페이지 문의 부분으로.
+const yachtContact = NowLink('https://www.twinships.co.kr/#contact-title', NowLinkKind.official, '트윈쉽스에 문의하기');
+const yachtVideo = _videoBeta6;
+
 class TwinshipsNow {
   /// 서버에 닿지 못할 때 쓰는 처음 카드 6장. 번호는 DB 와 같은 1~6.
   static List<NowItem> get fallbackItems {

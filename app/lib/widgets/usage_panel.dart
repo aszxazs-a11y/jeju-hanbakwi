@@ -72,7 +72,7 @@ class _UsagePanelState extends State<UsagePanel> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_error!, style: const TextStyle(color: AppColors.primaryDark)),
+              Text(_error!, style: const TextStyle(color: AppColors.danger)),
               TextButton(onPressed: _load, child: const Text('다시 시도')),
             ],
           )

@@ -41,7 +41,6 @@ class HomeShell extends StatelessWidget {
                   selectedIndex: shell.tab,
                   onDestinationSelected: shell.goTab,
                   labelType: NavigationRailLabelType.all,
-                  backgroundColor: AppColors.surface,
                   leading: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Text(Brand.name, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),

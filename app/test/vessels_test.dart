@@ -76,4 +76,14 @@ void main() {
     expect(uri.path, '/embed/ship');
     expect(uri.queryParameters, {'slug': 'a b&c'});
   });
+
+  test('yachtStudioUrl: 웹의 /embed/yacht (요트 주문제작을 웹뷰로)', () {
+    expect(yachtStudioUrl('http://10.0.2.2:3000'), 'http://10.0.2.2:3000/embed/yacht');
+    expect(Uri.parse(yachtStudioUrl('https://example.vercel.app')).path, '/embed/yacht');
+  });
+
+  test('요트 문의 · 영상 링크는 트윈쉽스 공식 주소(https)', () {
+    expect(yachtContact.href, 'https://www.twinships.co.kr/#contact-title');
+    expect(Uri.parse(yachtVideo.href).host, 'www.youtube.com');
+  });
 }

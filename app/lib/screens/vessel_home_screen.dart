@@ -7,9 +7,9 @@ import '../widgets/state_views.dart';
 import '../widgets/vessel_widgets.dart';
 import 'vessel_detail_screen.dart';
 
-/// 쇼룸 탭: 제목 → 배 다섯 척(누르면 상세) → 01 소개 → 해녀 숫자(공공데이터).
-/// 웹 홈(app/page.tsx)의 쇼룸 · 소개 · 해녀 숫자와 같은 순서입니다. 3D 쇼룸 대신 배 카드로 고릅니다.
-/// (12-02: 웹에서 마을 검색 · 바다 장면 미리보기를 빼서 앱도 뺐습니다)
+/// 쇼룸 탭: 제목 → 배 다섯 척(누르면 상세) → 01 소개.
+/// 웹 홈(app/page.tsx)의 쇼룸 · 소개와 같은 순서입니다. 3D 쇼룸 대신 배 카드로 고릅니다.
+/// (12-02: 웹에서 마을 검색 · 바다 장면 미리보기를, 12-07: 해녀 숫자를 빼서 앱도 뺐습니다)
 class VesselHomeScreen extends StatelessWidget {
   const VesselHomeScreen({super.key, required this.data});
   final VesselDataController data;

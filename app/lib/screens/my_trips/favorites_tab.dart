@@ -44,7 +44,7 @@ class FavoritesTab extends StatelessWidget {
                     onTap: () => SpotDetailScreen.open(context, spotId: spot.id, initial: spot),
                     corner: IconButton.filledTonal(
                       tooltip: '찜 해제',
-                      icon: const Icon(Icons.favorite, color: AppColors.primary),
+                      icon: const Icon(Icons.favorite, color: AppColors.secondary),
                       onPressed: () async {
                         try {
                           await favorites.toggle(spot);
