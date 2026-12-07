@@ -13,6 +13,25 @@ export const isHazard = (name: string) => /배터리|수소|연료전지/.test(n
 /** 위험 구역 여유(장비 둘레, m) — 개념 표시용 가정 값 */
 export const HAZARD_MARGIN = 0.5;
 
+/** 위험 구역 안에 있으면 안 되는 것: 사람이 머무는 곳(가스가 새면 위험)과 머리 위로 짐이 지나가는 장비(떨어지면 탱크를 침) */
+const KEEP_CLEAR = /조타|객실|승객|휴게|쉼터|침실|좌석|크레인/;
+
+/**
+ * 갑판 위 위험 구역(수소 탱크 둘레)과 겹치는 거주 구역 · 크레인을 찾습니다.
+ * 개념 배치가 놓친 설계 과제를 도면이 스스로 드러내게 하려는 것(숨기지 않고 '검토 필요'로 표시).
+ * 겹침은 장비 상자에 여유(HAZARD_MARGIN)를 더한 상자끼리 3방향 모두 겹칠 때.
+ */
+export function hazardConflicts(parts: LabeledPart[]): { zone: string; near: string[] }[] {
+  const out: { zone: string; near: string[] }[] = [];
+  for (const h of parts.filter((q) => isHazard(q.name) && !q.interior)) {
+    const near = parts
+      .filter((q) => q !== h && KEEP_CLEAR.test(q.name) && [0, 1, 2].every((k) => q.min[k] < h.max[k] + HAZARD_MARGIN && q.max[k] > h.min[k] - HAZARD_MARGIN))
+      .map((q) => q.name);
+    if (near.length) out.push({ zone: h.name, near: [...new Set(near)] });
+  }
+  return out;
+}
+
 /** x0 ~ x1 사이 선체 안쪽(용골 ~ 갑판) 부피. 쌍동선은 두 선체 합 */
 export function compartmentVolume(p: HullParams, x0: number, x1: number, n = 24) {
   if (x1 <= x0) return 0;
@@ -68,5 +87,5 @@ export function tankPlan(p: HullParams, parts: LabeledPart[], modelDeckY: number
     min: [q.min[0], q.min[1] - lift, q.min[2]] as [number, number, number],
     max: [q.max[0], q.max[1] - lift, q.max[2]] as [number, number, number],
   }));
-  return { bulkheads, rooms: tanks, zones, equipment, lift, total: tanks.reduce((s, r) => s + r.volume, 0) };
+  return { bulkheads, rooms: tanks, zones, equipment, lift, total: tanks.reduce((s, r) => s + r.volume, 0), conflicts: hazardConflicts(parts) };
 }

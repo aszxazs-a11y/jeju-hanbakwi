@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { HullParams } from "./hullForm";
 import { hydrostaticsAt } from "./hydrostatics";
 import type { LabeledPart } from "./shipScene";
-import { compartmentVolume, HAZARD_MARGIN, isHazard, liftOf, tankPlan } from "./tankPlan";
+import { compartmentVolume, HAZARD_MARGIN, hazardConflicts, isHazard, liftOf, tankPlan } from "./tankPlan";
 import { HULLS } from "./shipModels";
 
 const P: HullParams = { length: 12, beam: 4, freeboard: 1.1, draft: 0.6, sheer: 0.25 };
@@ -50,5 +50,23 @@ describe("탱크 · 구획 배치도", () => {
     expect(plan.zones).toHaveLength(1);
     expect(plan.zones[0].min[0]).toBeCloseTo(-HAZARD_MARGIN);
     expect(plan.zones[0].min[1]).toBeCloseTo(deck + 0.2 - lift - HAZARD_MARGIN, 1);
+  });
+});
+
+describe("위험 구역과 겹치는 거주 구역 · 크레인", () => {
+  const onDeck = (name: string, x0: number, x1: number): LabeledPart => ({ name, interior: false, min: [x0, 2, -1], max: [x1, 3, 1] });
+
+  it("수소 탱크 바로 옆 승객석 · 크레인을 찾아낸다", () => {
+    const found = hazardConflicts([onDeck("수소 탱크 (저장실)", 0, 2), onDeck("승객석", 2.2, 5), onDeck("갑판 크레인", -1.5, -0.3), onDeck("선수 방현재", 8, 9)]);
+    expect(found).toEqual([{ zone: "수소 탱크 (저장실)", near: ["승객석", "갑판 크레인"] }]);
+  });
+
+  it("여유보다 멀리 떨어져 있으면 겹침 없음", () => {
+    expect(hazardConflicts([onDeck("수소 탱크", 0, 2), onDeck("승객석", 2 + HAZARD_MARGIN + 0.1, 6)])).toEqual([]);
+  });
+
+  it("갑판 아래 구획 안의 배터리는 구획(격벽)으로 다루므로 여기서 세지 않는다", () => {
+    const below: LabeledPart = { name: "배터리", interior: true, min: [0, -0.5, -1], max: [2, 0.5, 1] };
+    expect(hazardConflicts([below, onDeck("승객석", 0, 2)])).toEqual([]);
   });
 });

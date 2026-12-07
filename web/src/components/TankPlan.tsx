@@ -198,6 +198,12 @@ export default function TankPlan({ vessel, className = "" }: { vessel: Vessel; c
                   r.hazard ? <polygon key={`th${c}${r.x0}`} points={top(r.x0, r.x1, c)} fill="none" stroke={FIRE} strokeWidth="1.3" strokeDasharray="6 3" /> : null,
                 ),
               )}
+              {/* 개념 배치가 풀지 못한 과제: 위험 구역이 사람 있는 곳 · 크레인과 겹치면 숨기지 않고 적어 둡니다 */}
+              {plan.conflicts.map((c, i) => (
+                <text key={`cf${c.zone}`} x={pl.x} y={pl.y + pl.h + 22 + i * 13} fill={FIRE} fontSize="9.5" fontWeight="700">
+                  ⚠ 검토 필요: {c.zone} 위험 구역과 겹침 — {c.near.join(" · ")} → 가스밀 방화 격벽 · 이격 · 낙하물 보호
+                </text>
+              ))}
               {centers.map((c) =>
                 plan.bulkheads.map((bx) => (
                   <line key={`tb${c}${bx}`} x1={px(bx)} y1={pz(c - gun(bx))} x2={px(bx)} y2={pz(c + gun(bx))} stroke={LINE} strokeWidth="2.6" />
