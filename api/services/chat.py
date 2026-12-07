@@ -41,7 +41,7 @@ TOOLS = [
     },
     {
         "name": "explain_term",
-        "description": "도면 · 선박 용어 풀이를 가져온다. 예: GA, LOA, 흘수, 건현, GM, 복원성, 늑골, 배수량, 선도, 정수력 곡선",
+        "description": "도면 · 선박 용어 풀이를 가져온다. 예: GA, LOA, 흘수, 건현, GM, GZ, KG, 복원성, 늑골, 배수량, 선도, 정수력 곡선",
         "parameters": {
             "type": "object",
             "properties": {"term": {"type": "string", "description": "궁금한 용어"}},
@@ -58,6 +58,9 @@ TERMS: dict[str, str] = {
     "건현": "수면에서 갑판까지의 높이(Freeboard). 클수록 파도가 갑판으로 덜 넘어와요.",
     "GM": "메타센터 높이. 배의 무게중심(G)에서 메타센터(M)까지의 높이예요. 0보다 커야 기울었을 때 되돌아오는 힘이 생기고, 너무 크면 흔들림이 빠르고 거칠어져요.",
     "복원성": "기울어진 배가 다시 똑바로 돌아오려는 성질(Stability)이에요. GM 과 무게 배치에 따라 달라져요.",
+    "GZ": "복원정(Righting Arm). 배가 기울었을 때 다시 세우려는 힘의 팔 길이예요. 기울기마다 GZ 를 이은 것이 복원정 곡선이고, 이 곡선으로 복원성 기준을 따져요. 도면 4번 시트 오른쪽에 있어요(무게중심 높이 KG 는 가정).",
+    "KG": "무게중심 높이. 배 바닥 기준선(BL)에서 배 전체 무게의 중심까지 높이예요. 무게 배치를 알아야 정해지는 값이라 이 서비스에서는 깊이의 70% 로 가정했어요.",
+    "VOID": "빈 공간(Void Space). 장비 없이 비워 둔 수밀 구획이에요. 긴 구획을 나눠, 한 칸에 물이 들어도 배가 버티게 해요.",
     "늑골": "선체 옆면을 안에서 받치는 갈비뼈 같은 뼈대(Frame)예요. 도면의 FR0, FR5 같은 번호가 늑골 위치예요.",
     "배수량": "배가 밀어낸 물의 무게(Displacement)예요. 떠 있는 배에서는 배 전체 무게와 같아요.",
     "선도": "선체 곡면을 단면선 · 수선 · 종단선으로 나타낸 도면(Lines Plan)이에요. 배 모양의 설계도예요.",
@@ -73,7 +76,7 @@ TERMS: dict[str, str] = {
 # 영어 · 다른 표기로 물어도 찾게
 ALIASES = {
     "general arrangement": "GA", "일반배치도": "GA", "전장": "LOA", "draft": "흘수", "freeboard": "건현",
-    "메타센터": "GM", "metacentric height": "GM", "stability": "복원성", "frame": "늑골", "displacement": "배수량",
+    "메타센터": "GM", "metacentric height": "GM", "stability": "복원성", "복원정": "GZ", "righting arm": "GZ", "복원정 곡선": "GZ", "무게중심": "KG", "빈 공간": "VOID", "frame": "늑골", "displacement": "배수량",
     "lines plan": "선도", "hydrostatic curves": "정수력 곡선", "정수력": "정수력 곡선", "base line": "BL", "기준선": "BL",
     "center line": "CL", "중심선": "CL", "격벽": "수밀 격벽", "bulkhead": "수밀 격벽", "catamaran": "쌍동선",
     "hydrofoil": "수중익", "bollard": "계선주", "hatch": "해치",

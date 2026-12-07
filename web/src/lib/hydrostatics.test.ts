@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { halfSectionArea, hydrostaticCurve, hydrostaticsAt, hydrostaticTable, SEAWATER } from "./hydrostatics";
+import { halfSectionArea, hydrostaticCurve, hydrostaticsAt, hydrostaticTable, SEAWATER, waterlineLength } from "./hydrostatics";
 import type { HullParams } from "./hullForm";
 import { scaleHull } from "./linesPlan";
 import { HULLS } from "./shipModels";
@@ -70,6 +70,24 @@ describe("배 5척 정수력 표", () => {
       const rows = hydrostaticTable(HULLS[slug]);
       expect(rows.some((r) => r.dwl)).toBe(true);
       for (const r of rows) for (const v of Object.values(r)) if (typeof v === "number") expect(Number.isFinite(v)).toBe(true);
+    }
+  });
+});
+
+describe("수선 길이", () => {
+  it("스테이션 사이에서 끝나는 수선을 기울기로 이어 찾는다", () => {
+    // 반폭이 x=0.5 에서 0 이 되는 직선: 젖은 스테이션은 1 · 2 · 3 뿐이지만 수선은 0.5 부터
+    const xs = [0, 1, 2, 3, 4];
+    const b = [0, 0.5, 1.5, 0.5, 0];
+    expect(waterlineLength(xs, b)).toBeCloseTo(3.5 - 0.5);
+  });
+
+  it("방형 계수 곡선이 톱니처럼 흔들리지 않는다(이웃 값끼리 크게 튀지 않음)", () => {
+    const cb = hydrostaticCurve(P).map((r) => r.cb);
+    for (let i = 2; i < cb.length; i++) {
+      // 앞 구간에서 오르다가 다음 구간에서 떨어지는 '꺾임'의 크기가 작아야 함
+      const zig = Math.abs(cb[i] - cb[i - 1] - (cb[i - 1] - cb[i - 2]));
+      expect(zig).toBeLessThan(0.02);
     }
   });
 });

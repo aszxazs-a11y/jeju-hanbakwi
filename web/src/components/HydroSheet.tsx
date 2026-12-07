@@ -1,13 +1,15 @@
 "use client";
 
 // 정수력 곡선 시트(HYDROSTATIC CURVES). 실제 곡선도처럼 세로축 = 흘수, 항목마다 가로 눈금을 따로 두고
-// 곡선이 겹치지 않게 끝점을 엇갈리게 배치합니다. 곡선은 촘촘한 흘수로, 아래 표는 20% 간격(점 = 표의 흘수). 계산은 lib/hydrostatics.ts.
+// 곡선이 겹치지 않게 끝점을 엇갈리게 배치합니다. 오른쪽에는 복원정 곡선(GZ, lib/stability.ts — KG 는 가정).
+// 곡선은 촘촘한 흘수로, 아래 표는 20% 간격(점 = 표의 흘수). 계산은 lib/hydrostatics.ts.
 import { useMemo } from "react";
 import { ACCENT, KeyList, LINE, SheetFrame, SIDE_W, Table, ViewTitle } from "@/components/sheetParts";
 import { formatMm } from "@/lib/blueprint";
 import type { HullParams } from "@/lib/hullForm";
 import { CURVES, hydrostaticCurve, hydrostaticTable, SEAWATER } from "@/lib/hydrostatics";
 import { scaleHull } from "@/lib/linesPlan";
+import { KG_RATIO, stability } from "@/lib/stability";
 import { HULLS } from "@/lib/shipModels";
 import type { Vessel } from "@/lib/types";
 
@@ -21,6 +23,7 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
   const hull = useMemo(() => (base ? scaleHull(base, (lengthM ?? base.length) / base.length) : null), [base, lengthM]);
   const rows = useMemo(() => (hull ? hydrostaticTable(hull) : []), [hull]);
   const curve = useMemo(() => (hull ? hydrostaticCurve(hull) : []), [hull]);
+  const stab = useMemo(() => (hull ? stability(hull) : null), [hull]);
   if (!hull || rows.length < 2) return <p className={`bg-blueprint p-4 text-sm text-blueprint-line ${className}`}>이 배는 선형 숫자가 없어 정수력 곡선을 그릴 수 없어요.</p>;
 
   // 곡선마다 눈금: 양수 항목은 0 부터, 앞뒤 위치(LCB · LCF)는 최소~최대. 끝점이 겹치지 않게 차지하는 너비를 엇갈림
@@ -58,6 +61,7 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
               ["자세", "트림 · 횡경사 없음"],
               ["앞뒤 위치", "⊗(가운데) 기준, 선수 +"],
               ["높이", "BL 위"],
+              ["KG (가정)", `깊이 × ${KG_RATIO}${stab ? ` = ${stab.kg.toFixed(2)} m` : ""}`],
             ]}
           />
         </>
@@ -65,7 +69,10 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
       render={(w, h) => {
         const frame = 22;
         const tableH = 22 + (rows.length + 2) * ROW; // 머리 줄은 단위가 길어 두 줄(ROW × 2)
-        const chart = { x: frame + 70, y: frame + 46, w: w - SIDE_W - frame * 2 - 120, h: h - frame * 2 - tableH - 110 };
+        // 왼쪽 58% 는 정수력 곡선, 오른쪽은 복원정 곡선
+        const fullW = w - SIDE_W - frame * 2 - 120;
+        const chart = { x: frame + 70, y: frame + 46, w: fullW * 0.58, h: h - frame * 2 - tableH - 110 };
+        const gz = { x: chart.x + chart.w + 64, y: chart.y, w: fullW - chart.w - 64, h: chart.h * 0.6 };
         const maxT = curve[curve.length - 1].draft * 1.06;
         const cy = (t: number) => chart.y + chart.h - (t / maxT) * chart.h;
         const cx = (s: (typeof scales)[number], v: number) => chart.x + (s.start + ((v - s.lo) / (s.hi - s.lo)) * s.span) * chart.w;
@@ -111,9 +118,10 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
                   </g>
                 );
               })}
+              {stab && <GzChart area={gz} st={stab} cat={cat} />}
               {/* 설계 수선에서 배수량 읽기 */}
               <text x={chart.x + 6} y={cy(dwl.draft) - 5} fill={ACCENT} fontSize="9.5" fontWeight="700">
-                DWL 에서 Δ = {dwl.displacement.toFixed(1)} t (계산 · 가정 흘수)
+                DWL 에서 Δ = {dwl.displacement.toFixed(1)} t (가정 흘수)
               </text>
             </g>
           ),
@@ -163,5 +171,70 @@ export default function HydroSheet({ vessel, className = "" }: { vessel: Vessel;
         };
       }}
     />
+  );
+}
+
+/**
+ * 복원정 곡선(GZ CURVE): 가로 = 기울기(도), 세로 = 복원정(m). 원점에서 뻗는 점선은 초기 기울기(GM) —
+ * 57.3°(1 라디안)에서 높이가 GM 이 되는 선이라, 곡선의 처음이 이 선을 따라가면 계산이 서로 맞는 것입니다.
+ */
+function GzChart({ area, st, cat }: { area: { x: number; y: number; w: number; h: number }; st: NonNullable<ReturnType<typeof stability>>; cat: boolean }) {
+  const maxDeg = st.curve[st.curve.length - 1].deg;
+  const top = Math.max(0.1, st.maxGz) * 1.2;
+  const step = top > 2 ? 0.5 : top > 1 ? 0.25 : top > 0.4 ? 0.1 : 0.05;
+  const gx = (deg: number) => area.x + (deg / maxDeg) * area.w;
+  const gy = (v: number) => area.y + area.h - (Math.max(0, v) / top) * area.h;
+  const ticks = Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => i * step);
+  // GM 선: GZ = GM × 기울기(rad). 그림 위로 넘어가면 위 끝에서 자름
+  const gmEnd = Math.min(maxDeg, ((top / Math.max(st.gm, 1e-6)) * 180) / Math.PI);
+  const lines = [
+    `KG ${st.kg.toFixed(2)} m (가정) → GM₀ = KMt − KG = ${st.gm.toFixed(2)} m`,
+    `GZ 최대 ${st.maxGz.toFixed(2)} m @ ${st.maxDeg}° · 넓이 0–30° ${st.area30.toFixed(3)} m·rad`,
+    st.deckDeg !== null ? `갑판 끝이 잠기는 기울기 약 ${st.deckDeg.toFixed(0)}°` : "60° 까지 갑판 끝이 잠기지 않음",
+    cat ? "쌍동선: 가로 갑판 · 갑판 위 구조의 부력은 넣지 않음" : "참고 기준(IS Code): GM₀ ≥ 0.15 m · GZ ≥ 0.20 m(30°↑) · 넓이 ≥ 0.055",
+    "KG 가 가정이라 참고 값 · 복원성 판정 아님",
+  ];
+  return (
+    <g>
+      <ViewTitle x={area.x} y={area.y} ko="복원정 곡선" en="GZ CURVE · KG 가정" />
+      {ticks.map((v) => (
+        <g key={v}>
+          <line x1={area.x} y1={gy(v)} x2={area.x + area.w} y2={gy(v)} stroke={LINE} strokeOpacity={v === 0 ? 1 : 0.18} />
+          <text x={area.x - 6} y={gy(v) + 3} fill={LINE} fontSize="8.5" textAnchor="end">
+            {v.toFixed(step < 0.1 ? 2 : step < 0.5 ? 1 : 1)}
+          </text>
+        </g>
+      ))}
+      {Array.from({ length: maxDeg / 10 + 1 }, (_, i) => i * 10).map((d) => (
+        <g key={d}>
+          <line x1={gx(d)} y1={area.y} x2={gx(d)} y2={area.y + area.h} stroke={LINE} strokeOpacity={d === 0 ? 1 : 0.14} />
+          <text x={gx(d)} y={area.y + area.h + 13} fill={LINE} fontSize="8.5" textAnchor="middle">
+            {d}°
+          </text>
+        </g>
+      ))}
+      <text x={area.x - 34} y={area.y - 2} fill={LINE} fontSize="9" opacity="0.8">GZ (m)</text>
+      <text x={area.x + area.w} y={area.y + area.h + 26} fill={LINE} fontSize="8.5" opacity="0.75" textAnchor="end">기울기(도)</text>
+      {/* 초기 기울기 = GM */}
+      <line x1={gx(0)} y1={gy(0)} x2={gx(gmEnd)} y2={gy((st.gm * gmEnd * Math.PI) / 180)} stroke={LINE} strokeOpacity="0.6" strokeDasharray="5 4" />
+      {/* 이름은 선 가운데쯤 왼쪽에(위 끝에는 '갑판 끝 잠김' 글자가 올 수 있음) */}
+      <text x={gx(gmEnd * 0.55) - 5} y={gy((st.gm * gmEnd * 0.55 * Math.PI) / 180) - 3} fill={LINE} fontSize="8.5" opacity="0.8" textAnchor="end">GM₀</text>
+      {/* 갑판 끝 잠김 */}
+      {st.deckDeg !== null && (
+        <g>
+          <line x1={gx(st.deckDeg)} y1={area.y + 14} x2={gx(st.deckDeg)} y2={area.y + area.h} stroke={LINE} strokeOpacity="0.5" strokeDasharray="2 3" />
+          <text x={gx(st.deckDeg)} y={area.y + 10} fill={LINE} fontSize="8" opacity="0.8" textAnchor="middle">갑판 끝 잠김</text>
+        </g>
+      )}
+      <polyline points={st.curve.map((r) => `${gx(r.deg).toFixed(1)},${gy(r.gz).toFixed(1)}`).join(" ")} fill="none" stroke={ACCENT} strokeWidth="1.8" />
+      {st.curve.map((r) => (
+        <circle key={r.deg} cx={gx(r.deg)} cy={gy(r.gz)} r="1.8" fill={ACCENT} />
+      ))}
+      {lines.map((t, i) => (
+        <text key={i} x={area.x - 34} y={area.y + area.h + 46 + i * 13} fill={i === 0 ? ACCENT : LINE} fontSize="9" opacity={i >= 3 ? 0.75 : 1} fontWeight={i === 0 ? 700 : 400}>
+          {t}
+        </text>
+      ))}
+    </g>
   );
 }

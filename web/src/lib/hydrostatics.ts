@@ -28,6 +28,28 @@ export function halfSectionArea(sec: Pt[], level: number) {
   return { area, ybar: area > 0 ? moment / area : 0 };
 }
 
+/**
+ * 수선 길이(LWL): 물에 닿는 맨 뒤 ~ 맨 앞. 스테이션 사이에서 수선이 끝나므로, 젖은 쪽 두 점의 기울기로 끝을 이어 찾습니다.
+ * (젖은 스테이션만 세면 흘수가 조금 바뀔 때 길이가 한 칸씩 뚝뚝 바뀌어 방형 계수 곡선이 톱니처럼 됩니다)
+ */
+export function waterlineLength(xs: number[], b: number[], eps = 1e-3) {
+  const first = b.findIndex((v) => v > eps);
+  if (first < 0) return 0;
+  let last = b.length - 1;
+  while (b[last] <= eps) last--;
+  if (last <= first) return 0;
+  // 끝 스테이션 바깥으로, 반폭이 0 이 되는 자리까지(한 칸을 넘지 않게)
+  const end = (i: number, dir: 1 | -1) => {
+    const out = i - dir; // 바깥쪽(마른) 스테이션
+    if (out < 0 || out >= xs.length) return xs[i];
+    const slope = (b[i + dir] - b[i]) / (xs[i + dir] - xs[i]); // 안쪽으로 갈수록 넓어지는 정도
+    if (!(slope * dir > 0)) return xs[i];
+    const x = xs[i] - b[i] / slope;
+    return dir > 0 ? Math.max(xs[out], x) : Math.min(xs[out], x);
+  };
+  return end(last, -1) - end(first, 1);
+}
+
 /** 사다리꼴 적분 */
 function trapz(ys: number[], xs: number[]) {
   let s = 0;
@@ -89,8 +111,7 @@ export function hydrostaticsAt(p: HullParams, draft: number, fine = 80): Hydro {
   const bmt = volume > 0 ? it / volume : 0;
   const bml = volume > 0 ? (il1 * hulls) / volume : 0;
   // 계수는 한 선체 기준(물에 잠긴 길이 · 폭)
-  const wet = xs.filter((_, i) => b[i] > 1e-3);
-  const lwl = wet.length > 1 ? wet[wet.length - 1] - wet[0] : 0;
+  const lwl = waterlineLength(xs, b);
   const bwl = 2 * Math.max(...b);
   return {
     draft,
