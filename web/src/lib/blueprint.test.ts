@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { printScale, blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, sheetSize, spreadMarks } from "./blueprint";
+import { printScale, spaceName, blueprintCameras, blueprintLayout, blueprintLines, compartments, formatMeters, formatMm, frameStations, DRAWING_SHEETS, gridLayout, sheetInfo, sheetSize, spreadMarks } from "./blueprint";
 import { VESSELS } from "./scenes";
 import { buildShip, disposeShip } from "./shipModels";
 
@@ -23,13 +23,16 @@ describe("수밀격벽 · 구획(개념)", () => {
       ],
       12,
     );
-    expect(rooms[0].name).toContain("A.P.");
-    expect(rooms[rooms.length - 1].name).toContain("F.P.");
+    expect(rooms[0].name).toContain("AFT PEAK");
+    expect(rooms[rooms.length - 1].name).toContain("FORE PEAK");
     for (let i = 1; i < rooms.length; i++) expect(rooms[i].x0).toBeCloseTo(rooms[i - 1].x1);
     expect(rooms[0].x0).toBeCloseTo(-6);
     expect(rooms[rooms.length - 1].x1).toBeCloseTo(6);
-    // 겹치는 모터 · 수조는 한 구획, 배터리는 따로 → 격벽 3개(선미 · 사이 · 선수)
-    expect(bulkheads).toHaveLength(3);
+    // 겹치는 모터 · 수조는 한 구획, 배터리는 따로, 배터리 앞 긴 빈 구간은 VOID → 격벽 4개
+    expect(bulkheads).toHaveLength(4);
+    expect(rooms.map((r) => r.name)).toEqual(["선미 격실 AFT PEAK", "모터실 · 어창", "배터리실", "빈 공간 VOID", "선수 격실 FORE PEAK"]);
+    // 한 구획이 배 길이의 40% 를 넘지 않는다(전에는 배터리 구획이 절반이었음)
+    for (const r of rooms) expect(r.x1 - r.x0).toBeLessThanOrEqual(12 * 0.4);
     expect(rooms.find((r) => r.name.includes("배터리"))?.kind).toBe("tank");
   });
   it("안쪽 부품이 없으면 가운데는 빈 공간", () => {
@@ -162,5 +165,16 @@ describe("printScale", () => {
 
   it("값이 없으면 NTS", () => {
     expect(printScale(0, 1050)).toBe("NTS");
+  });
+});
+
+describe("spaceName", () => {
+  it("장비 이름을 공간 이름으로(같은 공간은 한 번만)", () => {
+    expect(spaceName(["전기 추진 모터", "어획물 수조"])).toBe("모터실 · 어창");
+    expect(spaceName(["배터리 팩", "배터리"])).toBe("배터리실");
+    expect(spaceName(["수소 연료전지"])).toBe("연료전지실");
+  });
+  it("모르는 이름은 그대로", () => {
+    expect(spaceName(["작업 창고"])).toBe("작업 창고");
   });
 });

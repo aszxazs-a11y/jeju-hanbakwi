@@ -497,14 +497,14 @@ function CompartmentTable({ sheet }: { sheet: Sheet }) {
   const fr = (x: number) => Math.round((x - x0) / sheet.spacing);
   return (
     <div className="border border-blueprint-line/50">
-      <p className="border-b border-blueprint-line/50 px-2 py-1 font-bold">구획 COMPARTMENTS</p>
+      <p className="border-b border-blueprint-line/50 px-2 py-0.5 font-bold">구획 COMPARTMENTS</p>
       <table className="w-full text-[10px]">
         <tbody>
           {sheet.comps.map((c, i) => (
             <tr key={c.x0} className="border-b border-blueprint-line/20 last:border-b-0">
-              <td className="w-7 px-1.5 py-0.5 font-bold text-blueprint-accent">C{i + 1}</td>
-              <td className="py-0.5 pr-1 leading-tight">{c.name}</td>
-              <td className="whitespace-nowrap px-1.5 py-0.5 text-right opacity-75">
+              <td className="w-7 px-1.5 py-px font-bold text-blueprint-accent">C{i + 1}</td>
+              <td className="py-px pr-1 leading-tight">{c.name}</td>
+              <td className="whitespace-nowrap px-1.5 py-px text-right opacity-75">
                 FR{fr(c.x0)}–{fr(c.x1)}
               </td>
             </tr>

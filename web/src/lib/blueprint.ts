@@ -93,10 +93,31 @@ export function formatMm(m: number) {
 export type Part = { name: string; x0: number; x1: number };
 export type Compartment = { name: string; x0: number; x1: number; kind: "peak" | "tank" | "space" | "void" };
 
+/** 장비 이름 → 그 장비가 놓인 공간 이름. 실제 도면의 구획표는 장비가 아니라 공간 이름(모터실 · 배터리실 · 어창 …)을 적습니다. */
+const SPACE_NAMES: [RegExp, string][] = [
+  [/배터리/, "배터리실"],
+  [/연료전지/, "연료전지실"],
+  [/수소/, "수소 탱크실"],
+  [/모터|추진/, "모터실"],
+  [/수조|어획|어창/, "어창"],
+  [/제어기/, "제어기실"],
+  [/식수|청수/, "청수 탱크"],
+];
+export function spaceName(names: string[]): string {
+  const out: string[] = [];
+  for (const n of names) {
+    const space = SPACE_NAMES.find(([re]) => re.test(n))?.[1] ?? n;
+    if (!out.includes(space)) out.push(space);
+  }
+  return out.join(" · ");
+}
+
 /**
  * 수밀격벽(WT BHD)과 구획을 정합니다(개념). 실제 소형선처럼
  *  - 선미 격벽: 선미에서 전장의 8%, 선수(충돌) 격벽: 선수에서 전장의 10%
- *  - 그 사이는 갑판 아래 안쪽 부품(배터리 · 모터 · 탱크 …)이 겹치면 한 구획으로 묶고, 구획 사이 한가운데에 격벽
+ *  - 그 사이는 갑판 아래 안쪽 부품(배터리 · 모터 · 탱크 …)이 겹치면 한 구획으로 묶고, 구획 이름은 공간 이름(spaceName)
+ *  - 구획은 장비 둘레에 여유만 두고 끊습니다. 장비가 없는 긴 구간(전장의 12% 초과)은 따로 빈 공간(VOID)으로 나눕니다
+ *    (한 구획이 배 길이의 절반을 차지하면, 그 한 칸에 물이 들 때 배가 버티지 못합니다 — 구획을 나누는 까닭)
  * 배터리 · 연료전지 · 탱크 · 수조는 '탱크류'(도면에서 빗금). 부품이 없으면 사이 전체가 빈 공간(VOID).
  */
 export function compartments(parts: Part[], L: number, round = false) {
@@ -117,19 +138,38 @@ export function compartments(parts: Part[], L: number, round = false) {
       if (!last.names.includes(p.name)) last.names.push(p.name);
     } else groups.push({ x0: p.x0, x1: p.x1, names: [p.name] });
   }
-  const walls = [ap];
-  for (let i = 1; i < groups.length; i++) walls.push((groups[i - 1].x1 + groups[i].x0) / 2);
-  walls.push(fp);
   const tankLike = /배터리|연료전지|탱크|수조/;
-  const rooms: Compartment[] = round ? [] : [{ name: "선미 공간 A.P.", x0: xa, x1: ap, kind: "peak" }];
-  if (groups.length === 0) rooms.push({ name: "빈 공간 VOID", x0: ap, x1: fp, kind: "void" });
+  const margin = Math.max(0.3, L * 0.03); // 장비 둘레 여유(정비 공간)
+  const minVoid = round ? Infinity : L * 0.12; // 이보다 긴 빈 구간은 따로 구획(원형은 몸통이 작아 나누지 않음)
+  const mid: Compartment[] = [];
+  let cursor = ap; // 지금까지 구획을 채운 자리
   groups.forEach((g, i) => {
-    const name = g.names.join(" · ");
-    rooms.push({ name, x0: walls[i], x1: walls[i + 1], kind: tankLike.test(name) ? "tank" : "space" });
+    const next = groups[i + 1];
+    let start = cursor;
+    const want = Math.max(ap, g.x0 - margin);
+    if (want - cursor > minVoid) {
+      mid.push({ name: "빈 공간 VOID", x0: cursor, x1: want, kind: "void" });
+      start = want;
+    }
+    let end: number;
+    if (!next) {
+      const stop = Math.min(fp, g.x1 + margin);
+      end = fp - stop > minVoid ? stop : fp;
+    } else {
+      const gap = next.x0 - margin - (g.x1 + margin);
+      end = gap > minVoid ? g.x1 + margin : (g.x1 + next.x0) / 2;
+    }
+    const raw = g.names.join(" · ");
+    mid.push({ name: spaceName(g.names), x0: start, x1: end, kind: tankLike.test(raw) ? "tank" : "space" });
+    cursor = end;
   });
-  if (!round) rooms.push({ name: "선수 공간 F.P.", x0: fp, x1: xb, kind: "peak" });
-  // 원형은 바깥 벽이 곧 몸통이라, 격벽은 구획 사이에만
-  return { bulkheads: round ? walls.slice(1, -1) : walls, rooms };
+  if (cursor < fp - 1e-9) mid.push({ name: "빈 공간 VOID", x0: cursor, x1: fp, kind: "void" });
+  const rooms: Compartment[] = round
+    ? mid
+    : [{ name: "선미 격실 AFT PEAK", x0: xa, x1: ap, kind: "peak" }, ...mid, { name: "선수 격실 FORE PEAK", x0: fp, x1: xb, kind: "peak" }];
+  // 격벽 = 구획 사이마다. 원형은 바깥 벽이 곧 몸통이라 안쪽 경계만
+  const bulkheads = rooms.slice(1).map((r) => r.x0);
+  return { bulkheads, rooms };
 }
 
 export type BlueprintColors = { line: number; inner: number; accent: number };
