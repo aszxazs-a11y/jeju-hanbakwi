@@ -18,7 +18,7 @@
 ## 1. DB — Supabase
 
 1. 새 프로젝트를 만듭니다. **지역은 Northeast Asia (Seoul)** 을 고릅니다.
-2. SQL Editor 에서 [`supabase/migrations/`](../supabase/migrations) 의 파일을 **번호 순서대로** 붙여 넣고 실행합니다 (001 → 002 → 003 → `seed_vessels_scenes.sql` → 004). 004 는 관리자 모드(배 숨김 · 소식 카드 표)입니다.
+2. SQL Editor 에서 [`supabase/migrations/`](../supabase/migrations) 의 파일을 **번호 순서대로** 붙여 넣고 실행합니다 (001 → 002 → 003 → `seed_vessels_scenes.sql` → 004 → 005 → 006). 004 는 관리자 모드(배 숨김 · 소식 카드 표), 005 는 관리자 변경 기록, 006 은 사용량 셈(챗봇 한도 · 관리자 암호 잠금)입니다. 005 · 006 은 없어도 서버가 돌아가지만(기록이 안 남고, 사용량을 서버 메모리에 셈) 실행해 두는 것이 맞습니다.
 3. Project Settings 의 API 화면에서 세 값을 적어 둡니다.
 
 | 값 | 어디에 쓰나 | 공개해도 되나 |

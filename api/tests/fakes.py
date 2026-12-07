@@ -120,6 +120,8 @@ class FakeRepo:
         self.calls: list[str] = []   # 어떤 함수가 불렸는지 (테스트에서 확인)
         self.log: list[dict] = []    # 관리자 변경 기록
         self.log_broken = False      # True 면 기록 표가 없는 것처럼(005 를 아직 안 돌린 운영 DB)
+        self.rates: dict[tuple[str, str], int] = {}   # 사용량 셈 (key, bucket) → 숫자
+        self.rate_shared = False     # False 면 셈 표가 없는 것처럼(006 을 아직 안 돌린 DB) → 서버가 메모리로 셈
 
     # ---------- 특수선 ----------
     def list_vessels(self, include_hidden=False):
@@ -211,6 +213,19 @@ class FakeRepo:
 
     def count_admin_log(self):
         return len(self.log)
+
+    # ---------- 사용량 셈 ----------
+    def bump_rate(self, key, bucket):
+        if not self.rate_shared:
+            raise RuntimeError("function bump_rate does not exist")
+        self.calls.append("bump_rate")
+        self.rates[(key, bucket)] = self.rates.get((key, bucket), 0) + 1
+        return self.rates[(key, bucket)]
+
+    def read_rate(self, key, bucket):
+        if not self.rate_shared:
+            raise RuntimeError("relation rate_counts does not exist")
+        return self.rates.get((key, bucket), 0)
 
     # ---------- 관광지 (수업 샘플) ----------
     def list_spots(self, page=1, size=20):

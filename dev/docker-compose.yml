@@ -25,6 +25,8 @@ services:
       # 관리자 모드(12-07): 배 숨김 + 소식 카드 표. 이미 만든 DB 에는 psql 로 따로 실행합니다(docs/start.md).
       - ../supabase/migrations/004_admin.sql:/docker-entrypoint-initdb.d/04_admin.sql:ro
       - ../supabase/migrations/005_admin_log.sql:/docker-entrypoint-initdb.d/05_admin_log.sql:ro
+      # 사용량 셈(챗봇 한도 · 관리자 암호 잠금)을 DB 에
+      - ../supabase/migrations/006_rate_counts.sql:/docker-entrypoint-initdb.d/06_rate_counts.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

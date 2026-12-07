@@ -145,6 +145,15 @@ class SupabaseRepo:
     def count_admin_log(self) -> int:
         return self.db.table("admin_log").select("id", count="exact").limit(1).execute().count or 0
 
+    # ---------- 사용량 셈 (챗봇 한도 · 관리자 암호 잠금) ----------
+    def bump_rate(self, key: str, bucket: str) -> int:
+        """그 칸의 숫자를 1 올리고 올린 뒤의 값을 돌려줍니다. (DB 함수 bump_rate 가 한 번에 처리 — 두 서버가 동시에 불러도 숫자가 새지 않음)"""
+        return int(self.db.rpc("bump_rate", {"p_key": key, "p_bucket": bucket}).execute().data)
+
+    def read_rate(self, key: str, bucket: str) -> int:
+        rows = self.db.table("rate_counts").select("count").eq("key", key).eq("bucket", bucket).limit(1).execute().data
+        return rows[0]["count"] if rows else 0
+
 
 # 검색어를 찾아볼 칸
 VESSEL_SEARCH = ("name", "role", "why")

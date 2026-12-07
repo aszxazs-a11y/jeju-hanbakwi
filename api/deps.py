@@ -14,9 +14,10 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
 import hmac
 import logging
 
-from fastapi import Header, HTTPException, Request
+from fastapi import Depends, Header, HTTPException, Request
 
 from config import settings
+from repo import get_repo
 from services.gemini import GeminiClient
 from services.limits import FailureGuard, RateLimiter
 
@@ -52,26 +53,26 @@ def get_admin_llm() -> GeminiClient:
     return _gemini(4096)
 
 
-# 서버가 켜져 있는 동안 함께 쓰는 셈판들
+# 셈판들. 숫자는 DB(rate_counts)에 세고, DB 에 세지 못할 때만 이 서버의 메모리에 셉니다(services/limits.py)
 chat_limiter = RateLimiter()
-admin_ai_limiter = RateLimiter(per_minute=5, per_day=100, what="관리자 AI")
+admin_ai_limiter = RateLimiter(per_minute=5, per_day=100, what="관리자 AI", name="admin-ai")
 admin_guard = FailureGuard(max_fails=10, window=600)
 
 
-def chat_quota(request: Request) -> None:
+def chat_quota(request: Request, repo=Depends(get_repo)) -> None:
     """챗봇을 한 번 쓴 것으로 세고, 한도를 넘었으면 429."""
-    reason = chat_limiter.hit(client_ip(request))
+    reason = chat_limiter.hit(client_ip(request), repo)
     if reason:
         raise HTTPException(status_code=429, detail=reason)
 
 
-def admin_ai_quota(request: Request) -> None:
-    reason = admin_ai_limiter.hit(client_ip(request))
+def admin_ai_quota(request: Request, repo=Depends(get_repo)) -> None:
+    reason = admin_ai_limiter.hit(client_ip(request), repo)
     if reason:
         raise HTTPException(status_code=429, detail=reason.replace("질문이", "요청이"))
 
 
-def require_admin(request: Request, x_admin_token: str | None = Header(default=None)) -> None:
+def require_admin(request: Request, x_admin_token: str | None = Header(default=None), repo=Depends(get_repo)) -> None:
     """관리자 주소의 문지기. 화면에서 메뉴를 숨기는 것만으로는 막을 수 없으므로 서버가 직접 확인합니다.
 
     503 = 서버에 암호가 없음(관리자 모드 꺼짐) / 429 = 너무 많이 틀림 / 403 = 암호가 없거나 틀림
@@ -83,12 +84,12 @@ def require_admin(request: Request, x_admin_token: str | None = Header(default=N
             detail=f"관리자 모드가 꺼져 있어요. 서버 환경 변수 ADMIN_TOKEN({ADMIN_TOKEN_MIN}자 이상)을 넣어야 켜져요.",
         )
     who = client_ip(request)
-    if admin_guard.blocked(who):
+    if admin_guard.blocked(who, repo):
         security_log.warning("관리자 잠금 중 요청 ip=%s path=%s", who, request.url.path)
         raise HTTPException(status_code=429, detail="관리자 암호를 여러 번 틀려 잠시 막았어요. 10분 뒤에 다시 시도해 주세요.")
     # compare_digest: 글자를 앞에서부터 비교하다 멈추면 걸린 시간으로 암호를 짐작할 수 있어, 늘 끝까지 비교합니다.
     if x_admin_token and hmac.compare_digest(x_admin_token.encode(), token.encode()):
         return
-    admin_guard.fail(who)
+    admin_guard.fail(who, repo)
     security_log.warning("관리자 암호 실패 ip=%s path=%s", who, request.url.path)
     raise HTTPException(status_code=403, detail="관리자 암호가 맞지 않아요.")
