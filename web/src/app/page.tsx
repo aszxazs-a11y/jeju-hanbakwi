@@ -17,6 +17,7 @@ import { prefetchShip } from "@/lib/shipLoader";
 import { useNowItems } from "@/hooks/useNowItems";
 import { TWINSHIPS_NOW, groupByYear, type NowItem } from "@/lib/twinships";
 import { safeHref } from "@/lib/securityHeaders";
+import { yearRange } from "@/lib/site";
 
 /** 01, 02 … 두 자리 번호 */
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -136,7 +137,8 @@ export default function HomePage() {
       <section id="now" aria-label="트윈쉽스는 지금" className="scroll-mt-14 py-14 md:py-20">
         <p className={eyebrow}>02 · TWINSHIPS NOW</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>
-          2025 → 2026,
+          {/* 연도는 카드에서 뽑습니다(관리자가 2027 카드를 더하면 제목도 따라감) */}
+          {yearRange(nowYears.map((y) => y.year)) || "지금"},
           <br />
           <span className="text-secondary">트윈쉽스가 가는 길.</span>
         </h2>

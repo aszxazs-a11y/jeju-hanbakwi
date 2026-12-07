@@ -1,6 +1,6 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다. (교안 step-3 과 같은 모양)
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { AdminNowItem, AiProposal, NowChanges, VesselChanges, nowPayload } from "./adminForms";
+import type { AdminLogItem, AdminNowItem, AiProposal, NowChanges, VesselChanges, nowPayload } from "./adminForms";
 import type { ChatReply, ChatRole } from "./chat";
 import { queryString, type CursorPage } from "./cursorList";
 import type { NowEntry } from "./twinships";
@@ -93,6 +93,10 @@ export const adminCreateNow = (token: string, item: ReturnType<typeof nowPayload
 
 export const adminPatchNow = (token: string, id: number, changes: NowChanges) =>
   admin<AdminNowItem>(token, `/admin/now/${id}`, "PATCH", changes);
+
+/** 변경 기록: 최근 것부터(커서는 '이 번호보다 앞') */
+export const adminListLog = (token: string, cursor: number | null) =>
+  admin<CursorPage<AdminLogItem>>(token, `/admin/log${queryString({ size: 20, cursor })}`);
 
 /** AI 에게 시키기: 제안만 돌아옵니다. 저장은 화면에서 '적용' 할 때 위 함수들로. */
 export const adminAi = (token: string, instruction: string) =>

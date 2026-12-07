@@ -310,9 +310,11 @@ GET /admin/now?size=20&cursor=40    → { "items": [41번 ~ 46번], "next_cursor
 | GET | `/admin/now` | 소식 카드 목록(숨긴 카드 포함). 쿼리 `q`(꼬리표 · 제목 · 글 일부) · `hidden` · `year` · `size` · `cursor` |
 | POST | `/admin/now` | 소식 카드 추가 → `201` AdminNowItem. 필수: `year`(2020~2039) · `tag`(1~20자) · `title`(1~40자) · `body`(1~200자) · `link`. 선택: `video`(`kind` 는 `video`) · `hidden` |
 | PATCH | `/admin/now/{id}` | 보낸 칸만 고침 → AdminNowItem. `video: null` 을 보내면 영상 단추를 뺍니다 |
+| GET | `/admin/log` | 변경 기록, 최근 것부터 → `{ items: AdminLogItem[], next_cursor, total }`. `size` · `cursor`(이 번호보다 앞) |
 | POST | `/admin/ai` | AI 에게 시키기(아래) |
 
 - AdminVessel = Vessel + `hidden` · `updated_at`. AdminNowItem = NowItem + `hidden` · `updated_at`.
+- AdminLogItem = `{ id, at, action: "create"|"update", target: "vessel"|"now", target_id, summary, who }`. 저장이 성공할 때마다 서버가 한 줄 남깁니다. `summary` 는 이름 + 바꾼 칸 이름(긴 글은 적지 않음), `who` 는 요청한 곳의 IP. 고치거나 지우는 주소는 없습니다. 기록 표(`005_admin_log.sql`)가 없으면 저장은 그대로 되고 `/admin/log` 만 `503`.
 - 배는 **추가하지 않습니다.** 새 배는 3D 모형 · 도면 7장을 그리는 코드가 함께 있어야 해서 개발자의 일입니다.
 - 보이는 배가 하나뿐일 때 그 배를 숨기려 하면 `400`(쇼룸이 비지 않게).
 - 칸 글자는 앞뒤 빈칸을 지우고 셉니다(빈칸만 있는 제목은 `422`). 보낸 칸이 없으면 `400`, 없는 번호면 `404`.

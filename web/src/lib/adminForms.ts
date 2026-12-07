@@ -208,3 +208,21 @@ export const AI_LABELS: Record<AiAction["op"], string> = {
   update_now: "소식 카드 고치기",
   update_vessel: "배 정보 고치기",
 };
+
+// ---------- 변경 기록 (GET /admin/log) ----------
+
+/** 관리자 변경 기록 한 줄: 언제 · 어디서 · 무엇을 */
+export type AdminLogItem = { id: number; at: string; action: "create" | "update"; target: "vessel" | "now"; target_id: number; summary: string; who: string };
+
+/** 기록의 종류를 사람이 읽는 말로: "소식 카드 추가", "배 고침" */
+export function logKind(item: Pick<AdminLogItem, "action" | "target">): string {
+  return `${item.target === "vessel" ? "배" : "소식 카드"} ${item.action === "create" ? "추가" : "고침"}`;
+}
+
+/** 기록 시각을 한국 시간으로: "2026-12-07T07:40:00+00:00" → "12. 7. 16:40". 모양이 틀리면 받은 글 그대로 */
+export function logTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+}
+

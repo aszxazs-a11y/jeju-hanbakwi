@@ -131,6 +131,20 @@ class SupabaseRepo:
         result = self.db.table("now_items").update({**changes, "updated_at": _now()}).eq("id", item_id).execute()
         return result.data[0] if result.data else None
 
+    # ---------- 관리자 변경 기록 (언제 · 어디서 · 무엇을) ----------
+    def insert_admin_log(self, row: dict):
+        return self.db.table("admin_log").insert(row).execute().data[0]
+
+    def page_admin_log(self, before: int | None = None, limit: int = 21):
+        """최근 것부터. before = 앞 묶음의 마지막 번호(그보다 작은 번호를 이어서)"""
+        query = self.db.table("admin_log").select("*")
+        if before is not None:
+            query = query.lt("id", before)
+        return query.order("id", desc=True).limit(limit).execute().data
+
+    def count_admin_log(self) -> int:
+        return self.db.table("admin_log").select("id", count="exact").limit(1).execute().count or 0
+
 
 # 검색어를 찾아볼 칸
 VESSEL_SEARCH = ("name", "role", "why")

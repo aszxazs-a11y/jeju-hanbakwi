@@ -88,3 +88,18 @@ describe("AI 제안 보여 주기", () => {
     expect(showValue(12)).toBe("12");
   });
 });
+
+describe("변경 기록 글자", () => {
+  it("종류를 사람이 읽는 말로", async () => {
+    const { logKind } = await import("./adminForms");
+    expect(logKind({ action: "create", target: "now" })).toBe("소식 카드 추가");
+    expect(logKind({ action: "update", target: "vessel" })).toBe("배 고침");
+  });
+
+  it("시각은 한국 시간으로, 틀린 값은 그대로", async () => {
+    const { logTime } = await import("./adminForms");
+    expect(logTime("2026-12-07T07:40:00+00:00")).toMatch(/12\. 7\. 16:40/);
+    expect(logTime("모름")).toBe("모름");
+  });
+});
+

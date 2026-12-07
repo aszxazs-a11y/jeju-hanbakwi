@@ -24,6 +24,7 @@ services:
       - ../supabase/migrations/003_vessels_scenes.sql:/docker-entrypoint-initdb.d/03_vessels_scenes.sql:ro
       # 관리자 모드(12-07): 배 숨김 + 소식 카드 표. 이미 만든 DB 에는 psql 로 따로 실행합니다(docs/start.md).
       - ../supabase/migrations/004_admin.sql:/docker-entrypoint-initdb.d/04_admin.sql:ro
+      - ../supabase/migrations/005_admin_log.sql:/docker-entrypoint-initdb.d/05_admin_log.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

@@ -174,4 +174,11 @@ void main() {
     expect(find.text('특수목적 선박으로 확장'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('처음 카드를 보여 주는 중'), 300);
   });
+
+  test('제목의 연도 범위는 카드에서 뽑는다', () {
+    expect(yearRange(['2026', '2025', '2026']), '2025 → 2026');
+    expect(yearRange(['2025', '2027']), '2025 → 2027');
+    expect(yearRange(['2027']), '2027');
+    expect(yearRange([]), '지금');
+  });
 }

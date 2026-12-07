@@ -4,10 +4,22 @@ import "./globals.css";
 import { ChatWidget } from "@/components/ChatWidget";
 import { Header } from "@/components/Header";
 import { BRAND } from "@/lib/brand";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
+  // 링크를 메신저 · SNS 에 붙였을 때 보이는 미리보기(제목 · 설명 · 그림). 그림은 public/og-image.jpg (쇼룸 첫 화면)
+  metadataBase: new URL(siteUrl()),
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: BRAND.name,
+    title: `${BRAND.name} - ${BRAND.tagline}`,
+    description: BRAND.description,
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: `${BRAND.name} 첫 화면` }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#07171D" };

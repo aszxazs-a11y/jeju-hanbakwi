@@ -118,6 +118,8 @@ class FakeRepo:
         self.scenes = [dict(s) for s in SCENES]
         self.now = [dict(n) for n in NOW]
         self.calls: list[str] = []   # 어떤 함수가 불렸는지 (테스트에서 확인)
+        self.log: list[dict] = []    # 관리자 변경 기록
+        self.log_broken = False      # True 면 기록 표가 없는 것처럼(005 를 아직 안 돌린 운영 DB)
 
     # ---------- 특수선 ----------
     def list_vessels(self, include_hidden=False):
@@ -192,6 +194,23 @@ class FakeRepo:
                 n.update(changes, updated_at="2026-12-07T00:00:00+00:00")
                 return dict(n)
         return None
+
+    # ---------- 관리자 변경 기록 ----------
+    def insert_admin_log(self, row):
+        if self.log_broken:
+            raise RuntimeError("relation admin_log does not exist")
+        new = {"id": len(self.log) + 1, "at": "2026-12-07T00:00:00+00:00", "who": "", **row}
+        self.log.append(new)
+        return dict(new)
+
+    def page_admin_log(self, before=None, limit=21):
+        if self.log_broken:
+            raise RuntimeError("relation admin_log does not exist")
+        rows = [dict(r) for r in reversed(self.log) if before is None or r["id"] < before]
+        return rows[:limit]
+
+    def count_admin_log(self):
+        return len(self.log)
 
     # ---------- 관광지 (수업 샘플) ----------
     def list_spots(self, page=1, size=20):

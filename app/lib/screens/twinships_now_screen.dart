@@ -36,14 +36,15 @@ class TwinshipsNowScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 12, letterSpacing: 2, color: AppColors.secondary, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
-                const Text.rich(
+                Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: '2025 → 2026,\n'),
-                      TextSpan(text: '트윈쉽스가 가는 길.', style: TextStyle(color: AppColors.secondary)),
+                      // 연도는 카드에서 뽑습니다(관리자가 새 해의 카드를 더하면 제목도 따라감)
+                      TextSpan(text: '${yearRange(years.map((y) => y.year))},\n'),
+                      const TextSpan(text: '트윈쉽스가 가는 길.', style: TextStyle(color: AppColors.secondary)),
                     ],
                   ),
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, height: 1.25),
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, height: 1.25),
                 ),
                 const SizedBox(height: 8),
                 const Text(

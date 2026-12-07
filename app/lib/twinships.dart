@@ -69,6 +69,14 @@ List<NowYear> groupByYear(List<NowItem> items) {
   ];
 }
 
+/// 화면 제목의 연도 범위: ['2025','2026'] → '2025 → 2026', 한 해뿐이면 그 해, 없으면 '지금'. (웹 yearRange 와 같음)
+/// 관리자가 새 해의 카드를 더하면 제목도 따라가게 카드에서 뽑습니다.
+String yearRange(Iterable<String> years) {
+  final sorted = years.where((y) => RegExp(r'^\d{4}$').hasMatch(y)).toSet().toList()..sort();
+  if (sorted.isEmpty) return '지금';
+  return sorted.length == 1 ? sorted.first : '${sorted.first} → ${sorted.last}';
+}
+
 class NowYear {
   const NowYear({required this.year, required this.label, required this.items});
   final String year;

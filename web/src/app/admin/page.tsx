@@ -8,6 +8,7 @@ import { useState } from "react";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AiAssistant } from "@/components/admin/AiAssistant";
 import { NowAdmin } from "@/components/admin/NowAdmin";
+import { LogAdmin } from "@/components/admin/LogAdmin";
 import { VesselAdmin } from "@/components/admin/VesselAdmin";
 import { btnOutline, eyebrow, headline } from "@/components/ui";
 import { useAdminToken } from "@/hooks/useAdminToken";
@@ -15,6 +16,7 @@ import { useAdminToken } from "@/hooks/useAdminToken";
 const TABS = [
   { id: "now", label: "소식 카드" },
   { id: "vessels", label: "배" },
+  { id: "log", label: "변경 기록" },
 ] as const;
 
 export default function AdminPage() {
@@ -65,7 +67,7 @@ export default function AdminPage() {
           ))}
         </div>
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="pt-5">
-          {tab === "now" ? <NowAdmin token={token} version={version} /> : <VesselAdmin token={token} version={version} />}
+          {tab === "now" ? <NowAdmin token={token} version={version} /> : tab === "vessels" ? <VesselAdmin token={token} version={version} /> : <LogAdmin token={token} version={version} />}
         </div>
       </div>
     </div>

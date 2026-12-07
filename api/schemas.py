@@ -233,6 +233,23 @@ class AdminCheck(BaseModel):
     ok: bool
 
 
+class AdminLogItem(BaseModel):
+    """관리자 변경 기록 한 줄: 언제 · 어디서 · 무엇을."""
+    id: int
+    at: str
+    action: Literal["create", "update"]
+    target: Literal["vessel", "now"]
+    target_id: int
+    summary: str
+    who: str = ""
+
+
+class AdminLogList(BaseModel):
+    items: list[AdminLogItem]
+    next_cursor: int | None
+    total: int | None = None
+
+
 class AiRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 

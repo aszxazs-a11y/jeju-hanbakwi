@@ -165,3 +165,44 @@ def test_admin_now_search_keeps_filter_across_pages(client):
     assert [n["id"] for n in rest["items"]] == [5]
     # 검색어 안의 필터 문법 글자는 지워져 오류가 나지 않음
     assert client.get("/admin/now", params={"q": "a,b)(%"}, headers=ADMIN).status_code == 200
+
+
+# ---------- 변경 기록: 언제 · 어디서 · 무엇을 ----------
+def test_changes_are_logged_newest_first(client, repo):
+    client.patch("/admin/vessels/1", headers=ADMIN, json={"role": "새 설명", "hidden": False})
+    made = client.post("/admin/now", headers=ADMIN, json={
+        "year": "2027", "tag": "TEST", "title": "기록 시험 카드", "body": "내용",
+        "link": {"href": "https://www.twinships.co.kr/", "kind": "official", "label": "공식"},
+    }).json()
+    client.patch(f"/admin/now/{made['id']}", headers=ADMIN, json={"hidden": True})
+
+    log = client.get("/admin/log", headers=ADMIN).json()
+    assert log["total"] == 3
+    assert [(r["action"], r["target"]) for r in log["items"]] == [("update", "now"), ("create", "now"), ("update", "vessel")]
+    assert log["items"][0]["summary"] == "기록 시험 카드 — 숨김"
+    assert "하는 일" in log["items"][2]["summary"] and "다시 보이기" in log["items"][2]["summary"]
+    assert "새 설명" not in log["items"][2]["summary"]   # 긴 글은 통째로 적지 않고 칸 이름만
+
+
+def test_log_needs_admin_and_pages_by_cursor(client, repo):
+    assert client.get("/admin/log").status_code == 403
+    for i in range(3):
+        client.patch("/admin/vessels/1", headers=ADMIN, json={"role": f"설명 {i}"})
+    first = client.get("/admin/log?size=2", headers=ADMIN).json()
+    assert len(first["items"]) == 2 and first["next_cursor"] == first["items"][-1]["id"]
+    rest = client.get(f"/admin/log?size=2&cursor={first['next_cursor']}", headers=ADMIN).json()
+    assert [r["id"] for r in rest["items"]] == [1] and rest["next_cursor"] is None and rest["total"] is None
+
+
+def test_failed_change_is_not_logged(client, repo):
+    assert client.patch("/admin/vessels/999", headers=ADMIN, json={"role": "x"}).status_code == 404
+    assert client.get("/admin/log", headers=ADMIN).json()["total"] == 0
+
+
+def test_save_still_works_when_log_table_is_missing(client, repo):
+    repo.log_broken = True   # 005_admin_log.sql 을 아직 안 돌린 DB
+    r = client.patch("/admin/vessels/1", headers=ADMIN, json={"role": "기록 없이도 저장"})
+    assert r.status_code == 200 and r.json()["role"] == "기록 없이도 저장"
+    # 기록 목록은 까닭을 알려 주는 503 (500 으로 터지지 않음)
+    log = client.get("/admin/log", headers=ADMIN)
+    assert log.status_code == 503 and "005_admin_log.sql" in log.json()["detail"]

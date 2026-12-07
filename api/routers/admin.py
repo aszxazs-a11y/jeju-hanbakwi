@@ -4,12 +4,12 @@
 주소는 받아서 services/admin.py · admin_ai.py 에 넘기고 돌려주기만 합니다. 지우는 주소는 없습니다(숨김으로 대신).
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from deps import admin_ai_quota, get_admin_llm, require_admin
+from deps import admin_ai_quota, client_ip, get_admin_llm, require_admin
 from repo import get_repo
 from schemas import (
-    AdminCheck, AdminNowItem, AdminNowList, AdminVessel, AdminVesselList,
+    AdminCheck, AdminLogList, AdminNowItem, AdminNowList, AdminVessel, AdminVesselList,
     AiProposal, AiRequest, NowCreate, NowPatch, VesselPatch,
 )
 from services import admin, admin_ai
@@ -36,8 +36,8 @@ def list_vessels(q: str | None = None, hidden: bool | None = None, size: int = S
 
 
 @router.patch("/vessels/{vessel_id}", response_model=AdminVessel)
-def patch_vessel(vessel_id: int, body: VesselPatch, repo=Depends(get_repo)):
-    return admin.patch_vessel(repo, vessel_id, body.model_dump(exclude_unset=True))
+def patch_vessel(vessel_id: int, body: VesselPatch, request: Request, repo=Depends(get_repo)):
+    return admin.patch_vessel(repo, vessel_id, body.model_dump(exclude_unset=True), who=client_ip(request))
 
 
 # ---------- 소식 카드 ----------
@@ -49,13 +49,20 @@ def list_now(q: str | None = None, hidden: bool | None = None,
 
 
 @router.post("/now", response_model=AdminNowItem, status_code=201)
-def create_now(body: NowCreate, repo=Depends(get_repo)):
-    return admin.create_now(repo, body.model_dump())
+def create_now(body: NowCreate, request: Request, repo=Depends(get_repo)):
+    return admin.create_now(repo, body.model_dump(), who=client_ip(request))
 
 
 @router.patch("/now/{item_id}", response_model=AdminNowItem)
-def patch_now(item_id: int, body: NowPatch, repo=Depends(get_repo)):
-    return admin.patch_now(repo, item_id, body.model_dump(exclude_unset=True))
+def patch_now(item_id: int, body: NowPatch, request: Request, repo=Depends(get_repo)):
+    return admin.patch_now(repo, item_id, body.model_dump(exclude_unset=True), who=client_ip(request))
+
+
+# ---------- 변경 기록 (언제 · 어디서 · 무엇을) ----------
+@router.get("/log", response_model=AdminLogList)
+def list_log(size: int = SIZE, cursor: int | None = CURSOR, repo=Depends(get_repo)):
+    """최근 변경부터. 이어 받을 때는 앞 응답의 next_cursor."""
+    return admin.list_log(repo, size, cursor)
 
 
 # ---------- AI 에게 시키기 (제안만, 저장은 사람이) ----------
