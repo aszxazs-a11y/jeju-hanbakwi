@@ -11,7 +11,8 @@
 | `presentation-notes.md` | 발표 직전 점검 · 시연 순서 · AI 와 나눈 일 · 예상 질문 6개 | ✅ 초안 |
 | `qr_web.png` | 배포 웹 주소 QR 코드 | ✅ 12-04 |
 | `jeju_vessel_portfolio.pptx` · `.pdf` | 중간 발표 PPT 14장 | ✅ 12-04 |
-| 최종 발표 PPT | 따로 준비 중 | ⏳ |
+| `jeju_vessel_final.pdf` | 최종 발표 자료 14쪽(PDF, 제출용) | ✅ 12-08 |
+| `final-deck/` | 같은 발표 자료의 HTML 원본(`index.html` 을 브라우저로 열고 → 키로 넘김, N 키 발표자 노트) | ✅ 12-08 |
 
 - 영상 · 사진을 다시 만들 때: 배포 웹을 Playwright(보이지 않는 크롬)로 열어 녹화하고, 앱은 에뮬레이터에서 `adb shell screenrecord` 로 녹화한 뒤 ffmpeg 로 자막을 넣어 이어 붙였습니다.
 - 큰 파일(50MB 넘음)은 GitHub 에 올리지 말고 구글 드라이브 · 유튜브(일부 공개)에 올려 링크만 둡니다.
