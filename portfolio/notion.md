@@ -9,7 +9,7 @@
 - 웹 (배포): https://jeju-hanbakwi-aszxazs.vercel.app
 - 요트 주문제작: https://jeju-hanbakwi-aszxazs.vercel.app/yacht
 - GitHub: https://github.com/aszxazs-a11y/jeju-hanbakwi
-- 시연 영상 (2분 53초): https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4  ← 노션에는 이 파일을 내려받아 페이지에 끌어다 놓으면 바로 재생됩니다
+- 시연 영상 (2분 40초): https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4  ← 노션에는 이 파일을 내려받아 페이지에 끌어다 놓으면 바로 재생됩니다
 - 화면 사진: https://github.com/aszxazs-a11y/jeju-hanbakwi/tree/my-jeju/portfolio/screens
 
 ![20초 미리보기](https://raw.githubusercontent.com/aszxazs-a11y/jeju-hanbakwi/my-jeju/portfolio/preview.gif)

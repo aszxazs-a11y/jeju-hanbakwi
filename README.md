@@ -2,13 +2,13 @@
 
 > 제주 바다에 필요한 **특수선 다섯 척을 3D 로 둘러보고, 누르면 도면 7장을 펼쳐 보는** 학습용 쇼룸 (웹 · 앱 · 서버 · AI 챗봇)
 
-**🔗 바로 보기** [웹 jeju-hanbakwi-aszxazs.vercel.app](https://jeju-hanbakwi-aszxazs.vercel.app) · [시연 영상 (2분 53초)](https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4) · [화면 사진](portfolio/screens) · 만든 사람 이한길
+**🔗 바로 보기** [웹 jeju-hanbakwi-aszxazs.vercel.app](https://jeju-hanbakwi-aszxazs.vercel.app) · [시연 영상 (2분 40초)](https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4) · [화면 사진](portfolio/screens) · 만든 사람 이한길
 
 트윈쉽스 기업 과제(2026 제주대 콘텐츠AI 부트캠프)를 바탕으로 만든 **개념 모형**입니다. 배 그림 · 도면 · 치수는 모두 가정이며, 트윈쉽스의 실제 설계나 공식 서비스가 아닙니다.
 
-<a href="https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4"><img src="portfolio/preview.gif" alt="20초 미리보기: 배 돌려 보기 → 내부 구조 → 도면 → 요트 꾸미기. 누르면 2분 53초 전체 영상" width="100%"></a>
+<a href="https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4"><img src="portfolio/preview.gif" alt="20초 미리보기: 배 돌려 보기 → 내부 구조 → 도면 → 전기 관광선 설계. 누르면 2분 40초 전체 영상" width="100%"></a>
 
-<sub>▲ 20초 미리보기 — 누르면 전체 시연 영상(2분 53초, mp4)을 받습니다.</sub>
+<sub>▲ 20초 미리보기 — 누르면 전체 시연 영상(2분 40초, mp4)을 받습니다.</sub>
 
 ## 목차
 
