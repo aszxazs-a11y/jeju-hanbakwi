@@ -1,235 +1,172 @@
-// 프라이빗 전기 요트 꾸미기 창(/yacht)의 선택지 · 주소 · 문의 링크. 화면 없이 테스트합니다(yacht.test.ts).
-// - 해외 고급 레저 요트에서 흔한 "유형"(솔라 전기 쌍동선, 전기 데이 크루저)만 따랐고 특정 회사 모델을 따라 그리지 않았습니다.
-// - 가격 · 가격대 · 성능 숫자는 적지 않습니다(지어낸 숫자가 되므로). 길이는 모형의 가정 치수입니다.
-// - 색 값은 globals.css 의 --color-yacht-* 토큰 한 곳에만 두고, 여기서는 토큰 이름만 씁니다.
+// 전기 레저관광선 설계 기본안(/yacht)의 설계 선택 · 역할 · 설계 단계 · 주소 · 근거 · 문의 링크. 화면 없이 테스트합니다(yacht.test.ts).
+// - 12-08: 개인 요트 → 제주 전기추진선박 특구(후보 과제)의 실증 선박 '레저관광선'으로 전면 교체.
+// - 12-08 현업 재검토: 트윈쉽스는 배를 파는 쪽이 아니라 설계(기본 · 상세설계 · 건조 감리)를 맡는 쪽.
+//   그래서 "옵션 고르기"가 아니라 "설계 옵션"으로, 선택마다 설계에서 함께 검토할 것을 붙이고,
+//   설계를 크게 바꾸는 순서(충전 → 승하선 → 좌석 → 위층)로 보여 줍니다. 근거: docs/research/yacht-direction.md
+// - 가격 · 성능 · 정원(태울 사람 수) 숫자는 적지 않습니다. 정원은 안전검사에서 정해져요. 길이는 모형의 가정 치수입니다.
 
 import { SITE, VIDEO } from "./twinships";
 
-/** 색을 바꾸는 부위. 블렌더 재질 이름으로 3D 모형의 어느 면인지 찾습니다. */
-export type Slot = "hull" | "accent" | "cushion" | "deck";
+/** 구성안의 배(한 척). slug 는 블렌더 모형 파일 · hulls.json 선형 이름(tools/build_ships_blender.py 의 tour_catamaran) */
+export const VESSEL = {
+  slug: "tour_catamaran",
+  name: "전기 레저관광선",
+  kind: "쌍동선 · 2층 관광선",
+  lengthM: 18, // 모형의 가정 길이(hulls.json 과 같음)
+  summary:
+    "두 선체 위에 통유리 객실을 얹고, 위층 앞에 조타실 · 뒤에 전망 갑판을 둔 관광선 유형이에요. 뒤 갑판은 타고 내리며 기다리는 곳이고, 침실 · 선베드 · 수영 발판은 없어요.",
+} as const;
 
-export type YachtSample = {
-  slug: "solar_catamaran" | "electric_yacht";
-  name: string;
-  kind: string;
-  lengthM: number; // 모형의 가정 길이(hulls.json 과 같음)
-  summary: string;
-  /** 부위별 블렌더 재질 이름. 빈 배열이면 그 배에는 없는 부위 */
-  slots: Record<Slot, string[]>;
-  /** 켜고 끌 수 있는 태양광 하드톱 묶음의 이름표(없으면 그 배는 고를 수 없음) */
-  hardtopLabel?: string;
-  /** 위층 · 객실 · 주방 · 선미 · 에너지 배치를 고를 수 있는 모형인지(블렌더에 고르는 부품이 들어 있는 쌍동선만) */
-  layout: boolean;
-};
+// 설계 선택. hint = 고른 칸 아래 한 줄(무엇인지 + 설계에서 함께 볼 것), review = 설계 의뢰 메모에 넣을 검토 항목.
+// 숫자(용량 · 길이 · 정원)는 쓰지 않음 — 선사의 운항 조건이 정해져야 계산할 수 있는 값이라 지어내지 않음.
 
-export const YACHT_SAMPLES: YachtSample[] = [
+/** 충전 방식: 제주 특구 후보 과제(2025-11 공고)의 실증 두 가지와 같은 이름. 배터리 용량 · 운항 일정 · 전력 계통을 가장 크게 바꿈 */
+export const CHARGE_OPTIONS = [
   {
-    slug: "solar_catamaran",
-    name: "솔라 전기 파워 쌍동선",
-    kind: "쌍동선 · 플라이브리지",
-    lengthM: 18,
-    summary: "두 선체 위에 넓은 살롱을 얹고, 지붕 전체를 태양광 하드톱으로 덮은 유형이에요. 앞 갑판 라운지 · 선미 수영 발판까지 넓게 쓰는 장거리 크루징형.",
-    slots: { hull: ["요트_선체색"], accent: ["요트_포인트"], cushion: ["요트_쿠션"], deck: ["갑판_티크"] },
-    hardtopLabel: "태양광 하드톱",
-    layout: true,
+    id: "port",
+    name: "항만 충전",
+    hint: "부두 충전기 케이블을 뒤 갑판 충전구에 꽂아요(특구 실증 ①). 손님이 타고 내리는 동안 충전이 끝나야 해서, 회항 간격에 맞춰 배터리 용량과 충전 계통을 정해요.",
+    review: "회항 간격에 맞춘 배터리 용량 · 육상 충전 계통 연결",
   },
   {
-    slug: "electric_yacht",
-    name: "전기 데이 크루저",
-    kind: "단동선 · 하드톱",
-    lengthM: 14,
-    summary: "하루 나들이용 단동 요트 유형이에요. 낮은 선실과 큰 선베드, 조용한 전기 추진으로 연안 · 섬 사이를 오가는 데 맞춰져 있어요.",
-    // 이 모형은 선체와 선실 벽이 같은 흰 도장이라 선체색이 둘 다 바뀝니다. 포인트 띠는 없음
-    slots: { hull: ["도장_흰색"], accent: [], cushion: ["선베드_짙은회색", "베개_회색", "쿠션"], deck: ["갑판_티크"] },
-    layout: false,
+    id: "ship",
+    name: "선박 간 충전",
+    hint: "충전 전용선이 옆에 붙어 우현 충전구로 채워 줘요(특구 실증 ②). 두 배가 맞닿는 쪽의 방현대 · 계류 장치와 충전구 자리를 함께 설계해요.",
+    review: "충전선 계류 · 방현대 · 우현 충전구 자리",
   },
-];
-
-export type Swatch = { id: string; name: string; token: string };
-
-/** 선체색: 고급 요트에서 많이 쓰는 차분한 도장색 */
-export const HULL_COLORS: Swatch[] = [
-  { id: "pearl", name: "펄 화이트", token: "--color-yacht-pearl" },
-  { id: "navy", name: "딥 네이비", token: "--color-yacht-navy" },
-  { id: "champagne", name: "샴페인", token: "--color-yacht-champagne" },
-  { id: "graphite", name: "그라파이트", token: "--color-yacht-graphite" },
-];
-
-/** 포인트 띠 · 하드톱 테두리 */
-export const ACCENT_COLORS: Swatch[] = [
-  { id: "gold", name: "샴페인 골드", token: "--color-yacht-gold" },
-  { id: "steel", name: "브러시드 스틸", token: "--color-yacht-steel" },
-  { id: "black", name: "글로스 블랙", token: "--color-yacht-black" },
-];
-
-/** 쿠션 · 선베드 천 */
-export const CUSHION_COLORS: Swatch[] = [
-  { id: "linen", name: "리넨", token: "--color-yacht-linen" },
-  { id: "sand", name: "샌드", token: "--color-yacht-sand" },
-  { id: "charcoal", name: "차콜", token: "--color-yacht-charcoal" },
-];
-
-/** 갑판 바닥. teak 는 모형의 원래 나무 무늬를 그대로 씁니다(token 없음) */
-export const DECK_FINISHES = [
-  { id: "teak", name: "티크 원목" },
-  { id: "white", name: "화이트 합성 갑판", token: "--color-yacht-deck-white" },
 ] as const;
 
-export const SCENES = [
-  { id: "day", name: "제주 한낮" },
-  { id: "dusk", name: "노을 무렵" },
+/** 승하선(타고 내리기) 방식: 접안할 부두 조건에 따라 정함 */
+export const BOARDING_OPTIONS = [
+  {
+    id: "side",
+    name: "옆 승하선문",
+    hint: "배 옆을 부두에 대고 양옆 노란 문에 건널판을 걸쳐요. 부두 높이 · 물 높이 차이에 맞춰 문 위치와 건널판을 정해요.",
+    review: "부두 높이 · 조석 차에 맞춘 문 위치 · 건널판",
+  },
+  {
+    id: "stern",
+    name: "선미 승하선 발판",
+    hint: "배 뒤를 부두에 대고 두 선체 뒤를 잇는 발판 · 가운데 계단으로 타요. 선미 접안이라 발판 높이와 추진기 보호를 함께 봐요.",
+    review: "선미 발판 높이 · 접안 때 추진기 보호",
+  },
 ] as const;
 
-// ── 배치 · 구성: 주문 제작 쌍동선에서 실제로 고르는 항목(해외 Silent Yachts · Sunreef 사례 조사, 숫자는 넣지 않음) ──
-// hint 는 고른 칸 아래에 보여 주는 한 줄 설명. 3D 에 바로 보이는 것(위층 · 선미 · 날개)과 실내 배치 보기에 보이는 것(객실 · 주방 · 발전기)이 있음
+/** 실내(객실) 좌석 배치. 좌석 수 · 정원은 세지 않음 — 정원은 안전검사에서 정해져 검사증에 적혀요 */
+export const SEATING_OPTIONS = [
+  {
+    id: "theater",
+    name: "극장식 줄 좌석",
+    hint: "모든 좌석이 앞을 보고 통로가 곧아요(짧은 섬 노선형). 좌석 줄 사이 통로로 비상 탈출 길을 잡고, 정원에 맞춰 구명설비를 둬요.",
+    review: "좌석 줄 통로 · 비상 탈출 길 · 구명설비 배치",
+  },
+  {
+    id: "table",
+    name: "마주 보는 테이블 좌석",
+    hint: "창가 탁자에 마주 앉아요(해설 투어형). 탁자 때문에 통로가 좁아지지 않게 탈출 길을 먼저 확보해요.",
+    review: "탁자 사이 탈출 길 확보 · 구명설비 배치",
+  },
+] as const;
 
-/** 위층(플라이브리지) 구성 */
+/** 위층 전망 갑판 */
 export const UPPER_OPTIONS = [
-  { id: "hardtop", name: "태양광 하드톱", hint: "옆이 트인 플라이브리지 위를 태양광 지붕이 덮어요." },
-  { id: "skylounge", name: "유리 스카이 라운지", hint: "위층을 짙은 유리로 둘러 막아, 날씨와 상관없이 쓰는 라운지로." },
-  { id: "open", name: "오픈 플라이브리지", hint: "지붕 없이 하늘이 열린 위층. 태양광은 줄어요." },
-] as const;
-
-/** 객실 구성(두 선체 안) */
-export const CABIN_OPTIONS = [
-  { id: "owner3", name: "오너 전용 선체", hint: "한쪽 선체 전체를 오너 침실 · 서재 · 큰 욕실로, 다른 쪽에 게스트 객실 둘." },
-  { id: "four", name: "객실 4개", hint: "선체마다 앞뒤로 객실 두 개, 객실마다 욕실이 붙어요." },
-  { id: "fourcrew", name: "객실 4개 + 승무원실", hint: "뱃머리에 승무원(선장 · 셰프) 방을 더해요. 손님 공간과 따로 갑판 해치로 드나들어요." },
-] as const;
-
-/** 주방 위치 */
-export const GALLEY_OPTIONS = [
-  { id: "up", name: "살롱 주방", hint: "살롱과 한 공간이라 요리하며 함께 어울려요." },
-  { id: "down", name: "선체 안 주방", hint: "살롱이 넓어지는 대신 한쪽 뒤 객실 · 욕실 자리가 주방이 되어 객실이 하나 줄어요." },
-] as const;
-
-/** 선미(배 뒤) */
-export const STERN_OPTIONS = [
-  { id: "swim", name: "고정 수영 발판", hint: "선체마다 계단식 수영 발판 · 사다리, 가운데는 작은 보트(텐더)를 올려 두는 자리." },
-  // 현업 옵션 이름. 발판이 물속까지 내려가 텐더를 띄우고 수영 발판이 됨. 배 뒤로 튀어나와 전체 길이가 늘어남
-  { id: "platform", name: "유압 승강 플랫폼", hint: "두 선체 뒤를 잇는 넓은 발판이 물속까지 내려가 텐더를 띄우고 수영 발판이 돼요. 배 전체 길이가 약 1.5m 늘어나요(가정)." },
-] as const;
-
-/** 에너지 구성 */
-export const ENERGY_OPTIONS = [
-  { id: "solar", name: "태양광", hint: "지붕 태양광 + 배터리로만 조용히 다녀요." },
-  // 실제 판매 옵션으로 확인하지 못해 '개념'으로 표시(현업 점검 4단계)
-  { id: "wings", name: "태양광 확장 패널(개념)", hint: "지붕 양옆으로 태양광 판을 펼치는 개념 옵션이에요. 실제 판매 사례로는 확인하지 못했어요(지붕이 있을 때만)." },
-  { id: "generator", name: "태양광 + 보조 발전기", hint: "흐린 날 · 먼 바다를 위해 배터리를 채우는 발전기를 실어요." },
+  {
+    id: "covered",
+    name: "지붕 있는 전망 갑판",
+    hint: "벤치 위를 지붕으로 덮고 윗면에 태양광 판을 얹어요. 높은 곳에 무게가 실려 복원성 검토가 필요해요.",
+    review: "지붕 · 태양광 판 무게와 복원성",
+  },
+  {
+    id: "open",
+    name: "열린 전망 갑판",
+    hint: "지붕 없이 탁 트인 위층이에요. 바람 · 물보라를 그대로 받아 난간 · 미끄럼 방지를 꼼꼼히 봐요.",
+    review: "위층 난간 · 미끄럼 방지",
+  },
 ] as const;
 
 type Id<T extends readonly { id: string }[]> = T[number]["id"];
 
 export type YachtChoice = {
-  sample: YachtSample["slug"];
   upper: Id<typeof UPPER_OPTIONS>;
-  cabins: Id<typeof CABIN_OPTIONS>;
-  galley: Id<typeof GALLEY_OPTIONS>;
-  stern: Id<typeof STERN_OPTIONS>;
-  energy: Id<typeof ENERGY_OPTIONS>;
-  hull: string;
-  accent: string;
-  cushion: string;
-  deck: (typeof DECK_FINISHES)[number]["id"];
-  scene: (typeof SCENES)[number]["id"];
+  seating: Id<typeof SEATING_OPTIONS>;
+  boarding: Id<typeof BOARDING_OPTIONS>;
+  charge: Id<typeof CHARGE_OPTIONS>;
 };
 
-export const DEFAULT_CHOICE: YachtChoice = {
-  sample: "solar_catamaran",
-  upper: "hardtop",
-  cabins: "four",
-  galley: "up",
-  stern: "swim",
-  energy: "solar",
-  hull: "pearl",
-  accent: "gold",
-  cushion: "linen",
-  deck: "teak",
-  scene: "day",
-};
+export const DEFAULT_CHOICE: YachtChoice = { upper: "covered", seating: "theater", boarding: "side", charge: "port" };
 
-/** 함께 고를 수 없는 것을 바로잡습니다: 지붕이 없으면 태양광 날개를 달 곳이 없음 */
-export function normalizeChoice(c: YachtChoice): YachtChoice {
-  return c.upper === "open" && c.energy === "wings" ? { ...c, energy: "solar" } : c;
-}
-
-/** 그 선택에서 막아 둘 칸(화면에서 회색으로) */
-export function isDisabled(c: YachtChoice, group: "energy", id: string) {
-  return group === "energy" && id === "wings" && c.upper === "open";
-}
-
-/** 3D 모형에서 하드톱(지붕)을 보일지 */
-export const showHardtop = (c: YachtChoice) => c.upper !== "open";
-
-/** 블렌더에서 option="..." 을 붙인 부품 묶음 중 보일 것(tools/build_ships_blender.py 의 이름과 같음) */
+/** 블렌더에서 option="..." 을 붙인 부품 묶음 중 보일 것(tools/build_ships_blender.py 의 tour_catamaran 과 이름이 같음) */
 export function visibleOptions(c: YachtChoice): Set<string> {
-  const on = new Set<string>([c.stern === "platform" ? "stern_platform" : "stern_swim"]);
-  if (c.upper === "skylounge") on.add("upper_glass");
-  if (c.energy === "wings" && showHardtop(c)) on.add("solar_wings");
+  const on = new Set<string>([`board_${c.boarding}`, `charge_${c.charge}`]);
+  if (c.upper === "covered") on.add("upper_roof");
   return on;
 }
 
-/** 이 항목을 바꾸면 실내(객실 · 주방 · 발전기)를 보여 줘야 하는지 → 화면이 실내 배치 보기로 바뀜 */
-export const INTERIOR_KEYS: (keyof YachtChoice)[] = ["cabins", "galley"];
-export const isInteriorChange = (next: Partial<YachtChoice>) =>
-  INTERIOR_KEYS.some((k) => k in next) || next.energy === "generator";
-
-export const sampleOf = (slug: string) => YACHT_SAMPLES.find((s) => s.slug === slug) ?? YACHT_SAMPLES[0];
-
-/** 그 배에 그 부위가 있는지(없으면 화면에서 고르는 칸을 막음) */
-export const hasSlot = (sample: YachtSample, slot: Slot) => sample.slots[slot].length > 0;
-
-/**
- * 3D 재질 이름 → 부위. 블렌더에서 그늘을 구울 때 재질이 부품마다 복사되어 '요트_선체색.001' 처럼 끝에 번호가 붙으므로 떼고 비교합니다.
- * '쿠션' 이 '쿠션_주황' 에 걸리지 않도록 앞부분이 아니라 이름 전체로 비교합니다.
- */
-export function slotOf(sample: YachtSample, materialName: string): Slot | null {
-  const base = materialName.replace(/\.\d+$/, "");
-  for (const slot of Object.keys(sample.slots) as Slot[]) {
-    if (sample.slots[slot].includes(base)) return slot;
-  }
-  return null;
-}
+/** 이 항목을 바꾸면 실내를 보여 줘야 하는지 → 화면이 실내 배치 보기로 바뀜(나머지는 겉에서 보임) */
+export const isInteriorChange = (next: Partial<YachtChoice>) => "seating" in next;
 
 const ids = <T extends { id: string }>(list: readonly T[]): T["id"][] => list.map((x) => x.id);
 const pick = <T extends string>(value: string | null | undefined, allowed: readonly T[], fallback: T): T =>
   value && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 
-/** 주소의 ?쿼리에서 꾸민 요트를 읽습니다. 모르는 값은 기본값으로(주소를 손으로 고쳐도 화면이 죽지 않게). */
+/** 주소의 ?쿼리에서 고른 구성을 읽습니다. 모르는 값 · 예전 요트 주소는 기본값으로(주소를 손으로 고쳐도 화면이 죽지 않게). */
 export function parseChoice(get: (key: string) => string | null): YachtChoice {
   const d = DEFAULT_CHOICE;
-  return normalizeChoice({
-    sample: pick(get("s"), YACHT_SAMPLES.map((s) => s.slug), d.sample),
-    hull: pick(get("hull"), ids(HULL_COLORS), d.hull),
-    accent: pick(get("accent"), ids(ACCENT_COLORS), d.accent),
-    cushion: pick(get("cushion"), ids(CUSHION_COLORS), d.cushion),
-    deck: pick(get("deck"), ids(DECK_FINISHES), d.deck),
+  return {
     upper: pick(get("up"), ids(UPPER_OPTIONS), d.upper),
-    cabins: pick(get("cab"), ids(CABIN_OPTIONS), d.cabins),
-    galley: pick(get("galley"), ids(GALLEY_OPTIONS), d.galley),
-    stern: pick(get("stern"), ids(STERN_OPTIONS), d.stern),
-    energy: pick(get("energy"), ids(ENERGY_OPTIONS), d.energy),
-    scene: pick(get("scene"), ids(SCENES), d.scene),
-  });
+    seating: pick(get("seat"), ids(SEATING_OPTIONS), d.seating),
+    boarding: pick(get("board"), ids(BOARDING_OPTIONS), d.boarding),
+    charge: pick(get("charge"), ids(CHARGE_OPTIONS), d.charge),
+  };
 }
 
-/** 꾸민 요트 → 주소의 ?쿼리. 새로고침해도 고른 요트가 그대로 남게 주소에 담아 둡니다. */
+/** 고른 구성 → 주소의 ?쿼리. 새로고침해도 그대로 남게 주소에 담아 둡니다. */
 export function choiceQuery(c: YachtChoice) {
-  const p = new URLSearchParams({
-    s: c.sample,
-    up: c.upper,
-    cab: c.cabins,
-    galley: c.galley,
-    stern: c.stern,
-    energy: c.energy,
-    hull: c.hull,
-    accent: c.accent,
-    cushion: c.cushion,
-    deck: c.deck,
-    scene: c.scene,
-  });
-  return `?${p.toString()}`;
+  return `?${new URLSearchParams({ up: c.upper, seat: c.seating, board: c.boarding, charge: c.charge }).toString()}`;
 }
+
+/** 설계 옵션 칸: 설계를 크게 바꾸는 순서(화면에는 번호로만 보임) */
+export const CHOICE_GROUPS = [
+  { key: "charge", title: "충전 방식", list: CHARGE_OPTIONS },
+  { key: "boarding", title: "승하선", list: BOARDING_OPTIONS },
+  { key: "seating", title: "실내 좌석", list: SEATING_OPTIONS },
+  { key: "upper", title: "위층", list: UPPER_OPTIONS },
+] as const;
+
+/** 고른 설계 선택마다 함께 검토할 것(설계 의뢰 메모에 들어감) */
+export function reviewItems(c: YachtChoice): string[] {
+  return CHOICE_GROUPS.map((g) => (g.list as readonly { id: string; review: string }[]).find((o) => o.id === c[g.key])?.review ?? "");
+}
+
+/**
+ * 설계 단계와 산출물. shown = 이 페이지에서 개념으로 보여 주는 것(나머지는 학습용 범위 밖이라 이름만).
+ * 전기추진 배터리 안전은 2025-05 개정 전기추진 선박기준을 따름(링크).
+ */
+export const DESIGN_STAGES = [
+  {
+    name: "기본설계",
+    when: "선사의 운항 조건을 받은 뒤",
+    outputs: ["일반배치도(GA)", "선형 · 주요 치수", "중량 · 복원성 예비 검토", "추진 동력 · 배터리 용량 검토", "충전 계통 개념"],
+    shown: "일반배치도(GA)",
+  },
+  {
+    name: "상세설계",
+    when: "기본안이 정해진 뒤",
+    outputs: ["구조도", "전기 · 추진 계통도", "배터리실 감지 · 소화 · 환기", "구명 · 소방 설비 배치"],
+    shown: "",
+  },
+  { name: "도면 승인 · 검사", when: "짓기 전 · 짓는 동안", outputs: ["검사기관 도면 승인", "건조 중 검사 대응"], shown: "" },
+  { name: "건조 감리", when: "조선소가 짓는 동안", outputs: ["도면대로 짓는지 현장 확인", "시운전 확인"], shown: "" },
+] as const;
+
+/** 설계 단계 근거 링크 */
+export const STAGE_LINKS = [
+  { label: "특구 공고: 실증 선박 설계 · 감리", href: "https://thevc.kr/grants/5793ffcf7c6abdb69d0849bb" },
+  { label: "전기추진 선박기준 개정(2025-05)", href: "https://www.korea.kr/news/policyNewsView.do?newsId=148971354" },
+] as const;
+
+/** 설계를 시작하기 전에 선사가 정해 줘야 하는 운항 조건(설계 의뢰 메모의 빈칸). 값은 선사만 알 수 있어 비워 둠 */
+export const BRIEF_CONDITIONS = ["노선 · 항해 구역", "하루 운항 횟수 · 회항 간격", "목표 정원", "충전 설비 위치 · 용량", "접안 부두 높이 · 조석 차"] as const;
 
 /** 실제 상담은 이 사이트가 아니라 트윈쉽스 공식 홈페이지 문의 부분으로. 트윈쉽스가 만든 전기추진 쌍동선 영상을 함께 */
 export const YACHT_CTA = {
@@ -237,11 +174,28 @@ export const YACHT_CTA = {
   video: VIDEO.beta6,
 };
 
-/** 고른 색 · 바닥의 토큰. 부위가 없거나 원래 무늬(티크)를 쓰면 null */
-export function slotToken(c: YachtChoice, slot: Slot): string | null {
-  if (slot === "hull") return HULL_COLORS.find((x) => x.id === c.hull)?.token ?? null;
-  if (slot === "accent") return ACCENT_COLORS.find((x) => x.id === c.accent)?.token ?? null;
-  if (slot === "cushion") return CUSHION_COLORS.find((x) => x.id === c.cushion)?.token ?? null;
-  const deck = DECK_FINISHES.find((x) => x.id === c.deck);
-  return deck && "token" in deck ? deck.token : null;
-}
+/**
+ * '왜 레저관광선인가' 근거 카드. 모두 2026-12-08 에 원문을 열어 확인한 것만 둡니다.
+ * quote 는 원문 문구를 짧게 줄인 것(지어낸 숫자 · 주장 없음).
+ */
+export const YACHT_BASIS = [
+  {
+    source: "제주특별자치도 공고 2025-3277 (2025-11-28)",
+    title: "전기추진선박 충전인프라 규제자유특구 · 후보 과제",
+    quote: "항만 충전 · 선박 간 충전을 실증하고, 실증 선박에 '레저관광선' 설계 · 감리 칸이 있어요.",
+    // 제주도 누리집 게시 주소를 찾지 못해, 공고 원문 PDF 를 올려 둔 곳(THE VC 지원사업 게시)으로 엽니다.
+    href: "https://thevc.kr/grants/5793ffcf7c6abdb69d0849bb",
+  },
+  {
+    source: "트윈쉽스 공식 홈페이지 · 2025 → 2026",
+    title: "해양레저선박 부분 특구사업자",
+    quote: "전기추진 선박 실증과 보급 확산을 주도한다고 밝혔어요.",
+    href: `${SITE}#strategy-title`,
+  },
+  {
+    source: "트윈쉽스 공식 홈페이지 · Yacht & Leisure Design",
+    title: "레저선 맞춤 설계",
+    quote: "고속 제트보트부터 사용자 맞춤형 레저요트까지 디자인 · 상세설계를 한다고 소개해요.",
+    href: SITE,
+  },
+] as const;

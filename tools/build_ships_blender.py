@@ -1740,228 +1740,208 @@ def electric_yacht():
 # 특정 회사 모델을 따라 그리지 않고 이 유형의 공통 구성만 따른 학습용 개념 모형. 치수 · 세부는 가정.
 # 꾸미기 창(웹)이 색을 바꾸는 재질은 이름으로 찾습니다: 요트_선체색 · 요트_상부 · 요트_포인트 · 요트_쿠션 · 갑판_티크
 # (그늘 굽기에서 재질이 부품마다 복사되어 '요트_선체색.001' 처럼 되므로 웹은 이름 앞부분으로 찾음)
-def solar_catamaran():
-    root = group("solar_catamaran")
-    MAT["cat_bottom"] = material("요트_방오도료", 0x2B3138, rough=0.7)
-    MAT["cat_boot"] = material("요트_흘수선", 0x1B2026, rough=0.4, coat=0.5)
-    MAT["cat_topside"] = material("요트_선체색", 0xEEF0EC, rough=0.28, coat=0.85)
-    MAT["cat_deck"] = material("요트_갑판", 0xE6EAEA, rough=0.9, pbr="anti_skid_tiles", use_color=False)
-    sup = material("요트_상부", 0xF4F5F1, rough=0.3, coat=0.75)
-    accent = material("요트_포인트", 0xB89A62, rough=0.28, metal=0.65, coat=0.6)
-    cush = material("요트_쿠션", 0xE9E2D3, rough=0.85, pbr="rough_linen", normal=0.8, use_color=False)
-    pipe = material("요트_기둥", 0xD9DCDA, rough=0.2, metal=0.8)
-    key = "solar_catamaran"
+def tour_catamaran():
+    """전기 레저관광선(쌍동선) — 제주 섬 노선 관광선 개념 모형. 구성안 화면(/yacht) 전용(쇼룸 5척 아님).
+    개인 요트와 다른 점(12-08 전면 교체):
+      - 손님은 통유리 객실과 위층 전망 갑판에 앉음. 침실 · 선베드 · 수영 발판 · 텐더(작은 보트)는 없음
+      - 조타실은 위층 앞: 객실 손님의 앞 시야를 가리지 않고, 선장이 배 전체와 부두를 내려다봄
+      - 뒤 갑판은 타고 내리며 기다리는 곳. 선체 옆에는 부두에 닿을 때 받쳐 주는 고무 방현대
+      - 정원 · 좌석 수는 정하지 않음(정원은 안전검사에서 정해짐). 벤치 줄은 모양을 보여 주는 개념 배치
+    option="..." 은 구성안 화면에서 켜고 끄는 부품 묶음(web/src/lib/yacht.ts 의 visibleOptions 와 이름이 같아야 함)."""
+    root = group("tour_catamaran")
+    key = "tour_catamaran"
+    MAT["tour_bottom"] = material("관광선_방오도료", 0x2B3138, rough=0.7)
+    MAT["tour_boot"] = material("관광선_수선띠", 0x1F5F9E, rough=0.4, coat=0.5)
+    MAT["tour_topside"] = material("관광선_선체", 0xEEF0EC, rough=0.3, coat=0.8)
+    MAT["tour_deck"] = material("관광선_갑판", 0xC9CED1, rough=0.9, pbr="anti_skid_tiles", use_color=False)
+    sup = material("관광선_상부", 0xF4F5F1, rough=0.32, coat=0.7)
+    blue = material("관광선_띠", 0x1F5F9E, rough=0.3, coat=0.6)
+    seatm = material("관광선_좌석", 0x2C5D8A, rough=0.75)
+    plug = material("충전구", 0x13A89A, rough=0.35, coat=0.5)
+    gate = material("승하선문_노랑", 0xF2B705, rough=0.45)
+    pipe = MAT["steel"]
     q = full(HULLS[key])
     off = HULLS[key]["spacing"]  # 두 선체 가운데선 간격의 절반(m)
     deck = lambda x: deck_at(q, x)
     tip = q["length"] / 2
-    FB = q["freeboard"]  # 선체 갑판 높이(배 가운데)
-    # 12-04 현업 점검: 18m 급 파워 쌍동선처럼 살롱이 거의 전체 폭을 쓰고, 양옆에 걸어 다닐 옆 갑판(약 0.8m)만 남김
-    BW = 2 * (off + 0.55)  # 브리지덱 폭(선체 안쪽 위까지 덮음)
+    FB = q["freeboard"]
+    BW = 2 * (off + 0.55)  # 브리지덱 폭
+    Y = FB + 0.12  # 브리지덱(주갑판) 윗면
+    zg = lambda x: off + gunwale(q, x) - 0.12  # 선체 바깥 옆 갑판 난간 자리
 
-    # 선체 두 개(가늘고 곧게 선 뱃머리)
+    # 선체 두 개 + 이름 + 고무 방현대(부두 · 충전선에 닿을 때 받쳐 줌 — 관광선 · 여객선의 표시)
     for s in (1, -1):
-        hull(key, f"선체_{s}", (0.02, 0.12), "cat_deck", offset_z=s * off, parent=root, paints=("cat_bottom", "cat_boot", "cat_topside"))
-        hull_text(f"이름_{s}", "JEJU SOLAR", -6.4, FB - 0.45, off + side_z(q, -6.4, FB - 0.45) + 0.012, s, size=0.24, parent=root)
+        hull(key, f"선체_{s}", (0.02, 0.12), "tour_deck", offset_z=s * off, parent=root, paints=("tour_bottom", "tour_boot", "tour_topside"))
+        hull_text(f"이름_{s}", "JEJU E-TOUR", -5.6, FB - 0.55, off + side_z(q, -5.6, FB - 0.55) + 0.012, s, size=0.3, parent=root)
+        xs = [x / 2 for x in range(-17, 14)]
+        tube(f"방현대{s}", [(x, deck(x) - 0.2, s * (off + side_z(q, x, deck(x) - 0.2) + 0.07)) for x in xs], 0.09, MAT["rubber"], root)
 
-    # 선체 옆 창(바깥쪽만): 가운데 긴 창(객실) + 앞쪽 작은 창 둘. 곡면을 따라 조각으로 붙임
-    def hull_window(name, x0, x1, y, h, segs):
-        g = group(name, root, shell=1)
-        for s in (1, -1):
-            for i in range(segs):
-                xa, xb = x0 + (x1 - x0) * i / segs, x0 + (x1 - x0) * (i + 1) / segs
-                za, zb = side_z(q, xa, y), side_z(q, xb, y)
-                box(f"{name}{i}_{s}", (math.hypot(xb - xa, zb - za) * 1.02, h, 0.012), ((xa + xb) / 2, y, s * (off + (za + zb) / 2 + 0.014)),
-                    MAT["glass"], g, rot=(0, 0, math.atan2(-s * (zb - za), xb - xa)), shell=1)
-        return g
-
-    hull_window("옆긴창", -3.6, 1.6, FB - 0.48, 0.3, 6)
-    for i, x in enumerate((3.0, 4.1)):
-        hull_window(f"앞창{i}", x - 0.35, x + 0.35, FB - 0.42, 0.2, 2)
-
-    # 두 선체를 잇는 브리지덱(앞은 비스듬히 깎여 물보라를 받아 냄). 윗면 Y 는 선체 갑판보다 조금 높게(겹쳐 지글거리지 않게)
-    Y = FB + 0.12
+    # 브리지덱(두 선체를 잇는 주갑판) · 뒤 갑판(승하선 · 대기) · 앞 갑판(계류 작업)
     profile_solid("브리지덱", [(-8.4, 0), (5.6, 0), (6.7, 0.5), (6.7, 0.62), (-8.4, 0.62)], BW, Y - 0.62, sup, root, bevel=0.05, shell=1)
     box("브리지덱_아래", (13.6, 0.05, 2 * off - 2.8), (-1.4, Y - 0.64, 0), MAT["frame"], root, shell=1)
-    box("콕핏바닥", (3.6, 0.03, BW - 0.2), (-6.6, Y + 0.02, 0), MAT["teak"], root, uv_scale=(1, 3), shell=1)
-    box("앞갑판바닥", (3.4, 0.03, BW - 0.4), (4.75, Y + 0.02, 0), MAT["teak"], root, uv_scale=(1, 3), shell=1)
+    box("뒤갑판바닥", (2.95, 0.03, BW - 0.2), (-6.9, Y + 0.02, 0), MAT["tour_deck"], root, shell=1)
+    box("앞갑판바닥", (2.6, 0.03, BW - 0.4), (5.3, Y + 0.02, 0), MAT["tour_deck"], root, shell=1)
 
-    # 살롱: 낮은 흰 벽 위를 짙은 통유리로 두르고(앞은 크게 기울어진 앞유리), 지붕은 콕핏 위까지 그늘을 드리움
-    house = group("살롱", root, shell=1)
-    hx0, hx1, hw = -4.8, 2.9, BW - 0.1
-    profile_solid("살롱_벽", [(hx0, 0), (hx1, 0), (hx1, 0.12), (hx1 - 0.9, 0.5), (hx0, 0.5)], hw, Y, sup, house, bevel=0.06, shell=1)
-    gx0, gx1, gy0, gy1 = hx0 + 0.15, hx1 - 0.85, 0.46, 2.0
-    profile_solid("살롱_유리", [(gx0, gy0), (gx1, gy0), (gx1 - 1.25, gy1), (gx0, gy1)], hw - 0.12, Y, MAT["glass"], house, bevel=0.02, shell=1)
-    rake = math.atan2(gy1 - gy0, 1.25)
-    rlen = math.hypot(1.25, gy1 - gy0)
-    for z, w in ((hw / 2 - 0.05, 0.12), (-(hw / 2 - 0.05), 0.12), (0.0, 0.05)):  # 앞유리 기둥 + 가운데 가는 틀
-        box(f"앞유리기둥{z:+.2f}", (rlen, 0.08, w), (gx1 - 0.625, Y + (gy0 + gy1) / 2, z), sup if z else MAT["frame"], house, rot=(0, rake, 0), shell=1)
+    # 객실: 낮은 벽 위를 통유리로 두름(손님이 앉아서 바다를 봄). 앞은 기울어진 큰 앞유리, 뒤 가운데는 넓은 유리문
+    cab = group("객실", root, shell=1)
+    cx0, cx1, hw, ch = -5.4, 4.0, BW - 0.1, 2.2
+    low = profile_solid("객실_아래벽", [(cx0, 0), (cx1, 0), (cx1, 0.6), (cx0, 0.6)], hw, Y, sup, cab, bevel=0.05, shell=1)
+    cut_windows(low, [box("칼_뒷문", (0.4, 0.64, 1.7), (cx0, Y + 0.3, 0), None)])
+    g0, g1 = 0.56, ch
+    profile_solid("객실_유리", [(cx0 + 0.08, g0), (cx1 - 0.1, g0), (cx1 - 1.2, g1), (cx0 + 0.08, g1)], hw - 0.12, Y, MAT["glass"], cab, bevel=0.02, shell=1)
+    box("뒷문_아래유리", (0.02, 0.56, 1.7), (cx0 + 0.09, Y + 0.28, 0), MAT["glass"], cab, shell=1)
+    rake = math.atan2(g1 - g0, 1.1)
+    rlen = math.hypot(1.1, g1 - g0)
+    for z, w in ((hw / 2 - 0.05, 0.12), (-(hw / 2 - 0.05), 0.12), (0.0, 0.06)):  # 앞유리 기둥 + 가운데 틀
+        box(f"앞유리기둥{z:+.2f}", (rlen, 0.08, w), (cx1 - 0.65, Y + (g0 + g1) / 2, z), sup if z else MAT["frame"], cab, rot=(0, rake, 0), shell=1)
     for s in (1, -1):
-        for x in (-3.2, -1.5, 0.1):
-            box(f"옆창틀{x}{s}", (0.06, gy1 - gy0, 0.03), (x, Y + (gy0 + gy1) / 2, s * (hw / 2 - 0.05)), MAT["frame"], house, shell=1)
-        box(f"뒷문틀{s}", (0.03, gy1 - gy0, 0.06), (gx0 - 0.01, Y + (gy0 + gy1) / 2, s * 1.3), MAT["frame"], house, shell=1)
-        box(f"포인트띠{s}", (hx1 - hx0 - 1.0, 0.07, 0.02), ((hx0 + hx1 - 0.9) / 2, Y + 0.36, s * (hw / 2 + 0.012)), accent, house, shell=1)
-        sphere(f"현등{s}", 0.06, (hx1 - 0.5, Y + 0.35, s * (hw / 2 + 0.03)), MAT["green_light"] if s > 0 else MAT["red_light"], root)
-    sym("door", gx0, Y, 0, root, w=2.4, facing=180)
-    RY = Y + gy1 - 0.01  # 살롱 지붕(= 플라이브리지 바닥) 아래 면
-    profile_solid("살롱_지붕", [(-6.5, 0), (gx1 - 1.1, 0), (gx1 - 1.35, 0.2), (-6.5, 0.2)], hw + 0.3, RY, sup, house, bevel=0.05, shell=1)
-    FY = RY + 0.2  # 플라이브리지 바닥 윗면
-    RZ = hw / 2 - 0.45  # 플라이브리지 난간 자리(스카이 라운지 유리 · 하드톱 기둥보다 안쪽)
+        for x in (-4.1, -2.8, -1.5, -0.2, 1.1, 2.3):
+            box(f"옆창틀{x}{s}", (0.07, g1 - g0, 0.03), (x, Y + (g0 + g1) / 2, s * (hw / 2 - 0.05)), MAT["frame"], cab, shell=1)
+        box(f"객실띠{s}", (cx1 - cx0 - 0.1, 0.12, 0.02), ((cx0 + cx1) / 2, Y + 0.35, s * (hw / 2 + 0.012)), blue, cab, shell=1)
+        box(f"뒷문틀{s}", (0.04, g1 - 0.02, 0.06), (cx0 + 0.05, Y + (g1 - 0.02) / 2, s * 0.86), MAT["frame"], cab, shell=1)
+        box(f"뒷벽틀{s}", (0.04, g1 - g0, 0.05), (cx0 + 0.05, Y + (g0 + g1) / 2, s * 2.4), MAT["frame"], cab, shell=1)
+    box("뒷문가운데틀", (0.04, g1 - 0.02, 0.04), (cx0 + 0.05, Y + (g1 - 0.02) / 2, 0), MAT["frame"], cab, shell=1)
+    sym("door", cx0, Y, 0, root, w=1.7, facing=180)
+    RY = Y + ch - 0.01  # 객실 지붕(= 위층 바닥) 아래 면
+    ux0, ux1 = cx0 - 0.6, cx1 - 1.15  # 위층 바닥 앞뒤 끝(뒤는 뒤 갑판 위로 조금 나와 비 · 햇빛을 가림)
+    profile_solid("객실_지붕", [(ux0, 0), (ux1, 0), (ux1 - 0.25, 0.2), (ux0, 0.2)], hw + 0.2, RY, sup, cab, bevel=0.05, shell=1)
+    FY = RY + 0.2  # 위층 바닥 윗면
+    RZ = (hw + 0.2) / 2 - 0.15  # 위층 난간 자리
     for s in (1, -1):
-        box(f"지붕포인트{s}", (gx1 - 1.2 + 6.5, 0.05, 0.02), ((gx1 - 1.2 - 6.5) / 2, RY + 0.1, s * ((hw + 0.3) / 2 + 0.012)), accent, house, shell=1)
-        tube(f"지붕받침{s}", [(-6.3, Y, s * (hw / 2 - 0.6)), (-6.3, RY, s * (hw / 2 - 0.6))], 0.05, pipe, house)  # 콕핏 위 지붕 끝 기둥(브리지덱 위에 서게)
+        box(f"지붕띠{s}", (ux1 - ux0, 0.05, 0.02), ((ux0 + ux1) / 2, RY + 0.1, s * ((hw + 0.2) / 2 + 0.012)), blue, cab, shell=1)
+        tube(f"지붕받침{s}", [(ux0 + 0.2, Y, s * (hw / 2 - 0.45)), (ux0 + 0.2, RY, s * (hw / 2 - 0.45))], 0.05, pipe, cab)
 
-    # 플라이브리지: 앞 조타석 · 낮은 앞유리 · 뒤 L자 소파 · 가운데 선베드. 그 위를 태양광 하드톱이 덮음
-    fly = group("플라이브리지", root, label="플라이브리지")
-    box("플라이바닥", (6.3, 0.03, hw - 0.2), (-3.1, FY + 0.015, 0), MAT["teak"], fly, uv_scale=(1, 3))
-    box("조타대", (0.8, 1.0, 1.7), (-0.6, FY + 0.5, 1.5), sup, fly, bevel=0.06)
-    box("조타화면", (0.04, 0.32, 1.1), (-0.3, FY + 1.05, 1.5), MAT["battery"], fly, rot=(0, math.radians(-28), 0))
-    torus("타륜", 0.2, 0.025, (-1.05, FY + 0.95, 1.8), MAT["frame"], "x", fly)
-    for z in (1.1, 1.9):
-        seat(f"조타의자{z}", -1.6, FY, z, cush, fly)
-    box("앞유리_플라이", (0.05, 0.42, hw - 0.4), (0.15, FY + 0.32, 0), MAT["glass"], fly, rot=(0, math.radians(-22), 0))
-    # L자 소파: 좌현 옆(앞뒤로 긴 것) + 뒤(가로). 모서리가 겹치지 않게 옆 소파를 뒤 소파 앞에서 시작
-    box("소파받침_옆", (2.6, 0.42, 0.6), (-4.0, FY + 0.21, -2.3), sup, fly, bevel=0.04)
-    box("쿠션_옆", (2.55, 0.12, 0.58), (-4.0, FY + 0.48, -2.3), cush, fly, bevel=0.05)
-    box("등쿠션_옆", (2.55, 0.42, 0.14), (-4.0, FY + 0.72, -2.55), cush, fly, bevel=0.05)
-    box("소파받침_뒤", (0.6, 0.42, 2.6), (-5.6, FY + 0.21, -1.3), sup, fly, bevel=0.04)
-    box("쿠션_뒤", (0.58, 0.12, 2.55), (-5.6, FY + 0.48, -1.3), cush, fly, bevel=0.05)
-    box("등쿠션_뒤", (0.14, 0.42, 2.55), (-5.85, FY + 0.72, -1.3), cush, fly, bevel=0.05)
-    box("탁자_플라이", (1.2, 0.05, 0.8), (-4.3, FY + 0.7, -1.3), MAT["teak"], fly, bevel=0.01)
-    cylinder("탁자다리_플라이", 0.05, 0.68, (-4.3, FY + 0.35, -1.3), MAT["steel"], "h", fly)
-    box("선베드_플라이", (2.0, 0.16, 2.2), (-3.4, FY + 0.1, 1.5), cush, fly, bevel=0.06)
-    # 난간: 좌현 뒤 모서리는 계단이 올라오는 자리라 비움
-    railing("플라이난간", [(0.05, RZ), (-3.0, RZ), (-6.2, RZ), (-6.25, 0.0), (-6.2, -1.9)], lambda x: FY, 0.9, fly)
-    railing("플라이난간_좌", [(-5.4, -RZ), (-3.0, -RZ), (0.05, -RZ)], lambda x: FY, 0.9, fly)
-
-    # 태양광 하드톱: 플라이브리지 전체를 덮는 넓은 지붕 + 윗면 태양광 판(이 유형의 상징). 가는 기둥 넷이 받침
-    top = group("태양광 하드톱", root, label="태양광 하드톱")
-    HT = FY + 2.2
-    TW = hw + 1.0  # 하드톱 폭(옆 갑판 위까지 그늘)
-    profile_solid("하드톱", [(-6.9, 0), (1.0, 0), (0.6, 0.14), (-6.9, 0.14)], TW, HT, sup, top, bevel=0.04, shell=1)
-    box("하드톱태양광", (7.2, 0.03, TW - 0.4), (-2.95, HT + 0.155, 0), MAT["solar"], top, bevel=0.01)
+    # 위층: 앞 조타실 + 뒤 전망 갑판(앞을 보는 벤치 줄) + 구명뗏목 + 난간. 실내 배치 보기에서는 통째로 걷어 냄(label)
+    up = group("상부 갑판", root, label="상부 갑판")
+    box("위층바닥", (ux1 - ux0 - 0.35, 0.03, 2 * RZ + 0.1), ((ux0 + ux1 - 0.25) / 2, FY + 0.015, 0), MAT["tour_deck"], up)
+    whx0, whx1, ww, wh = 0.0, 2.55, 3.4, 1.9
+    whb = profile_solid("조타실_벽", [(whx0, 0), (whx1, 0), (whx1, 0.5), (whx1 - 0.45, wh), (whx0, wh)], ww, FY, sup, up, bevel=0.04)
+    cutters = []
+    a2 = math.atan2(wh - 0.5, 0.45)
+    for z in (-1.05, 0.0, 1.05):
+        mid = (whx1 - 0.22, FY + 0.5 + (wh - 0.5) / 2)
+        r_ = (0, -(math.pi / 2 - a2), 0)
+        cutters.append(box(f"칼_조타앞창{z}", (0.3, 1.1, 0.95), (mid[0], mid[1], z), None, rot=r_))
+        box(f"조타앞창{z}", (0.02, 1.1, 0.95), (mid[0] - 0.04, mid[1], z), MAT["glass"], up, rot=r_)
     for s in (1, -1):
-        box(f"하드톱포인트{s}", (7.8, 0.05, 0.02), (-2.95, HT + 0.07, s * (TW / 2 + 0.012)), accent, top)
-        for x in (-6.4, -0.2):
-            tube(f"하드톱기둥{x}{s}", [(x, FY, s * (hw / 2 - 0.2)), (x + 0.35, HT, s * (hw / 2 - 0.05))], 0.06, pipe, top)
-    sphere("레이더돔", 0.3, (-5.4, HT + 0.17, 0), sup, top, hemi=True)
-    cylinder("등마스트", 0.025, 0.5, (-4.6, HT + 0.4, 0), MAT["steel"], "h", top)
-    sphere("마스트등", 0.06, (-4.6, HT + 0.68, 0), MAT["white_light"], top)
-
-    # 콕핏 → 플라이브리지 계단(좌현 뒤): 살롱 지붕 뒤 끝 바로 뒤에서 가파르게 올라감(지붕을 뚫지 않게)
-    for i in range(7):
-        t = i / 6
-        box(f"계단{i}", (0.3, 0.05, 0.9), (-7.35 + t * 0.8, Y + 0.12 + t * (FY - Y - 0.12), -(RZ - 0.45)), MAT["teak"], root)
-    tube("계단손잡이", [(-7.45, Y + 1.0, -(RZ + 0.05)), (-6.5, FY + 0.9, -(RZ + 0.05))], 0.022, MAT["steel"], root)
-
-    # 콕핏: 선미 쪽 U자 소파 · 탁자(살롱 지붕 그늘 아래)
-    lounge = group("콕핏 라운지", root, label="콕핏 라운지")
-    box("소파받침_콕핏", (0.6, 0.42, 4.0), (-8.0, Y + 0.21, 0), sup, lounge, bevel=0.04)
-    box("쿠션_콕핏", (0.58, 0.12, 3.95), (-8.0, Y + 0.48, 0), cush, lounge, bevel=0.05)
-    box("등쿠션_콕핏", (0.14, 0.42, 3.95), (-8.25, Y + 0.72, 0), cush, lounge, bevel=0.05)
-    box("탁자_콕핏", (1.0, 0.05, 1.8), (-7.0, Y + 0.7, 0), MAT["teak"], lounge, bevel=0.01)
-    cylinder("탁자다리_콕핏", 0.06, 0.68, (-7.0, Y + 0.35, 0), MAT["steel"], "h", lounge)
-
-    # 앞 갑판 라운지: 살롱 앞 큰 선베드 둘 + 등받이 · 작은 탁자, 낮은 난간
-    front = group("앞 갑판 라운지", root, label="앞 갑판 라운지")
+        for x in (0.55, 1.5):
+            cutters.append(box(f"칼_조타옆창{x}{s}", (0.8, 0.85, 0.3), (x, FY + 1.15, s * ww / 2), None))
+            box(f"조타옆창{x}{s}", (0.8, 0.85, 0.02), (x, FY + 1.15, s * (ww / 2 - 0.05)), MAT["glass"], up)
+    cutters.append(box("칼_조타뒷창", (0.3, 0.7, 1.4), (whx0, FY + 1.25, 0.6), None))
+    box("조타뒷창", (0.02, 0.7, 1.4), (whx0 + 0.05, FY + 1.25, 0.6), MAT["glass"], up)
+    cut_windows(whb, cutters)
+    box("조타실문", (0.04, 1.75, 0.7), (whx0 - 0.01, FY + 0.88, -1.0), MAT["frame"], up, bevel=0.01)
+    sym("door", whx0, FY, -1.0, root, w=0.7, facing=180)
+    box("조타실_차양", (whx1 - whx0 + 0.4, 0.1, ww + 0.3), ((whx0 + whx1) / 2 + 0.2, FY + wh + 0.05, 0), MAT["frame"], up, bevel=0.03)
     for s in (1, -1):
-        box(f"선베드{s}", (2.4, 0.2, 2.2), (4.8, Y + 0.12, s * 1.3), cush, front, bevel=0.07)
-        box(f"선베드등받이{s}", (0.3, 0.4, 2.2), (3.55, Y + 0.32, s * 1.3), cush, front, bevel=0.08, rot=(0, math.radians(-16), 0))
-        for z in (s * 0.8, s * 1.8):
-            box(f"베개{z}", (0.3, 0.1, 0.6), (3.85, Y + 0.28, z), sup, front, bevel=0.04)
+        box(f"조타실띠{s}", (whx1 - whx0 - 0.5, 0.1, 0.02), ((whx0 + whx1) / 2 - 0.25, FY + 0.3, s * (ww / 2 + 0.012)), blue, up)
+        sphere(f"현등{s}", 0.07, (whx1 - 0.35, FY + 0.55, s * (ww / 2 + 0.05)), MAT["green_light"] if s > 0 else MAT["red_light"], up)
+    my = FY + wh + 0.1
+    cylinder("마스트", 0.05, 1.3, (1.0, my + 0.65, 0), pipe, "h", up, verts=16)
+    box("레이더", (1.4, 0.07, 0.18), (1.0, my + 0.55, 0), MAT["rubber"], up, bevel=0.02)
+    sphere("마스트등", 0.06, (1.0, my + 1.35, 0), MAT["white_light"], up)
+    cylinder("경적", 0.05, 0.28, (whx1 - 0.2, my + 0.1, 0.8), pipe, "x", up)
+
+    # 전망 갑판 벤치: 가운데 통로를 두고 양쪽에 앞을 보는 긴 벤치 다섯 줄(줄 수는 모양을 보여 주는 개념)
+    for i, x in enumerate((-5.3, -4.4, -3.5, -2.6, -1.7)):
+        for s in (1, -1):
+            z0, z1 = 0.45, RZ - 0.35
+            zc, L = s * (z0 + z1) / 2, z1 - z0
+            box(f"벤치판{i}{s}", (0.45, 0.07, L), (x, FY + 0.45, zc), seatm, up, bevel=0.02)
+            box(f"벤치등{i}{s}", (0.07, 0.45, L), (x - 0.21, FY + 0.72, zc), seatm, up, bevel=0.02)
+            for dz in (-L / 2 + 0.15, L / 2 - 0.15):
+                box(f"벤치다리{i}{s}{dz:+.1f}", (0.06, 0.42, 0.06), (x, FY + 0.21, zc + dz), MAT["frame"], up)
+    # 구명뗏목(받침 위 흰 통) 둘: 조타실 뒤 양옆
+    for s in (1, -1):
+        box(f"뗏목받침{s}", (1.2, 0.2, 0.7), (-0.75, FY + 0.12, s * (RZ - 0.45)), MAT["frame"], up, bevel=0.02)
+        tank_x(f"구명뗏목{s}", 1.1, 0.3, (-0.75, FY + 0.48, s * (RZ - 0.45)), MAT["liferaft"], "x", up)
+        sym("liferaft", -0.75, FY + 0.48, s * (RZ - 0.45), root, w=0.6, l=1.1)
+    # 위층 난간(1.0m): 좌현 뒤 모서리는 뒤 갑판에서 올라오는 계단 자리라 비움
+    fy = lambda x: FY
+    railing("위층난간", [(ux1 - 0.2, ww / 2 + 0.2), (ux1 - 0.2, RZ), (0.0, RZ), (-3.0, RZ), (ux0 + 0.1, RZ), (ux0 + 0.1, 0.0), (ux0 + 0.1, -2.45)], fy, 1.0, up)
+    railing("위층난간_좌", [(ux0 + 0.75, -RZ), (-3.0, -RZ), (0.0, -RZ), (ux1 - 0.2, -RZ), (ux1 - 0.2, -(ww / 2 + 0.2))], fy, 1.0, up)
+    torus("구명환_위층", 0.28, 0.06, (ux0 + 0.06, FY + 0.55, 2.0), MAT["orange"], "x", up)
+    sym("lifebuoy", ux0 + 0.06, FY + 0.55, 2.0, root)
+    # 뒤 갑판 → 위층 계단(좌현 뒤)
+    sz_ = -(RZ - 0.55)
+    n = 9
+    for i in range(n):
+        t = i / (n - 1)
+        box(f"계단{i}", (0.3, 0.05, 0.9), (-8.15 + t * (ux0 + 8.0), Y + 0.25 + t * (FY - Y - 0.25), sz_), MAT["tour_deck"], up)
+    tube("계단손잡이", [(-8.2, Y + 1.0, sz_ - 0.5), (ux0 + 0.05, FY + 0.95, sz_ - 0.5)], 0.022, pipe, up)
+    sym("ladder", -8.0, Y, sz_, root, w=0.9, facing=180)
+
+    # 뒤 갑판 난간(가운데는 고른 승하선 방식에 따라) · 선체 옆 갑판 난간(옆 승하선문 자리 x -7.5 ~ -6.1 은 비움)
+    for s in (1, -1):
+        railing(f"뒤난간{s}", [(-8.35, s * 1.0), (-8.35, s * 2.3), (-8.35, s * (BW / 2 - 0.15))], lambda x: Y, 1.0, root)
+        railing(f"옆난간{s}", [(x, s * zg(x)) for x in (7.6, 5.8, 3.8, 1.8, -0.2, -2.2, -4.2, -6.1)], deck, 1.0, root)
+        railing(f"옆난간뒤{s}", [(-7.5, s * zg(-7.5)), (-8.6, s * zg(-8.6))], deck, 1.0, root)
+        for x in (7.4, -8.7):
+            cleat(f"계선주{x}{s}", x, deck(x), s * (off + gunwale(q, x) - 0.3), root)
+        cleat(f"뒤계선주{s}", -4.8, deck(-4.8), s * (off + gunwale(q, -4.8) - 0.3), root)
+        cylinder(f"닻롤러{s}", 0.06, 0.22, (tip + 0.06, deck(tip) + 0.05, s * off), pipe, "z", root)
+        torus(f"구명환{s}", 0.28, 0.06, (-8.41, Y + 0.55, s * 1.65), MAT["orange"], "x", root)
+        sym("lifebuoy", -8.41, Y + 0.55, s * 1.65, root)
     fz = BW / 2 - 0.3
-    railing("앞난간", [(6.35, fz), (6.6, fz / 2), (6.65, 0.0), (6.6, -fz / 2), (6.35, -fz)], lambda x: Y, 0.6, front)
-
-    # 선체 옆 갑판 난간 · 뱃머리 · 계선주
+    railing("앞난간", [(6.35, fz), (6.6, fz / 2), (6.65, 0.0), (6.6, -fz / 2), (6.35, -fz)], lambda x: Y, 1.0, root)
     for s in (1, -1):
-        xs = [7.6, 5.8, 3.8, 1.8, -0.2, -2.2, -4.2, -6.2, -7.8]
-        railing(f"옆난간{s}", [(x, s * (off + gunwale(q, x) - 0.12)) for x in xs], deck, 0.75, root)
-        for x in (7.4, -8.2):
-            cleat(f"계선주{x}{s}", x, deck(x), s * (off + gunwale(q, x) - 0.25), root)
-        cylinder(f"닻롤러{s}", 0.06, 0.22, (tip + 0.06, deck(tip) + 0.05, s * off), MAT["steel"], "z", root)
+        hatch(f"앞해치{s}", 5.2, Y + 0.035, s * 1.6, 0.6, 0.6, root)
 
-    # 선미: 선체마다 티크 수영 발판 + 사다리, 두 선체 사이 텐더(작은 보트) 올리는 발판
-    # option="..." 은 꾸미기 창에서 켜고 끄는 부품 묶음(lib/yacht.ts 의 visibleOptions 와 이름이 같아야 함)
-    swim = group("선미 수영 발판", root, label="선미 수영 발판", option="stern_swim")
-    for s in (1, -1):
-        box(f"수영발판{s}", (0.8, 0.1, 1.8), (-9.35, 0.55, s * off), MAT["teak"], swim, bevel=0.02, uv_scale=(1, 2))
-        for z in (-0.22, 0.22):
-            tube(f"사다리{s}{z}", [(-9.7, 0.6, s * off + z), (-9.75, -0.7, s * off + z)], 0.02, MAT["steel"], swim)
-        for i in range(1, 4):
-            tube(f"사다리칸{s}{i}", [(-9.72, 0.6 - i * 0.32, s * off - 0.22), (-9.72, 0.6 - i * 0.32, s * off + 0.22)], 0.015, MAT["steel"], swim)
-    sym("ladder", -9.7, 0.6, off, root, w=0.44, facing=180)
-    box("텐더발판", (1.3, 0.12, 2 * off - 2.8), (-8.85, 0.62, 0), MAT["teak"], swim, bevel=0.02, uv_scale=(1, 3))
+    # ── 구성안에서 고르는 부품(기본은 숨김, 웹이 고른 것만 켬) ──
+    def rail_bar(name, a, b, h_at, height, parent):
+        """기둥 없이 위 · 가운데 손잡이 관만(양 끝 기둥이 이미 있는 틈을 막을 때 — 기둥이 겹치면 화면에서 지글거림)"""
+        tube(name + "_위", [(a[0], h_at(a[0]) + height, a[1]), (b[0], h_at(b[0]) + height, b[1])], 0.026, pipe, parent)
+        tube(name + "_가운데", [(a[0], h_at(a[0]) + height * 0.5, a[1]), (b[0], h_at(b[0]) + height * 0.5, b[1])], 0.016, pipe, parent)
 
-    # ── 꾸미기 창에서 고르는 부품(기본은 숨김, 웹이 고른 것만 켬) ──
-    # 선미 유압 승강 플랫폼(현업 옵션 이름): 두 선체 뒤를 잇는 넓은 티크 발판이 물속까지 내려가 텐더(작은 보트)를 띄우고 수영 발판이 됨.
-    # 여기서는 올려 둔 상태 + 가로로 실은 텐더 · 물속 사다리 · 선체 갑판으로 오르는 계단. 배 전체 길이가 약 1.5m 늘어남(가정)
-    club = group("유압 승강 플랫폼", root, option="stern_platform")
-    box("클럽발판", (1.5, 0.1, 2 * (off + 0.9)), (-9.75, 0.5, 0), MAT["teak"], club, bevel=0.02, uv_scale=(1, 4))
-    # 텐더(고무 튜브 보트, 길이 약 3m 를 배 폭 방향으로): 튜브 · 바닥 · 작은 콘솔 · 전기 선외기
-    tx, ty = -9.75, 0.82
-    ring = [(tx - 0.5, ty, -1.35), (tx - 0.55, ty, 0.6), (tx - 0.35, ty, 1.15), (tx, ty, 1.35), (tx + 0.35, ty, 1.15), (tx + 0.55, ty, 0.6), (tx + 0.5, ty, -1.35)]
-    tube("텐더튜브", ring, 0.2, MAT["rubber"], club)
-    box("텐더바닥", (0.95, 0.12, 2.5), (tx, ty - 0.21, -0.1), MAT["white"], club, bevel=0.03)
-    box("텐더콘솔", (0.4, 0.5, 0.35), (tx, ty + 0.1, 0.15), MAT["white"], club, bevel=0.03)
-    box("텐더선외기", (0.25, 0.55, 0.22), (tx, ty - 0.05, -1.5), MAT["frame"], club, bevel=0.03)
+    # 옆 승하선: 선체 옆 갑판 난간의 노란 문기둥(부두에 옆으로 대고 건널판을 걸침) + 뒤 갑판에 눕혀 둔 건널판. 뒤 난간 가운데는 막음
+    side = group("옆 승하선문", root, label="옆 승하선문", option="board_side")
     for s in (1, -1):
-        n = 5  # 발판(0.55) → 선체 뒤 갑판(FB) 까지 다섯 칸
-        for i in range(n):
-            h = (FB - 0.55) * (i + 1) / n
-            box(f"클럽계단{s}{i}", (0.13, h, 0.9), (-9.62 + i * 0.12, 0.55 + h / 2, s * off), MAT["teak"], club, bevel=0.01)
-        tube(f"클럽손잡이{s}", [(-9.7, 1.4, s * (off + 0.5)), (-9.05, FB + 0.5, s * (off + 0.5))], 0.022, MAT["steel"], club)
-    for z in (-0.22, 0.22):
-        tube(f"클럽사다리{z}", [(-10.55, 0.55, z), (-10.62, -0.7, z)], 0.02, MAT["steel"], club)
-    for i in range(1, 4):
-        tube(f"클럽사다리칸{i}", [(-10.58, 0.55 - i * 0.32, -0.22), (-10.58, 0.55 - i * 0.32, 0.22)], 0.015, MAT["steel"], club)
+        for x in (-7.5, -6.1):
+            cylinder(f"문기둥{x}{s}", 0.045, 1.1, (x, deck(x) + 0.55, s * zg(x)), gate, "h", side, verts=14)
+        box(f"문턱{s}", (1.3, 0.03, 0.3), (-6.8, deck(-6.8) + 0.02, s * (zg(-6.8) - 0.15)), gate, side)
+    rail_bar("뒤난간가운데", (-8.35, -1.0), (-8.35, 1.0), lambda x: Y, 1.0, side)
+    cylinder("뒤난간가운데기둥", 0.022, 1.0, (-8.35, Y + 0.5, 0.0), pipe, "h", side, verts=12)
+    box("건널판", (2.2, 0.06, 0.65), (-6.9, Y + 0.07, 2.5), MAT["frame"], side, bevel=0.01)
+    for dz in (-0.3, 0.3):
+        tube(f"건널판손잡이{dz}", [(-7.95, Y + 0.12, 2.5 + dz), (-5.85, Y + 0.12, 2.5 + dz)], 0.02, pipe, side)
 
-    # 스카이 라운지: 플라이브리지를 짙은 유리로 둘러 막은 위층(하드톱이 있을 때만). 좌현 뒤는 계단 문
-    # 현업 점검 4단계: 수직 상자 대신 앞이 하드톱 선을 따라 기울어진 통유리(살롱 유리와 같은 방식). 좌현 뒤 계단 쪽에 문틀
-    glass = group("스카이 라운지 유리", root, option="upper_glass")
-    gh, gy, gz = HT - FY - 0.03, FY + 0.03 + (HT - FY - 0.03) / 2, hw / 2 - 0.32
-    gf0, gf1 = 0.55, -0.25  # 앞유리 아래 · 위 끝 x(위가 뒤로 물러남)
-    profile_solid("라운지유리", [(-6.3, 0), (gf0, 0), (gf1, gh), (-6.3, gh)], 2 * gz, FY + 0.03, MAT["glass"], glass, bevel=0.02)
+    # 선미 승하선: 두 선체 뒤를 잇는 넓은 발판 + 가운데 계단으로 뒤 갑판에 오름(선미를 부두에 댐). 옆 문 자리는 막음
+    stern = group("선미 승하선 발판", root, label="선미 승하선 발판", option="board_stern")
+    box("선미발판", (1.3, 0.1, 2 * (off + 0.9)), (-9.75, 0.55, 0), MAT["tour_deck"], stern, bevel=0.02)
+    box("선미발판_끝띠", (0.06, 0.03, 2 * (off + 0.9) - 0.1), (-10.37, 0.615, 0), gate, stern)
+    for i in range(5):
+        h = (Y - 0.6) * (i + 1) / 5
+        box(f"선미계단{i}", (0.16, h, 1.9), (-9.05 + i * 0.13, 0.6 + h / 2, 0), MAT["tour_deck"], stern, bevel=0.01)
     for s in (1, -1):
-        for x in (-4.6, -2.9, -1.2):
-            box(f"라운지기둥{x}{s}", (0.07, gh, 0.07), (x, gy, s * gz), MAT["frame"], glass)
-        box(f"라운지아래틀{s}", (gf0 + 6.3, 0.05, 0.05), ((gf0 - 6.3) / 2, FY + 0.05, s * gz), MAT["frame"], glass)
-        box(f"라운지위틀{s}", (gf1 + 6.3, 0.05, 0.05), ((gf1 - 6.3) / 2, HT - 0.04, s * gz), MAT["frame"], glass)
-    box("라운지문틀", (0.07, gh, 0.07), (-6.3, gy, -1.9), MAT["frame"], glass)
+        tube(f"선미계단손잡이{s}", [(-9.6, 1.45, s * 1.05), (-8.45, Y + 0.95, s * 1.05)], 0.022, pipe, stern)
+        rail_bar(f"옆문막음{s}", (-7.5, s * zg(-7.5)), (-6.1, s * zg(-6.1)), deck, 1.0, stern)
 
-    # 태양광 확장 날개: 하드톱 양옆으로 펼친 태양광 판(지붕이 있을 때만)
-    wings = group("태양광 확장 날개", root, option="solar_wings")
+    # 충전구: 항만 충전은 뒤 갑판 우현 모서리(부두 충전기 케이블을 꽂음), 선박 간 충전은 우현 옆 갑판 가운데(충전선이 옆에 붙음)
+    cp = group("충전구 · 항만 충전", root, label="충전구", option="charge_port")
+    box("충전함", (0.4, 0.9, 0.3), (-7.9, Y + 0.45, BW / 2 - 0.45), plug, cp, bevel=0.03)
+    cylinder("충전꽂이", 0.07, 0.06, (-7.9, Y + 0.65, BW / 2 - 0.62), MAT["frame"], "z", cp, verts=16)
+    cs = group("충전구 · 선박 간 충전", root, label="충전구", option="charge_ship")
+    cx_ = -2.0
+    box("충전함_옆", (0.4, 0.8, 0.28), (cx_, deck(cx_) + 0.4, off + gunwale(q, cx_) - 0.4), plug, cs, bevel=0.03)
+    cylinder("충전꽂이_옆", 0.07, 0.06, (cx_, deck(cx_) + 0.6, off + gunwale(q, cx_) - 0.24), MAT["frame"], "z", cs, verts=16)
+
+    # 위층 태양광 지붕: 전망 갑판 위를 덮어 햇빛 · 비를 가리고 윗면에 태양광 판
+    roof = group("태양광 지붕", root, label="태양광 지붕", option="upper_roof")
+    HT = FY + 2.3
+    rx0, rx1 = ux0 + 0.05, whx0 + 0.1
+    profile_solid("전망지붕", [(rx0, 0), (rx1, 0), (rx1, 0.12), (rx0, 0.12)], 2 * RZ + 0.3, HT, sup, roof, bevel=0.03)
+    box("전망지붕태양광", (rx1 - rx0 - 0.3, 0.03, 2 * RZ - 0.1), ((rx0 + rx1) / 2, HT + 0.135, 0), MAT["solar"], roof, bevel=0.01)
     for s in (1, -1):
-        wz = TW / 2 + 0.66
-        box(f"날개틀{s}", (7.0, 0.06, 1.3), (-2.9, HT + 0.08, s * wz), MAT["frame"], wings, bevel=0.01)
-        box(f"날개태양광{s}", (6.9, 0.02, 1.22), (-2.9, HT + 0.12, s * wz), MAT["solar"], wings)
-        for x in (-6.0, -2.9, 0.2):
-            tube(f"날개받침{x}{s}", [(x, HT - 0.35, s * (TW / 2 - 0.15)), (x, HT + 0.05, s * (wz + 0.55))], 0.03, pipe, wings)
+        box(f"전망지붕띠{s}", (rx1 - rx0, 0.05, 0.02), ((rx0 + rx1) / 2, HT + 0.06, s * (RZ + 0.15 + 0.012)), blue, roof)
+        for x in (-4.85, -2.15, 0.0):
+            tube(f"지붕기둥{x}{s}", [(x, FY, s * (RZ - 0.1)), (x, HT, s * (RZ - 0.1))], 0.05, pipe, roof)
 
     # 전기 추진: 선체마다 모터 · 축 · 프로펠러 · 방향타
     for s in (1, -1):
         z = s * off
-        tube(f"축{s}", [(-6.6, -0.45, z), (-7.9, -1.0, z)], 0.045, MAT["steel"], root)
+        tube(f"축{s}", [(-6.6, -0.45, z), (-7.9, -1.0, z)], 0.045, pipe, root)
         propeller(f"프로펠러{s}", (-8.0, -1.03, z), 0.32, root)
-        box(f"방향타{s}", (0.5, 0.6, 0.05), (-8.45, -0.75, z), MAT["steel"], root, bevel=0.015)
-
-    # 안쪽(내부 보기)
-    salon_in = group("살롱 안", root, interior=1, label="살롱")
-    box("살롱소파", (2.6, 0.45, 0.7), (-2.6, Y + 0.23, -2.4), MAT["seat"], salon_in, bevel=0.05, interior=1)
-    box("살롱소파쿠션", (2.5, 0.1, 0.65), (-2.6, Y + 0.5, -2.4), cush, salon_in, bevel=0.04, interior=1)
-    box("살롱탁자", (1.2, 0.05, 0.8), (-2.6, Y + 0.62, -1.4), MAT["teak"], salon_in, bevel=0.01, interior=1)
-    box("주방", (2.2, 0.9, 0.65), (-1.2, Y + 0.45, 2.6), sup, salon_in, bevel=0.03, interior=1)
-    for s, name in ((1, "오너 객실"), (-1, "게스트 객실")):
-        cab = group(name, root, interior=1, label=name)
-        box(f"침대{s}", (2.0, 0.4, 1.6), (-0.8, -0.2, s * off), cush, cab, bevel=0.05, interior=1)  # 바닥 -0.4 위 더블 침대
-        for dz in (-0.4, 0.4):
-            box(f"베개{s}{dz}", (0.3, 0.12, 0.6), (0.05, 0.06, s * off + dz), sup, cab, bevel=0.04, interior=1)
-    bat = group("배터리 팩", root, interior=1, label="배터리 팩")
-    for s in (1, -1):
-        for i in range(4):
-            box(f"배터리모듈{s}{i}", (0.55, 0.42, 0.75), (-5.2 + i * 0.62, -0.25, s * off), MAT["battery"], bat, bevel=0.03, interior=1)
-    motors = group("전기 모터 2기", root, interior=1, label="전기 모터 2기")
-    for s in (1, -1):
-        cylinder(f"모터{s}", 0.26, 0.8, (-6.2, -0.3, s * off), MAT["motor"], "x", motors, interior=1)
+        box(f"방향타{s}", (0.5, 0.6, 0.05), (-8.45, -0.75, z), pipe, root, bevel=0.015)
     return root
 
 
@@ -1971,7 +1951,7 @@ BUILDERS = {
     "debris_drone": debris_drone,
     "wind_ctv": wind_ctv,
     "electric_yacht": electric_yacht,
-    "solar_catamaran": solar_catamaran,  # 꾸미기 창 전용(쇼룸 5척 아님)
+    "tour_catamaran": tour_catamaran,  # 전기 레저관광선 구성안(/yacht) 전용(쇼룸 5척 아님)
 }
 
 

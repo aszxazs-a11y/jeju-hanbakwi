@@ -1,9 +1,9 @@
 "use client";
 
-// 프라이빗 요트 꾸미기 창의 3D 화면(Three.js). 바다 위에 고른 요트를 띄우고, 고른 구성 · 색 · 장면을 바로 입혀 보여 줍니다.
-// - 외관: 위층(하드톱 · 유리 스카이 라운지 · 오픈) · 선미(고정 수영 발판 · 유압 승강 플랫폼) · 태양광 확장 패널는 블렌더 모형 안의 부품 묶음을 켜고 끔(lib/yacht 의 visibleOptions)
-// - 실내 배치: 겉을 반투명하게 하고 위층을 걷어 낸 뒤, 객실 · 주방 · 승무원실 · 배터리 · 발전기 구역을 색 상자 + 이름표로 보여 줌(lib/yachtLayout)
-// - 색은 재질 이름으로 부위를 찾아 바꿉니다(lib/yacht 의 slotOf). 색 값은 globals.css 의 --color-yacht-* 토큰에서 읽습니다.
+// 전기 레저관광선 구성안의 3D 화면(Three.js). 제주 바다 위에 관광선을 띄우고, 고른 구성을 바로 입혀 보여 줍니다.
+// - 외관: 위층 태양광 지붕 · 승하선 방식(옆 문 / 선미 발판) · 충전구(항만 / 선박 간)는 블렌더 모형 안의 부품 묶음을 켜고 끔(lib/yacht 의 visibleOptions)
+// - 실내 배치: 겉을 반투명하게 하고 위층을 걷어 낸 뒤, 객실 좌석 · 화장실 · 갑판 · 조타실 · 선체 기계 공간을 색 상자 + 이름표로 보여 줌(lib/yachtLayout)
+// - 12-08 전면 교체로 색 · 장면(노을) 고르기는 지웠어요. 모형은 블렌더에서 칠한 색 그대로입니다.
 // 브라우저에서만 동작하므로 YachtStudioView 를 통해 불러옵니다.
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -14,7 +14,7 @@ import { allowTouchScroll, letPageScroll, ZOOM_HINT } from "@/lib/orbitScroll";
 import { makeShip } from "@/lib/shipLoader";
 import { disposeShip } from "@/lib/shipModels";
 import { framing, rad, waterNormalPixels } from "@/lib/showroom";
-import { sampleOf, showHardtop, slotOf, slotToken, visibleOptions, type YachtChoice } from "@/lib/yacht";
+import { VESSEL, visibleOptions, type YachtChoice } from "@/lib/yacht";
 import { layoutZones, MINOR_ZONES, ZONE_TOKENS } from "@/lib/yachtLayout";
 
 export type StudioView = "outside" | "layout";
@@ -46,50 +46,34 @@ type Stage = {
   dirty: boolean;
 };
 
-// 실내 배치 보기에서 걷어 내는 부품(위에서 내려다볼 때 구역을 가리므로): 위층 · 갑판 위 선베드 · 소파
-const UPPER_LABELS = new Set(["플라이브리지", "태양광 하드톱", "앞 갑판 라운지", "콕핏 라운지"]);
-const UPPER_OPTIONS = new Set(["upper_glass", "solar_wings"]);
+// 실내 배치 보기에서 걷어 내는 부품(위에서 내려다볼 때 구역을 가리므로): 위층 전체 · 위층 태양광 지붕
+const UPPER_LABELS = new Set(["상부 갑판"]);
+const UPPER_OPTIONS = new Set(["upper_roof"]);
 
-/** 고른 구성 · 색 · 갑판을 모형에 입힙니다. 원래 색 · 무늬 · 투명도는 재질에 적어 두었다가 되돌릴 때 씁니다. */
+/** 고른 구성을 모형에 입힙니다(부품 묶음 켜고 끄기). 실내 배치 보기에서는 겉껍데기를 반투명하게 하고 위층을 걷어 냄 */
 function dress(ship: THREE.Object3D, choice: YachtChoice, view: StudioView) {
-  const sample = sampleOf(choice.sample);
   const layout = view === "layout";
   const on = visibleOptions(choice);
   ship.traverse((o) => {
     if (o.userData.interior) o.visible = false; // 블렌더의 실내 가구는 쓰지 않고, 실내 배치는 구역 상자로 보여 줌
-    if (sample.hardtopLabel && o.userData.label === sample.hardtopLabel) o.visible = showHardtop(choice) && !layout;
-    if (UPPER_LABELS.has(o.userData.label) && o.userData.label !== sample.hardtopLabel) o.visible = !layout;
+    if (UPPER_LABELS.has(o.userData.label)) o.visible = !layout;
     const opt = o.userData.option as string | undefined;
     if (opt) o.visible = on.has(opt) && !(layout && UPPER_OPTIONS.has(opt));
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh) || !o.userData.shell) return;
+    // 실내 배치: 겉껍데기(선체 · 객실 벽 · 유리)를 반투명하게. prepareModel 이 겉 재질은 부품마다 복사해 두어 다른 부품에 번지지 않음
     for (const m of [o.material].flat()) {
       if (!(m instanceof THREE.MeshStandardMaterial)) continue;
-      // 실내 배치: 겉껍데기(선체 · 살롱 벽 · 유리)를 반투명하게. prepareModel 이 겉 재질은 부품마다 복사해 두어 다른 부품에 번지지 않음
-      if (o.userData.shell) {
-        m.userData.look ??= { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite };
-        const look = m.userData.look as { transparent: boolean; opacity: number; depthWrite: boolean };
-        const want = layout ? { transparent: true, opacity: 0.1, depthWrite: false } : look;
-        if (m.transparent !== want.transparent) m.needsUpdate = true;
-        Object.assign(m, want);
-      }
-      const slot = slotOf(sample, m.name);
-      if (!slot) continue;
-      m.userData.orig ??= { color: m.color.clone(), map: m.map };
-      const orig = m.userData.orig as { color: THREE.Color; map: THREE.Texture | null };
-      const token = slotToken(choice, slot);
-      const map = slot === "deck" && token ? null : orig.map; // 합성 갑판은 나무 무늬를 걷어 냄
-      if (m.map !== map) {
-        m.map = map;
-        m.needsUpdate = true; // 무늬가 생기고 없어지면 셰이더를 다시 만들어야 함
-      }
-      if (token) m.color.set(cssColor(token));
-      else m.color.copy(orig.color);
+      m.userData.look ??= { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite };
+      const look = m.userData.look as { transparent: boolean; opacity: number; depthWrite: boolean };
+      const want = layout ? { transparent: true, opacity: 0.1, depthWrite: false } : look;
+      if (m.transparent !== want.transparent) m.needsUpdate = true;
+      Object.assign(m, want);
     }
   });
 }
 
-/** 실내 배치 구역 상자 + 이름표를 다시 만듭니다(객실 · 주방 · 발전기를 고를 때마다). */
-function buildZones(s: Stage, choice: Pick<YachtChoice, "sample" | "cabins" | "galley" | "energy">) {
+/** 실내 배치 구역 상자 + 이름표를 다시 만듭니다(실내 좌석을 고를 때마다). */
+function buildZones(s: Stage, choice: Pick<YachtChoice, "seating">) {
   for (const child of [...s.zones.children]) {
     child.traverse((o) => {
       if (o instanceof CSS2DObject) o.element.remove();
@@ -100,28 +84,28 @@ function buildZones(s: Stage, choice: Pick<YachtChoice, "sample" | "cabins" | "g
     });
     s.zones.remove(child);
   }
-  if (!sampleOf(choice.sample).layout) return;
-  for (const z of layoutZones(choice)) {
+  // 위층 조타실은 실내 배치 보기에서 걷어 낸 위층에 있어 상자만 떠 보이고 객실 이름을 가리므로 뺌(배치도 ① 위층 평면에서 보여 줌)
+  for (const z of layoutZones(choice).filter((x) => x.kind !== "helm")) {
     const size = new THREE.Vector3(z.max[0] - z.min[0], z.max[1] - z.min[1], z.max[2] - z.min[2]);
     const color = new THREE.Color(cssColor(ZONE_TOKENS[z.kind]));
     const geo = new THREE.BoxGeometry(size.x, size.y, size.z);
-    const box = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.6, transparent: true, opacity: z.kind === "salon" ? 0.4 : 0.92 }));
+    const box = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.6, transparent: true, opacity: z.kind === "cabin" || z.kind === "deck" ? 0.4 : 0.92 }));
     box.position.set((z.min[0] + z.max[0]) / 2, (z.min[1] + z.max[1]) / 2, (z.min[2] + z.max[2]) / 2);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: color.clone().multiplyScalar(0.55) }));
     // 반투명한 겉껍데기보다 나중에 그려 색이 뿌옇게 바래지 않게(겉은 깊이를 남기지 않아 구역을 가리지 않음)
     box.renderOrder = edges.renderOrder = 10;
     box.add(edges);
+    s.zones.add(box);
+    if (!z.label) continue; // 좌석 줄 · 탁자처럼 같은 것이 여럿이면 이름표 없이
     const tag = document.createElement("div");
-    // 욕실 · 계단 · 창고는 작고 옅게: 객실 · 주방 같은 큰 방 이름이 먼저 읽히게
+    // 화장실 · 창고 · 빈 구획은 작고 옅게: 객실 · 배터리실 같은 큰 칸 이름이 먼저 읽히게
     tag.className = MINOR_ZONES.has(z.kind)
       ? "whitespace-nowrap rounded-pill bg-night/60 px-1.5 py-px text-[10px] text-mist/85"
       : "whitespace-nowrap rounded-pill bg-night/85 px-2 py-0.5 text-[11px] font-semibold text-mist shadow";
     tag.textContent = z.label;
     const anchor = new CSS2DObject(tag);
-    // 살롱 위 구역(조타석 · 살롱 주방)은 바로 아래 우현 선체 방과 화면에서 겹치므로 이름표를 조금 더 위에
-    anchor.position.set(0, size.y / 2 + (z.kind !== "salon" && z.min[1] > 1.5 ? 0.9 : 0.25), 0);
+    anchor.position.set(0, size.y / 2 + 0.25, 0);
     box.add(anchor);
-    s.zones.add(box);
   }
   s.zones.visible = s.view === "layout";
   s.zones.traverse((o) => o instanceof CSS2DObject && (o.visible = s.zones.visible));
@@ -153,19 +137,14 @@ function applyView(s: Stage, view: StudioView, choice: YachtChoice, move: boolea
   s.tween = { fromPos: s.camera.position.clone(), toPos: p.pos, fromTarget: s.controls.target.clone(), toTarget: p.target, start: s.clock.getElapsedTime(), dur: s.calm ? 0.01 : 1.2 };
 }
 
-/** 장면: 제주 한낮(흐린 하늘 사진) / 노을 무렵(낮고 따뜻한 빛) */
-function setScene(s: Stage, scene: YachtChoice["scene"]) {
-  const dusk = scene === "dusk";
-  const horizon = new THREE.Color(dusk ? cssColor("--color-yacht-dusk-sky") : cssColor("--color-horizon", "#c3ccd1"));
-  s.scene.background = !dusk && s.sky ? s.sky : horizon;
+/** 장면: 제주 한낮(흐린 하늘 사진 · 바다 물빛) */
+function setScene(s: Stage) {
+  const horizon = new THREE.Color(cssColor("--color-horizon", "#c3ccd1"));
+  s.scene.background = s.sky ?? horizon;
   s.scene.fog = new THREE.Fog(horizon, 120, 1400);
-  s.scene.environmentIntensity = dusk ? 0.45 : 1;
-  s.renderer.toneMappingExposure = dusk ? 0.85 : 0.9;
-  s.sun.color.set(dusk ? cssColor("--color-yacht-dusk-sun") : "#ffffff");
-  s.sun.intensity = dusk ? 2.2 : 0.9;
-  s.sun.position.set(...((dusk ? [-34, 9, 22] : [12, 40, 18]) as [number, number, number]));
-  s.hemi.intensity = dusk ? 0.45 : 0.6;
-  s.seaMat.color.set(dusk ? cssColor("--color-yacht-dusk-sea") : cssColor("--color-sea", "#1d4250"));
+  s.renderer.toneMappingExposure = 0.9;
+  s.sun.position.set(12, 40, 18);
+  s.seaMat.color.set(cssColor("--color-sea", "#1d4250"));
   s.dirty = true;
 }
 
@@ -179,7 +158,7 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
   const [failed, setFailed] = useState(false);
   const [zoomHint, setZoomHint] = useState(false); // 그냥 휠을 굴리면 확대 방법을 잠깐 안내
   const [progress, setProgress] = useState<number | null>(0); // 불러오는 중이면 0~1
-  const [shown, setShown] = useState(0); // 배를 띄울 때마다 +1 (구성 · 색 입히기를 다시 하라는 신호)
+  const [shown, setShown] = useState(0); // 배를 띄울 때마다 +1 (구성 입히기를 다시 하라는 신호)
 
   // 무대(하늘 · 바다 · 빛 · 카메라)는 처음 한 번만
   useEffect(() => {
@@ -291,13 +270,13 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
       clock,
       tween: null,
       calm,
-      lengthM: sampleOf(choiceRef.current.sample).lengthM,
+      lengthM: VESSEL.lengthM,
       view: viewRef.current,
       dirty: true,
     };
     stage.current = s;
     controls.autoRotate = s.view === "outside" && !calm;
-    setScene(s, choiceRef.current.scene);
+    setScene(s);
 
     // 하늘: 흐린 날 실사 사진(Poly Haven CC0). 배경이자 배를 비추는 빛
     new HDRLoader().load("/textures/sky_overcast_2k.hdr", (t) => {
@@ -305,7 +284,7 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
       s.sky = t;
       scene.environment = t;
       scene.backgroundBlurriness = 0.02;
-      setScene(s, choiceRef.current.scene);
+      setScene(s);
     });
 
     const fit = () => {
@@ -366,15 +345,13 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
     };
   }, []);
 
-  // 기본 모형이 바뀌면 배만 갈아 끼웁니다.
-  const slug = choice.sample;
+  // 배를 한 번 불러와 띄웁니다(구성안의 배는 한 척).
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
-    let cancelled = false; // 불러오는 사이 다른 모형을 고르면 늦게 온 모형은 버림
-    const sample = sampleOf(slug);
+    let cancelled = false; // 불러오는 사이 화면을 떠나면 늦게 온 모형은 버림
     queueMicrotask(() => !cancelled && setProgress(0));
-    makeShip({ slug, assumed_length_m: sample.lengthM, assumed_beam_m: null }, (r) => !cancelled && setProgress(r)).then((ship) => {
+    makeShip({ slug: VESSEL.slug, assumed_length_m: VESSEL.lengthM, assumed_beam_m: null }, (r) => !cancelled && setProgress(r)).then((ship) => {
       if (cancelled || stage.current !== s) {
         disposeShip(ship);
         return;
@@ -391,9 +368,8 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
       });
       s.holder.add(ship);
       s.ship = ship;
-      s.lengthM = sample.lengthM;
-      const f = framing(sample.lengthM);
-      const p = viewPose(s.view, sample.lengthM);
+      const f = framing(VESSEL.lengthM);
+      const p = viewPose(s.view, VESSEL.lengthM);
       s.tween = null;
       s.camera.position.copy(p.pos);
       s.controls.target.copy(p.target);
@@ -406,25 +382,24 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, []);
 
-  // 고른 구성 · 색 · 장면 입히기 (choice 객체 전체가 아니라 실제 고른 값이 바뀔 때만)
-  const { upper, cabins, galley, stern, energy, hull, accent, cushion, deck, scene } = choice;
+  // 고른 구성 입히기 (choice 객체 전체가 아니라 실제 고른 값이 바뀔 때만)
+  const { upper, seating, boarding, charge } = choice;
   useEffect(() => {
     choiceRef.current = choice;
     const s = stage.current;
     if (!s) return;
     if (s.ship) dress(s.ship, choice, s.view);
-    setScene(s, scene);
     s.dirty = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, upper, stern, energy, hull, accent, cushion, deck, scene, shown]);
+  }, [upper, boarding, charge, shown]);
 
-  // 실내 배치 구역은 객실 · 주방 · 발전기가 바뀔 때만 다시 만듦
+  // 실내 배치 구역은 실내 좌석이 바뀔 때만 다시 만듦
   useEffect(() => {
     const s = stage.current;
-    if (s) buildZones(s, { sample: slug, cabins, galley, energy });
-  }, [slug, cabins, galley, energy, shown]);
+    if (s) buildZones(s, { seating });
+  }, [seating, shown]);
 
   // 외관 ↔ 실내 배치
   useEffect(() => {
@@ -433,7 +408,6 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
     if (s && s.view !== view) applyView(s, view, choiceRef.current, true);
   }, [view, shown]);
 
-  const layoutOk = sampleOf(slug).layout;
   if (failed) {
     return (
       <div className={`flex items-center justify-center bg-night p-6 text-center text-sm text-mist ${className}`}>
@@ -443,9 +417,8 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
   }
   return (
     <div className={`relative ${className}`}>
-      <div ref={box} className="absolute inset-0" aria-label={`${sampleOf(slug).name} 3D 모형`} />
-      {layoutOk && (
-        <div role="group" aria-label="보기 바꾸기" className="absolute left-3 top-3 flex rounded-pill border border-white/25 bg-night/70 p-0.5 backdrop-blur">
+      <div ref={box} className="absolute inset-0" aria-label={`${VESSEL.name} 3D 모형`} />
+      <div role="group" aria-label="보기 바꾸기" className="absolute left-3 top-3 flex rounded-pill border border-white/25 bg-night/70 p-0.5 backdrop-blur">
           {(
             [
               ["outside", "외관"],
@@ -462,8 +435,7 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
               {label}
             </button>
           ))}
-        </div>
-      )}
+      </div>
       {zoomHint && (
         <p role="status" className="pointer-events-none absolute inset-x-0 bottom-24 mx-auto w-fit rounded-pill bg-night/80 px-4 py-2 text-xs font-semibold text-mist backdrop-blur-md">
           {ZOOM_HINT}
@@ -473,7 +445,7 @@ export default function YachtStudio({ choice, view, onView, className = "" }: Pr
         <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="w-52 rounded-card border border-white/15 bg-night/70 px-4 py-3 text-mist backdrop-blur-md">
             <p className="flex justify-between text-xs font-semibold">
-              <span>요트를 띄우는 중</span>
+              <span>배를 띄우는 중</span>
               <span className="font-mono text-primary">{Math.round(progress * 100)}%</span>
             </p>
             <div className="mt-2 h-0.5 overflow-hidden bg-white/15">

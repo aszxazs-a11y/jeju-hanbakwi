@@ -9,7 +9,7 @@ import 'twinships_now_screen.dart';
 import 'yacht_screen.dart';
 import 'vessel_home_screen.dart';
 
-/// 내 서비스의 탭 틀: 쇼룸 · 트윈쉽스 지금 · 요트 주문제작 (웹의 NAV_ITEMS 와 같은 세 칸) + 오른쪽 아래 동그라미 챗봇(ChatFab).
+/// 내 서비스의 탭 틀: 쇼룸 · 트윈쉽스 지금 · 전기 관광선 (웹의 NAV_ITEMS 와 같은 세 칸) + 오른쪽 아래 동그라미 챗봇(ChatFab).
 /// 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴. (강사 샘플 HomeShell 과 같은 방식)
 class VesselShell extends StatefulWidget {
   const VesselShell({super.key, required this.data, required this.now});
@@ -26,7 +26,7 @@ class _VesselShellState extends State<VesselShell> {
   static const _tabs = [
     (icon: Icons.directions_boat_outlined, selected: Icons.directions_boat, label: VesselBrand.tabShowroom),
     (icon: Icons.article_outlined, selected: Icons.article, label: VesselBrand.tabNow),
-    (icon: Icons.sailing_outlined, selected: Icons.sailing, label: VesselBrand.tabYacht),
+    (icon: Icons.directions_ferry_outlined, selected: Icons.directions_ferry, label: VesselBrand.tabYacht),
   ];
 
   @override

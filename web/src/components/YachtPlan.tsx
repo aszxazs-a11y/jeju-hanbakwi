@@ -1,10 +1,10 @@
-// 요트 배치도(GA) 두 장: 주갑판 · 선체(하부 갑판). 계산은 lib/yachtPlan, 여기서는 SVG 로 그리기만 합니다.
+// 전기 레저관광선 배치도(GA) 세 장: 위층 · 주갑판 · 선체. 계산은 lib/yachtPlan, 여기서는 SVG 로 그리기만 합니다.
 // 현업 판매 · 상담 자료의 '배치 옵션' 도면처럼: 가운데선(CL) · 위치 눈금(스테이션) · 축척 막대 · 뱃머리 방향 · 표제란.
 // 좁은 화면에서는 도면을 줄이지 않고 옆으로 밀어 보게 합니다(글자가 읽히도록 — 쇼룸 도면 시트와 같은 방식).
 import { useId } from "react";
 import { ACCENT, LINE } from "@/components/sheetParts";
-import { BRAND } from "@/lib/brand";
-import { sampleOf, type YachtChoice } from "@/lib/yacht";
+import { BRAND, YACHT } from "@/lib/brand";
+import { VESSEL, type YachtChoice } from "@/lib/yacht";
 import { layoutSummary, ZONE_TOKENS, type ZoneKind } from "@/lib/yachtLayout";
 import { PLAN_BOUNDS, STATIONS, yachtPlans, type Plan, type Prim, type Style } from "@/lib/yachtPlan";
 
@@ -106,9 +106,9 @@ function Sheet({ plan, no }: { plan: Plan; no: number }) {
 
 export function YachtPlan({ choice }: { choice: YachtChoice }) {
   const plans = yachtPlans(choice);
-  const sample = sampleOf(choice.sample);
   return (
     <div className="space-y-4">
+      <p className="text-xs font-semibold text-secondary md:hidden">{YACHT.planSwipe}</p>
       {plans.map((p, i) => (
         <Sheet key={p.id} plan={p} no={i + 1} />
       ))}
@@ -116,7 +116,7 @@ export function YachtPlan({ choice }: { choice: YachtChoice }) {
       <div className="grid gap-px overflow-hidden rounded-card border border-blueprint-line/30 bg-blueprint-line/20 text-xs text-blueprint-line sm:grid-cols-4">
         {[
           ["도면", "배치도 GA (개념)"],
-          ["배", `${sample.name} · 길이 ${sample.lengthM}m (가정)`],
+          ["배", `${VESSEL.name} · 길이 ${VESSEL.lengthM}m (가정)`],
           ["배치", layoutSummary(choice)],
           ["작성", BRAND.author],
         ].map(([k, v]) => (
@@ -126,7 +126,7 @@ export function YachtPlan({ choice }: { choice: YachtChoice }) {
           </div>
         ))}
         <p className="bg-blueprint px-3 py-2 text-blueprint-accent sm:col-span-4">
-          학습용 개념 도면 · 트윈쉽스의 실제 설계가 아닙니다. 치수는 가정이며 축척 막대로 크기를 봅니다. 선체 평면은 바닥 위 500mm(침대 높이)에서 자른 단면이에요.
+          학습용 개념 도면 · 트윈쉽스의 실제 설계가 아닙니다. 치수는 가정이며 축척 막대로 크기를 봅니다. 좌석 · 벤치 줄은 모양을 보여 주는 개념 배치이고 정원을 뜻하지 않아요. 선체 평면은 바닥 위 500mm 에서 자른 단면이에요.
         </p>
       </div>
     </div>

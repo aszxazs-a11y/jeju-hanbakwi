@@ -1,6 +1,6 @@
 "use client";
 
-// 요트 주문제작(/yacht). 몸통은 components/YachtScreen.tsx (앱 웹뷰용 /embed/yacht 와 함께 씀)
+// 전기 레저관광선 구성안(/yacht). 몸통은 components/YachtScreen.tsx (앱 웹뷰용 /embed/yacht 와 함께 씀)
 import { Suspense } from "react";
 import { Loading } from "@/components/States";
 import { YachtScreen } from "@/components/YachtScreen";

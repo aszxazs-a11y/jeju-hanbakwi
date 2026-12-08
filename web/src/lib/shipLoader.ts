@@ -7,8 +7,8 @@ import { hullLines, type HullParams } from "./hullForm";
 import { addLabelAnchors, buildShip, HULLS } from "./shipModels";
 import type { Vessel } from "./types";
 
-/** 블렌더 모형이 준비된 배 (없는 배는 주소를 부르지 않아 404 를 내지 않습니다). solar_catamaran 은 요트 꾸미기(/yacht) 전용 */
-export const BLENDER_MODELS = new Set(["haenyeo_support", "floating_shelter", "debris_drone", "wind_ctv", "electric_yacht", "solar_catamaran"]);
+/** 블렌더 모형이 준비된 배 (없는 배는 주소를 부르지 않아 404 를 내지 않습니다). tour_catamaran 은 전기 레저관광선 구성안(/yacht) 전용 */
+export const BLENDER_MODELS = new Set(["haenyeo_support", "floating_shelter", "debris_drone", "wind_ctv", "electric_yacht", "tour_catamaran"]);
 
 export const shipModelUrl = (slug: string) => `/models/ships/${slug}.glb`;
 

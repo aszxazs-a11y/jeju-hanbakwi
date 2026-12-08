@@ -11,8 +11,8 @@ import '../widgets/state_views.dart';
 import '../widgets/vessel_widgets.dart';
 import 'vessel_showroom_screen.dart';
 
-/// 요트 주문제작 탭: 소개 → "3D 로 꾸며 보기" → 트윈쉽스 문의. (웹 /yacht 와 같은 내용 · 같은 문구)
-/// 3D 꾸미기 · 층별 배치도 · 고른 사양은 웹 화면(/embed/yacht)을 웹뷰로 띄웁니다 — 배 상세의 "3D · 도면 보기" 와 같은 방식.
+/// 전기 관광선 탭: 소개 → "3D 로 기본안 보기" → 트윈쉽스 문의. (웹 /yacht 와 같은 내용 · 같은 문구)
+/// 3D · 층별 배치도 · 고른 사양은 웹 화면(/embed/yacht)을 웹뷰로 띄웁니다 — 배 상세의 "3D · 도면 보기" 와 같은 방식.
 /// 이 앱은 연락처를 받지 않습니다. 실제 상담은 트윈쉽스 공식 홈페이지로 보냅니다.
 class YachtScreen extends StatelessWidget {
   const YachtScreen({super.key});

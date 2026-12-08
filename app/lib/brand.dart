@@ -22,23 +22,26 @@ class VesselBrand {
   static const String eyebrow = 'JEJU SEA → CONCEPT VESSEL';
   // 앱에는 3D 쇼룸이 없어서 배 카드로 대신 고릅니다. (3D 는 웹 쇼룸)
   static const String showroomHint = '배를 누르면 하는 일 · 필요한 까닭 · 개념 치수를 볼 수 있어요.';
-  // 하단 탭 이름. 웹 상단 메뉴(NAV_ITEMS)와 같은 세 칸 (바다 장면 화면은 12-02 에 뺌, 요트는 12-07 에 더함)
+  // 하단 탭 이름. 웹 상단 메뉴(NAV_ITEMS)와 같은 세 칸 (바다 장면 화면은 12-02 에 뺌, 셋째 칸은 12-07 요트 → 12-08 전기 관광선)
   static const String tabShowroom = '쇼룸';
   static const String tabNow = '트윈쉽스 지금';
-  static const String tabYacht = '요트 주문제작';
-  // 요트 주문제작 탭 — 웹 brand.ts 의 YACHT 와 같은 문구. 3D 꾸미기 · 배치도 · 고른 사양은 웹 화면(/embed/yacht)을 웹뷰로 띄웁니다.
-  static const String yachtEyebrow = 'CUSTOM YACHT → STUDIO';
-  static const List<String> yachtHeadline = ['나만의 전기 요트를,', '제주 바다 위에.'];
-  static const String yachtIntro = '해외에서 자리 잡은 솔라 전기 쌍동선 · 전기 데이 크루저 유형을 샘플로 골라, 3D 로 둘러보며 꾸며 보세요.';
-  static const String yachtNote = '학습용 · 실제 설계 아님 · 트윈쉽스 공식 판매 페이지 아님. 가격 · 성능은 다루지 않아요.';
-  static const String yachtOpen = '3D 로 꾸며 보기';
+  static const String tabYacht = '전기 관광선';
+  // 전기 관광선 탭 — 웹 brand.ts 의 YACHT 와 같은 문구. 3D · 배치도 · 고른 사양은 웹 화면(/embed/yacht)을 웹뷰로 띄웁니다.
+  // 12-08 전면 교체: 개인 요트 주문제작 → 제주 전기추진선박 특구(후보 과제)의 실증 선박 '레저관광선'
+  // 12-08 현업 재검토: 트윈쉽스는 배를 파는 쪽이 아니라 설계 · 감리를 맡는 쪽 → 설계 회사의 눈으로 그린 기본안
+  static const String yachtEyebrow = 'JEJU E-LEISURE VESSEL → DESIGN BRIEF';
+  static const List<String> yachtHeadline = ['전기 레저 관광선,', '맞춤 설계 제작'];
+  static const String yachtIntro =
+      "특구 후보 과제는 실증 선박 '레저관광선'의 기본 · 상세설계와 감리를 제주 본사 선박 설계 회사에서 맡도록 적었어요. 설계 옵션, 기본설계 산출물(배치도), 선사에게 받아야 할 운항 조건을 한 화면에 그려 봤어요.";
+  static const String yachtNote = '학습용 · 실제 설계 아님 · 트윈쉽스 공식 페이지 아님 · 특구는 2025-11 공고 기준 후보 과제(최종 지정 확인 전)';
+  static const String yachtOpen = '3D 로 기본안 보기';
   static const List<String> yachtSteps = [
-    '기본 모형을 골라요 (솔라 전기 파워 쌍동선 · 전기 데이 크루저)',
-    '위층 · 객실 · 주방 · 선미 · 에너지 배치와 색 · 마감을 골라요',
-    '층별 배치도와 고른 사양을 확인하고, 사양을 복사해 문의에 붙여 넣어요',
+    '설계를 크게 바꾸는 순서로 정해요: 충전 방식(항만 / 선박 간) → 승하선 → 실내 좌석 → 위층',
+    '3D 와 층별 배치도(기본설계의 일반배치도)로 확인하고, 설계 단계마다 나오는 것을 봐요',
+    '선사가 채울 운항 조건 빈칸이 담긴 설계 의뢰 메모를 복사해 문의에 붙여 넣어요',
   ];
-  static const List<String> yachtCtaTitle = ['마음에 드는 요트,', '트윈쉽스와 만들어 보세요.'];
-  static const String yachtCtaBody = '트윈쉽스는 전기추진 쌍동선을 설계해 온 회사예요. 실제 상담은 트윈쉽스 공식 홈페이지 문의로 해 주세요.';
+  static const List<String> yachtCtaTitle = ['레저관광선 설계,', '트윈쉽스와 함께하세요.'];
+  static const String yachtCtaBody = '트윈쉽스는 제주에 본사를 둔 선박 설계 회사로, 전기추진 쌍동선을 설계해 왔어요. 실제 상담은 트윈쉽스 공식 홈페이지 문의로 해 주세요.';
   static const String yachtCtaButton = '트윈쉽스에 문의하기';
   static const String yachtCtaNote = '바깥 브라우저로 트윈쉽스 공식 홈페이지가 열려요. 이 앱은 연락처를 받지 않아요.';
   // 오른쪽 아래 동그라미 챗봇 문구 — 웹 CHAT 과 같음 (12-03: 탭 칸 대신 동그라미 버튼으로)

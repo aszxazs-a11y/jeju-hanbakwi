@@ -1,37 +1,45 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CHOICE, type YachtChoice } from "./yacht";
-import { specRows, specText } from "./yachtSpec";
+import { BLANK, specRows, specSections, specText } from "./yachtSpec";
 
-const cat: YachtChoice = DEFAULT_CHOICE;
-const mono: YachtChoice = { ...DEFAULT_CHOICE, sample: "electric_yacht" };
-const labels = (c: YachtChoice) => specRows(c).map(([k]) => k);
+const other: YachtChoice = { upper: "open", seating: "table", boarding: "stern", charge: "ship" };
 
-describe("요트 사양 요약", () => {
-  it("쌍동선은 배치 다섯 항목과 색 · 마감을 모두 적는다", () => {
-    expect(labels(cat)).toEqual(["기본 모형", "배치 요약", "위층", "객실", "주방", "선미", "에너지", "선체색", "포인트 띠", "쿠션 · 선베드", "갑판 바닥"]);
+describe("설계 의뢰 메모", () => {
+  it("세 묶음: 배 · 설계 범위 / 설계 선택 / 선사가 채울 운항 조건", () => {
+    expect(specSections(DEFAULT_CHOICE).map((s) => s.title)).toEqual(["배 · 설계 범위", "설계 선택", "선사가 채울 운항 조건"]);
   });
 
-  it("단동선은 고를 수 없는 배치 · 포인트 띠 줄을 만들지 않는다", () => {
-    expect(labels(mono)).toEqual(["기본 모형", "선체색", "쿠션 · 선베드", "갑판 바닥"]);
+  it("설계 선택은 설계를 크게 바꾸는 순서(충전 → 승하선 → 좌석 → 위층)로, 화면의 이름 그대로", () => {
+    const rows = specSections(other)[1].rows;
+    expect(rows.map(([k]) => k)).toEqual(["충전 방식", "승하선", "실내 좌석", "위층", "함께 검토할 것"]);
+    const m = Object.fromEntries(rows);
+    expect(m["충전 방식"]).toBe("선박 간 충전");
+    expect(m["승하선"]).toBe("선미 승하선 발판");
+    expect(m["함께 검토할 것"]).toContain("충전선 계류");
   });
 
-  it("고른 것을 화면의 이름 그대로 적는다", () => {
-    const rows = Object.fromEntries(specRows({ ...cat, upper: "skylounge", hull: "navy", deck: "white" }));
-    expect(rows["위층"]).toBe("유리 스카이 라운지");
-    expect(rows["선체색"]).toBe("딥 네이비");
-    expect(rows["갑판 바닥"]).toBe("화이트 합성 갑판");
-    expect(rows["기본 모형"]).toContain("길이 18m 가정");
+  it("설계 범위는 특구 공고와 같은 기본설계 · 상세설계 · 건조 감리", () => {
+    expect(Object.fromEntries(specRows(DEFAULT_CHOICE))["설계 범위"]).toBe("기본설계 · 상세설계 · 건조 감리");
   });
 
-  it("복사할 글은 학습용임을 첫 줄에 적고, 주소가 있을 때만 다시 보기 줄을 붙인다", () => {
-    const text = specText(cat, "https://example.com/yacht?s=solar_catamaran");
-    expect(text.split("\n")[0]).toContain("학습용 개념 모형");
-    expect(text).toContain("- 객실: 객실 4개");
-    expect(text.split("\n").at(-1)).toBe("- 다시 보기: https://example.com/yacht?s=solar_catamaran");
-    expect(specText(cat)).not.toContain("다시 보기");
+  it("운항 조건은 값을 지어내지 않고 빈칸(선사가 채움)", () => {
+    const rows = specSections(DEFAULT_CHOICE)[2].rows;
+    expect(rows.length).toBeGreaterThanOrEqual(4);
+    for (const [, v] of rows) expect(v).toBe(BLANK);
   });
 
-  it("가격 · 성능 숫자를 지어내지 않는다", () => {
-    expect(specText(cat)).not.toMatch(/\d\s*(원|만원|억)|\$|노트|kW/);
+  it("복사할 글은 학습용 초안임을 첫 줄에 적고, 묶음 머리줄 · 주소가 있을 때만 다시 보기 줄", () => {
+    const text = specText(DEFAULT_CHOICE, "https://example.com/yacht?up=covered");
+    const lines = text.split("\n");
+    expect(lines[0]).toContain("설계 의뢰 메모");
+    expect(lines[0]).toContain("학습용");
+    expect(lines).toContain("■ 선사가 채울 운항 조건");
+    expect(text).toContain("- 충전 방식: 항만 충전");
+    expect(lines.at(-1)).toBe("- 다시 보기: https://example.com/yacht?up=covered");
+    expect(specText(DEFAULT_CHOICE)).not.toContain("다시 보기");
+  });
+
+  it("가격 · 성능 · 정원 숫자를 지어내지 않는다", () => {
+    for (const c of [DEFAULT_CHOICE, other]) expect(specText(c)).not.toMatch(/\d\s*(원|만원|억|명|kWh|kW|노트)|\$/);
   });
 });
