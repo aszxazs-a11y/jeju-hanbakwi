@@ -2,11 +2,13 @@
 
 > 제주 바다에 필요한 **특수선 다섯 척을 3D 로 둘러보고, 누르면 도면 7장을 펼쳐 보는** 학습용 쇼룸 (웹 · 앱 · 서버 · AI 챗봇)
 
-**🔗 바로 보기** [웹 jeju-hanbakwi-aszxazs.vercel.app](https://jeju-hanbakwi-aszxazs.vercel.app) · [시연 영상 (2분 53초)](portfolio/jeju_vessel_intro.mp4) · [화면 사진](portfolio/screens) · 만든 사람 이한길
+**🔗 바로 보기** [웹 jeju-hanbakwi-aszxazs.vercel.app](https://jeju-hanbakwi-aszxazs.vercel.app) · [시연 영상 (2분 53초)](https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4) · [화면 사진](portfolio/screens) · 만든 사람 이한길
 
 트윈쉽스 기업 과제(2026 제주대 콘텐츠AI 부트캠프)를 바탕으로 만든 **개념 모형**입니다. 배 그림 · 도면 · 치수는 모두 가정이며, 트윈쉽스의 실제 설계나 공식 서비스가 아닙니다.
 
-<img src="portfolio/screens/web-01-showroom.jpg" alt="웹 첫 화면: 바다 위 해상풍력 인력이송선 3D 모형과 설명판" width="100%">
+<a href="https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4"><img src="portfolio/preview.gif" alt="20초 미리보기: 배 돌려 보기 → 내부 구조 → 도면 → 요트 꾸미기. 누르면 2분 53초 전체 영상" width="100%"></a>
+
+<sub>▲ 20초 미리보기 — 누르면 전체 시연 영상(2분 53초, mp4)을 받습니다.</sub>
 
 ## 목차
 
@@ -22,6 +24,8 @@
 10. [지키는 규칙](#10-지키는-규칙)
 
 ## 1. 한눈에 보기
+
+<img src="portfolio/screens/web-01-showroom.jpg" alt="웹 첫 화면: 바다 위 해상풍력 인력이송선 3D 모형과 설명판" width="100%">
 
 트윈쉽스는 **배를 설계하는 회사**입니다. 그래서 겉으로는 "제주 바다 위의 배"를 보여 주고, 누르면 **도면(설계)으로 뒤집히는** 화면을 만들었습니다.
 
@@ -61,7 +65,7 @@
 |---|---|---|
 | 웹 (Vercel) | <https://jeju-hanbakwi-aszxazs.vercel.app> · 요트 <https://jeju-hanbakwi-aszxazs.vercel.app/yacht> | ✅ |
 | 서버 (Vercel) | <https://jeju-hanbakwi-api-mocha.vercel.app/vessels> (주소 목록 `/docs` 는 보안상 운영에서 닫음 · 내 컴퓨터에서는 열림) | ✅ |
-| 시연 영상 | [portfolio/jeju_vessel_intro.mp4](portfolio/jeju_vessel_intro.mp4) — 웹(쇼룸 → 내부 구조 → 도면 7장 → 챗봇 → 요트) + 앱(에뮬레이터), 자막 포함 | ✅ 12-08 |
+| 시연 영상 | [jeju_vessel_intro.mp4 받기](https://github.com/aszxazs-a11y/jeju-hanbakwi/raw/my-jeju/portfolio/jeju_vessel_intro.mp4) (GitHub 는 이 크기의 영상을 페이지에서 재생하지 않아 내려받아 봅니다 · 맨 위 GIF 는 20초 미리보기) — 웹(쇼룸 → 내부 구조 → 도면 7장 → 챗봇 → 요트) + 앱(에뮬레이터), 자막 포함 | ✅ 12-08 |
 | 화면 사진 | [portfolio/screens/](portfolio/screens) — 웹 9장 · 앱 5장 | ✅ 12-08 |
 | QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) | ✅ |
 | 포트폴리오 PPT | 중간 발표 [pptx](portfolio/jeju_vessel_portfolio.pptx) · [PDF](portfolio/jeju_vessel_portfolio.pdf) · 최종 발표본은 따로 준비 중 | ⏳ |
