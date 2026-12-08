@@ -49,8 +49,6 @@ export function YachtScreen() {
             <span className="block text-mist">{lineA}</span>
             <span className="block text-primary">{lineB}</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-mist/80 md:text-base">{YACHT.intro}</p>
-          <p className="mt-3 inline-block rounded-pill border border-white/20 px-3 py-1 text-[11px] text-mist/75">{YACHT.note}</p>
         </div>
         {/* 3D 배는 위에 붙어 계속 보이게(sticky). 좁은 화면에서는 옵션 칸이 3D 아래에 오므로, 붙여 두지 않으면 옵션을 눌러도 배가 화면 밖이라 바뀌는 게 안 보임.
             붙는 높이는 위쪽 메뉴 아래(--sticky-top, 앱 웹뷰는 메뉴가 없어 0) */}
@@ -69,7 +67,6 @@ export function YachtScreen() {
       <section aria-label={YACHT.basisTitle} className="pt-14 md:pt-20">
         <p className={eyebrow}>{YACHT.basisEyebrow}</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>{YACHT.basisTitle}</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/80">{YACHT.basisBody}</p>
         <ul className={`mt-6 ${swipeRow("md:grid-cols-3")}`}>
           {YACHT_BASIS.map((b) => (
             <li key={b.title} className={swipeCard}>
@@ -95,9 +92,6 @@ export function YachtScreen() {
       <section aria-label="배치도" className="pt-14 md:pt-20">
         <p className={eyebrow}>GENERAL ARRANGEMENT</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>배치도</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/80">
-          기본설계에서 가장 먼저 나오는 산출물인 일반배치도(GA) 형식이에요. 위층 · 주갑판 · 선체 세 장에 위에서 정한 설계 선택이 그대로 그려져요.
-        </p>
         <div className="mt-6">
           <YachtPlan choice={choice} />
         </div>
@@ -107,7 +101,6 @@ export function YachtScreen() {
       <section aria-label={YACHT.stagesTitle} className="pt-14 md:pt-20">
         <p className={eyebrow}>{YACHT.stagesEyebrow}</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>{YACHT.stagesTitle}</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/80">{YACHT.stagesBody}</p>
         <ol className={`mt-6 ${swipeRow("md:grid-cols-4")}`}>
           {DESIGN_STAGES.map((s, i) => (
             <li key={s.name} className={`flex flex-col rounded-card border border-line bg-surface p-4 ${swipeCard}`}>
@@ -141,7 +134,6 @@ export function YachtScreen() {
       <section aria-label={YACHT.briefTitle} className="pt-14 md:pt-20">
         <p className={eyebrow}>{YACHT.briefEyebrow}</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>{YACHT.briefTitle}</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/80">{YACHT.briefBody}</p>
         <div className="mt-6">
           {/* key: 고른 것이 바뀌면 '복사했어요' 안내를 처음으로 되돌림 */}
           <YachtSpec key={choiceQuery(choice)} choice={choice} />
@@ -155,7 +147,6 @@ export function YachtScreen() {
           <span className="block">{ctaA}</span>
           <span className="block text-secondary">{ctaB}</span>
         </h2>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/85 md:text-lg">{YACHT.ctaBody}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a
             href={YACHT_CTA.contact.href}
@@ -174,7 +165,6 @@ export function YachtScreen() {
             <CirclePlay size={18} aria-hidden="true" /> {YACHT_CTA.video.label}
           </a>
         </div>
-        <p className="mt-4 text-xs text-muted">{YACHT.ctaNote}</p>
       </section>
     </div>
   );
