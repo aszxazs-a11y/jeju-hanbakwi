@@ -5,7 +5,6 @@
 import { ArrowUpRight, CirclePlay, FileText, Newspaper } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BlueprintDialog } from "@/components/BlueprintDialog";
-import { DataSourceNote } from "@/components/DataSourceNote";
 import type { ShowroomMode } from "@/components/Showroom";
 import { ShowroomPanel } from "@/components/ShowroomPanel";
 import { ShowroomView } from "@/components/ShowroomView";
@@ -24,7 +23,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function HomePage() {
   // 서버(GET /vessels)에서 받습니다. 서버에 닿지 못하면 임시 데이터.
-  const { vessels, fromServer, error } = useVessels();
+  const { vessels } = useVessels();
   // 트윈쉽스 소식 카드: 서버(GET /now, 관리자가 고침). 서버에 닿지 못하면 처음 카드 6장.
   const now = useNowItems();
   const nowYears = groupByYear(now.items);
@@ -118,24 +117,9 @@ export default function HomePage() {
       </section>
       {blueprintOpen && current && <BlueprintDialog vessel={current} onClose={closeBlueprint} />}
 
-      {/* ── 01 소개(밝은 섹션) ── */}
-      <section className="py-14 md:py-20">
-        <p className={eyebrow}>01 · ABOUT</p>
-        <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>
-          제주 바다에 필요한
-          <br />
-          <span className="text-secondary">배 다섯 척.</span>
-        </h2>
-        <p className="mt-5 max-w-2xl leading-relaxed text-muted">{BRAND.intro}</p>
-        <p className="mt-2 font-mono text-[11px] tracking-[0.1em] text-muted">MADE BY {BRAND.author}</p>
-        <div className="mt-4">
-          <DataSourceNote fromServer={fromServer} error={error} />
-        </div>
-      </section>
-
-      {/* ── 02 트윈쉽스는 지금(밝은 섹션): 사업 동향 카드 → 누르면 관련 기사 · 공식 자료가 새 창으로 ── */}
+      {/* ── 01 트윈쉽스는 지금(밝은 섹션): 사업 동향 카드 → 누르면 관련 기사 · 공식 자료가 새 창으로 ── */}
       <section id="now" aria-label="트윈쉽스는 지금" className="scroll-mt-14 py-14 md:py-20">
-        <p className={eyebrow}>02 · TWINSHIPS NOW</p>
+        <p className={eyebrow}>01 · TWINSHIPS NOW</p>
         <h2 className={`${headline} mt-4 text-3xl md:text-5xl`}>
           {/* 연도는 카드에서 뽑습니다(관리자가 2027 카드를 더하면 제목도 따라감) */}
           {yearRange(nowYears.map((y) => y.year)) || "지금"},

@@ -22,7 +22,7 @@ export const BRAND = {
 // (12-03: 챗봇은 메뉴 칸 대신 모든 화면 오른쪽 아래 동그라미 버튼으로)
 export const NAV_ITEMS = [
   { href: "/#showroom", label: "쇼룸", icon: "ship" },
-  { href: "/#now", label: "트윈쉽스 지금", icon: "news" },
+  { href: "/#now", label: "비전", icon: "news" },
   { href: "/yacht", label: "전기 관광선", icon: "yacht" },
 ] as const;
 
